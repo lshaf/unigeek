@@ -2,7 +2,6 @@
 
 #include <Arduino.h>
 
-#if defined(DEVICE_HAS_ST25R3916)
 #include <SPI.h>
 #include <Wire.h>
 
@@ -187,4 +186,3 @@ private:
   uint8_t _emuNonceCount = 0;
 };
 
-#endif

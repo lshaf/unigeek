@@ -1,6 +1,5 @@
 #include "ST25R3916Backend.h"
 
-#if defined(DEVICE_HAS_ST25R3916)
 
 #include <rfal_nfc.h>
 #include <rfal_rfst25r3916.h>
@@ -1156,4 +1155,3 @@ void ST25R3916Backend::end() {
   _info = Info{};
 }
 
-#endif

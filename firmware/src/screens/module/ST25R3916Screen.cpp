@@ -26,11 +26,9 @@
 #include "screens/utility/NfcMemoryViewScreen.h"
 #include <mbedtls/md.h>
 
-#if defined(DEVICE_HAS_ST25R3916)
 #include "utils/nfc/NFCUtility.h"
 #include "utils/nfc/ST25R3916Backend.h"
 #include "utils/nfc/ST25R3916Experimental.h"
-#endif
 
 namespace {
 String st25BaseName(const String& path) { int slash=path.lastIndexOf('/'); return slash>=0 ? path.substring(slash+1) : path; }
@@ -70,16 +68,13 @@ size_t sectorBlockCount(size_t sector) {
   return sector < 32 ? 4U : 16U;
 }
 
-#if defined(DEVICE_HAS_ST25R3916)
 bool sameTag(const ST25R3916Backend::ScanResult& a,
              const ST25R3916Backend::ScanResult& b) {
   return a.nfcidLen == b.nfcidLen && a.nfcidLen > 0 &&
          memcmp(a.nfcid, b.nfcid, a.nfcidLen) == 0;
 }
-#endif
 }
 
-#if defined(DEVICE_HAS_ST25R3916)
 static bool st25Begin(ST25R3916Backend& dev, ST25R3916Screen::Interface interface) {
   if (interface == ST25R3916Screen::Interface::I2C)
     return dev.beginI2C(Uni.ExI2C, kSt25I2cAddr);
@@ -473,13 +468,11 @@ static bool st25BuildMfuLockMasks(const String& type, uint16_t first, uint16_t l
   if (type == "NTAG210" || type == "Ultralight EV1 11" || type == "Ultralight") return last <= 15;
   return false;
 }
-#endif
 
 void ST25R3916Screen::onInit() {
   render();
   ProgressView::init();
   ProgressView::progress("Starting ST25R3916...", 30);
-#if defined(DEVICE_HAS_ST25R3916)
   ST25R3916Backend probe;
   const bool present = st25Begin(probe, _interface);
   probe.end();
@@ -488,7 +481,6 @@ void ST25R3916Screen::onInit() {
     Screen.goBack();
     return;
   }
-#endif
   ProgressView::finish();
   _showMenu();
 }
@@ -511,13 +503,11 @@ void ST25R3916Screen::onUpdate() {
   }
 
   if (_state == STATE_EMULATING) {
-#if defined(DEVICE_HAS_ST25R3916)
     if (_emuDev) _emuDev->emulationWorker();
     // Refresh the live view only when the reader-auth count actually changes.
     if (_emuShowAuths && _emuDev && _emuDev->mfcNonceCount() != _emuAuthsShown) {
       _showEmulationScreen();
     }
-#endif
     if (Uni.Nav->wasPressed() && Uni.Nav->readDirection() == INavigation::DIR_BACK) _stopEmulation();
     return;
   }
@@ -802,7 +792,6 @@ void ST25R3916Screen::onBack() {
 }
 
 void ST25R3916Screen::onItemSelected(uint8_t index) {
-#if defined(DEVICE_HAS_ST25R3916)
   if (_state == STATE_EXP_MENU) {
     _selExp = index;
     if (index == 0) _showExperimentalTagMenu();
@@ -986,14 +975,9 @@ void ST25R3916Screen::onItemSelected(uint8_t index) {
     case 4: _familyFromScan = false; _showFamiliesMenu(); break;
     case 5: _showDeviceInfo(); break;
   }
-#else
-  (void)index;
-  ShowStatusAction::show("ST25R3916 not supported");
-#endif
 }
 
 void ST25R3916Screen::_scanReader() {
-#if defined(DEVICE_HAS_ST25R3916)
   _state = STATE_SCAN_READER;
   render();
 
@@ -1036,9 +1020,6 @@ void ST25R3916Screen::_scanReader() {
   _scrollView.setRows(_rows,_rowCount);
   _state = STATE_SCAN_READER_RESULT;
   render();
-#else
-  ShowStatusAction::show("ST25R3916 not supported");
-#endif
 }
 
 void ST25R3916Screen::_showStatusAndReturn(const char* message, State target, int32_t durationMs) {
@@ -1193,7 +1174,6 @@ bool ST25R3916Screen::_matchesGenericReadTag(const uint8_t* uid, uint8_t uidLen)
 }
 
 void ST25R3916Screen::_genericReadTag() {
-#if defined(DEVICE_HAS_ST25R3916)
   _genericReadActive = false;
   _state = STATE_SCANNING;
   render();
@@ -1247,11 +1227,9 @@ void ST25R3916Screen::_genericReadTag() {
     case 5: _expFamily = EXP_FELICA; _experimentalReadTag(); break;
     case 6: _expFamily = EXP_NFCV; _experimentalReadTag(); break;
   }
-#endif
 }
 
 void ST25R3916Screen::_scan(uint16_t techMask) {
-#if defined(DEVICE_HAS_ST25R3916)
   _lastTechMask = techMask;
   _scanFamily = 0xFF;
   _state = STATE_SCANNING;
@@ -1362,11 +1340,9 @@ void ST25R3916Screen::_scan(uint16_t techMask) {
   _scrollView.setRows(_rows, _rowCount);
   _state = STATE_DETAILS;
   render();
-#endif
 }
 
 void ST25R3916Screen::_readMfcTag() {
-#if defined(DEVICE_HAS_ST25R3916)
   _mfcReadAfterDict = false;
   const bool knownKeysOnly = _mfcKnownKeysOnlyRead;
   _mfcKnownKeysOnlyRead = false;
@@ -1646,7 +1622,6 @@ void ST25R3916Screen::_readMfcTag() {
   _scrollView.setRows(_rows, _rowCount);
   _state = STATE_MFC_DETAILS;
   render();
-#endif
 }
 
 void ST25R3916Screen::_showMfcDumpActions() {
@@ -1706,7 +1681,6 @@ void ST25R3916Screen::_showMfcDumpActions() {
 }
 
 void ST25R3916Screen::_emulateMfcTag(bool fullDump) {
-#if defined(DEVICE_HAS_ST25R3916)
   // fullDump=true  -> full MIFARE Classic emulation (Crypto1 + encrypted
   //                   READ/WRITE, plus mfkey32 nonce capture) from a 1K/4K dump.
   // fullDump=false -> UID-only emulation; needs just a UID.
@@ -1758,9 +1732,6 @@ void ST25R3916Screen::_emulateMfcTag(bool fullDump) {
   _emuTypeStr = fullDump ? (_mfcDumpLen == 4096 ? "MF Classic 4K" : "MF Classic 1K")
                          : "MF Classic (UID)";
   _showEmulationScreen();
-#else
-  ShowStatusAction::show("ST25R3916 not supported");
-#endif
 }
 
 void ST25R3916Screen::_openMfcUidEmulatePicker() {
@@ -1826,7 +1797,6 @@ void ST25R3916Screen::_showMfcDumpEmulatePreview() {
 }
 
 void ST25R3916Screen::_emulateMfuTag() {
-#if defined(DEVICE_HAS_ST25R3916)
   if (!_mfuDumpLen || !_mfuPages) {
     ShowStatusAction::show("Read or load a tag first", 1500);
     _showMfuTagMenu();
@@ -1868,9 +1838,6 @@ void ST25R3916Screen::_emulateMfuTag() {
   }
   _emuTypeStr = _mfuType.length() ? _mfuType : String("NTAG / Type 2");
   _showEmulationScreen();
-#else
-  ShowStatusAction::show("ST25R3916 not supported");
-#endif
 }
 
 void ST25R3916Screen::_showEmulationScreen() {
@@ -1885,12 +1852,10 @@ void ST25R3916Screen::_showEmulationScreen() {
   add("Status", "Emulating");
   add("UID", _emuUidStr.length() ? _emuUidStr : String("-"));
   add("Type", _emuTypeStr.length() ? _emuTypeStr : String("-"));
-#if defined(DEVICE_HAS_ST25R3916)
   if (_emuShowAuths) {
     _emuAuthsShown = _emuDev ? _emuDev->mfcNonceCount() : 0;
     add("Reader auths", String((unsigned)_emuAuthsShown));
   }
-#endif
   add("[Back]", "Stop");
   _scrollView.resetScroll(); _scrollView.setRows(_rows, _rowCount);
   _state = STATE_EMULATING;
@@ -1898,7 +1863,6 @@ void ST25R3916Screen::_showEmulationScreen() {
 }
 
 void ST25R3916Screen::_stopEmulation() {
-#if defined(DEVICE_HAS_ST25R3916)
   const bool wasMfc = _emuReturnMfc;
   if (_emuDev) {
     _emuDev->stopEmulation();
@@ -1908,7 +1872,6 @@ void ST25R3916Screen::_stopEmulation() {
   if (_state == STATE_EMULATING) {
     if (wasMfc) _showMfcTagMenu(); else _showMfuTagMenu();
   }
-#endif
 }
 
 void ST25R3916Screen::_chooseMfcUidSource() {
@@ -2000,15 +1963,11 @@ void ST25R3916Screen::_showMfcUidWritePreview(const uint8_t* uid,uint8_t uidLen,
   String t;for(uint8_t i=0;i<uidLen;++i){char b[4];snprintf(b,sizeof(b),"%s%02X",i?":":"",uid[i]);t+=b;}add("Source",source?source:"-");add("UID",t);add("Target","Magic Gen1A/Gen3");add("[Press]","Write to Tag");_scrollView.resetScroll();_scrollView.setRows(_rows,_rowCount);_state=STATE_MFC_UID_WRITE_PREVIEW;render();
 }
 bool ST25R3916Screen::_writeMfcUidToTag() {
-#if defined(DEVICE_HAS_ST25R3916)
   if(_uidWriteLen!=4&&_uidWriteLen!=7)return false;_state=STATE_MFC_UID_WRITING;render();ST25R3916Backend dev;if(!st25Begin(dev,_interface)){ShowStatusAction::show("ST25R3916 not detected",1600);_showMfcTagMenu();return false;}
   ST25R3916Backend::ScanResult presented;bool found=false;uint32_t start=millis();while(millis()-start<5000){Uni.update();if(Uni.Nav->wasPressed()&&Uni.Nav->readDirection()==INavigation::DIR_BACK){dev.deactivate();_showMfcTagMenu();return false;}if(dev.scan(ST25R3916Backend::TECH_A,presented,200,true)){found=true;break;}delay(50);}if(!found){ShowStatusAction::show("Tag not detected",1600);_showMfcTagMenu();return false;}dev.deactivate();
   MagicCardType magic=_detectMagicType(dev);if(magic!=MagicCardType::GEN1A&&magic!=MagicCardType::GEN3){ShowStatusAction::show("Tag not Gen1A/Gen3",1800);_showMfcTagMenu();return false;}if(magic==MagicCardType::GEN1A&&_uidWriteLen!=4){ShowStatusAction::show("Gen1A UID must be 4 bytes",1600);_showMfcTagMenu();return false;}
   uint8_t block0[16]={};if(magic==MagicCardType::GEN1A){ST25R3916Backend::ScanResult tag;if(!dev.scan(ST25R3916Backend::TECH_A,tag,1000,true)){ShowStatusAction::show("Tag not detected",1600);_showMfcTagMenu();return false;}const uint8_t halt[2]={0x50,0};uint8_t tmp[4]={};size_t tmpLen=0;(void)dev.nfcATransceive(halt,2,tmp,4,tmpLen,80);uint8_t ack[2]={};uint8_t wake=0x40;size_t bits=0;bool ok=dev.nfcATransceiveBits(&wake,7,ack,4,bits,250)&&bits>=4&&(ack[0]&0x0F)==0x0A;uint8_t unlock=0x43;if(ok){bits=0;ok=dev.nfcATransceiveBits(&unlock,8,ack,4,bits,250)&&bits>=4&&(ack[0]&0x0F)==0x0A;}if(ok){const uint8_t rd[2]={0x30,0};size_t len=0;ok=dev.nfcATransceive(rd,2,block0,16,len,500)&&len>=16;}dev.deactivate();if(!ok){ShowStatusAction::show("Failed",1600);_showMfcTagMenu();return false;}}
   bool ok=_writeMagicUid(dev,magic,_uidWriteValue,_uidWriteLen,magic==MagicCardType::GEN1A?block0:nullptr);ShowStatusAction::show(ok?"UID written":"Failed",1600);_showMfcTagMenu();return ok;
-#else
-  return false;
-#endif
 }
 
 void ST25R3916Screen::_openMfcDumpPicker(bool forEmulation) {
@@ -2116,7 +2075,6 @@ void ST25R3916Screen::_showMfcWritePreview(const uint8_t* dump, size_t len, bool
 }
 
 bool ST25R3916Screen::_writeMfcDumpToTag() {
-#if defined(DEVICE_HAS_ST25R3916)
   if (_mfcDumpLen != 320 && _mfcDumpLen != 1024 && _mfcDumpLen != 4096) {
     ShowStatusAction::show("Invalid dump");
     _showMfcTagMenu();
@@ -2274,13 +2232,9 @@ bool ST25R3916Screen::_writeMfcDumpToTag() {
   ShowStatusAction::show("Written", 1500);
   _showMfcTagMenu();
   return true;
-#else
-  return false;
-#endif
 }
 
 void ST25R3916Screen::_eraseMfcTag() {
-#if defined(DEVICE_HAS_ST25R3916)
   _state = STATE_MFC_ERASING;
   render();
 
@@ -2434,9 +2388,6 @@ void ST25R3916Screen::_eraseMfcTag() {
   render();
   ShowStatusAction::show("Tag erased", 1600);
   _showMfcTagMenu();
-#else
-  ShowStatusAction::show("ST25R3916 not supported");
-#endif
 }
 
 void ST25R3916Screen::_saveMfcUid() {
@@ -2760,7 +2711,6 @@ void ST25R3916Screen::_openNdefFile(uint8_t index) {
 }
 
 bool ST25R3916Screen::_writeMfcNdef(const uint8_t* ndef, size_t ndefLen) {
-#if defined(DEVICE_HAS_ST25R3916)
   if (!ndef || !ndefLen || ndefLen > kMaxNdefBytes) { ShowStatusAction::show("NDEF too large"); return false; }
   _state = STATE_MFC_NDEF_WRITING; render();
   ST25R3916Backend dev; bool ready = st25Begin(dev, _interface);
@@ -2794,13 +2744,9 @@ bool ST25R3916Screen::_writeMfcNdef(const uint8_t* ndef, size_t ndefLen) {
   ProgressView::finish(); delete[] payload;
   render();
   ShowStatusAction::show(success?"NDEF written":"Failed", 1600); return success;
-#else
-  return false;
-#endif
 }
 
 void ST25R3916Screen::_eraseMfcNdef() {
-#if defined(DEVICE_HAS_ST25R3916)
   _state = STATE_MFC_NDEF_WRITING;
   render();
   _renderTagPrompt();
@@ -2926,13 +2872,9 @@ void ST25R3916Screen::_eraseMfcNdef() {
   _ndefLen = 0;
   ShowStatusAction::show("NDEF erased", 1600);
   _showMfcNdefMenu();
-#else
-  ShowStatusAction::show("ST25R3916 not supported");
-#endif
 }
 
 bool ST25R3916Screen::_formatMfc1kNdef() {
-#if defined(DEVICE_HAS_ST25R3916)
   _state = STATE_MFC_NDEF_WRITING;
   render();
   _renderTagPrompt();
@@ -3085,10 +3027,6 @@ bool ST25R3916Screen::_formatMfc1kNdef() {
   ShowStatusAction::show(ok ? "NDEF formatted" : "Failed", 1600);
   _showMfcNdefMenu();
   return ok;
-#else
-  ShowStatusAction::show("ST25R3916 not supported");
-  return false;
-#endif
 }
 
 void ST25R3916Screen::_showMfuDumpActions() {
@@ -3251,7 +3189,6 @@ void ST25R3916Screen::_showMfuEmulatePreview() {
 }
 
 bool ST25R3916Screen::_writeMfuDumpToTag() {
-#if defined(DEVICE_HAS_ST25R3916)
   if (_mfuDumpLen != 540 || _mfuPages != 135 || _mfuType != "NTAG215") {
     ShowStatusAction::show("Invalid NTAG215 dump"); _showMfuTagMenu(); return false;
   }
@@ -3285,13 +3222,9 @@ bool ST25R3916Screen::_writeMfuDumpToTag() {
   ProgressView::progress("Written", 100); ProgressView::finish(); dev.deactivate();
   render();
   ShowStatusAction::show("Written", 1600); _showMfuTagMenu(); return true;
-#else
-  ShowStatusAction::show("ST25R3916 not supported"); return false;
-#endif
 }
 
 void ST25R3916Screen::_eraseMfuTag() {
-#if defined(DEVICE_HAS_ST25R3916)
   _state = STATE_MFU_ERASING;
   render();
 
@@ -3377,9 +3310,6 @@ void ST25R3916Screen::_eraseMfuTag() {
   render();
   ShowStatusAction::show("Tag erased", 1600);
   _showMfuTagMenu();
-#else
-  ShowStatusAction::show("ST25R3916 not supported");
-#endif
 }
 
 void ST25R3916Screen::_saveMfuUid() {
@@ -3539,7 +3469,6 @@ void ST25R3916Screen::_handleMfuDumpNav(INavigation::Direction dir) {
 }
 
 void ST25R3916Screen::_readMfcNdef() {
-#if defined(DEVICE_HAS_ST25R3916)
   _state = STATE_MFC_NDEF_READING;
   _hasNdef = false;
   _ndefLen = 0;
@@ -3730,14 +3659,9 @@ void ST25R3916Screen::_readMfcNdef() {
 
   _showNdefDetails(tag.nfcid, tag.nfcidLen, ndef, ndefLen);
   delete[] area;
-#else
-  ShowStatusAction::show("ST25R3916 not supported");
-  _showMfcNdefMenu();
-#endif
 }
 
 void ST25R3916Screen::_readMfuNdef() {
-#if defined(DEVICE_HAS_ST25R3916)
   _ndefMfuTarget = true;
   _state = STATE_MFU_NDEF_READING;
   _ndefCapacity = 0;
@@ -3801,13 +3725,9 @@ void ST25R3916Screen::_readMfuNdef() {
   const St25Type2TlvInfo tlv = st25FindNdefTlv(area, got);
   const uint8_t* ndef = tlv.found ? area + tlv.valueOffset : nullptr;
   _showNdefDetails(tag.nfcid, tag.nfcidLen, ndef, tlv.found ? tlv.length : 0);
-#else
-  ShowStatusAction::show("ST25R3916 not enabled");
-#endif
 }
 
 bool ST25R3916Screen::_writeMfuNdef(const uint8_t* ndef, size_t ndefLen) {
-#if defined(DEVICE_HAS_ST25R3916)
   if (!ndef || !ndefLen || ndefLen > kMaxNdefBytes) { ShowStatusAction::show("NDEF too large"); return false; }
   _state = STATE_MFU_NDEF_WRITING;
   render();
@@ -3876,13 +3796,9 @@ bool ST25R3916Screen::_writeMfuNdef(const uint8_t* ndef, size_t ndefLen) {
   render();
   ShowStatusAction::show(ok ? "NDEF written" : "Failed", 1600);
   return ok;
-#else
-  return false;
-#endif
 }
 
 void ST25R3916Screen::_eraseMfuNdef() {
-#if defined(DEVICE_HAS_ST25R3916)
   _ndefMfuTarget = true;
   _state = STATE_MFU_NDEF_WRITING;
   render();
@@ -3928,11 +3844,9 @@ void ST25R3916Screen::_eraseMfuNdef() {
   render();
   ShowStatusAction::show(ok ? "NDEF erased" : "Failed", 1600);
   _showMfuNdefMenu();
-#endif
 }
 
 bool ST25R3916Screen::_detectMfuType(ST25R3916Backend& dev, String& type, uint16_t& pages) {
-#if defined(DEVICE_HAS_ST25R3916)
   type = "Ultralight / NTAG";
   pages = 0;
 
@@ -3970,14 +3884,9 @@ bool ST25R3916Screen::_detectMfuType(ST25R3916Backend& dev, String& type, uint16
   }
 
   return false;
-#else
-  (void)dev; (void)type; (void)pages;
-  return false;
-#endif
 }
 
 void ST25R3916Screen::_readMfuTag() {
-#if defined(DEVICE_HAS_ST25R3916)
   _state = STATE_MFU_READING;
   render();
 
@@ -4128,11 +4037,9 @@ void ST25R3916Screen::_readMfuTag() {
   _scrollView.setRows(_rows, _rowCount);
   _state = STATE_MFU_DETAILS;
   render();
-#endif
 }
 
 void ST25R3916Screen::_readMfuMemory() {
-#if defined(DEVICE_HAS_ST25R3916)
   _advancedOperationTitle = "Read Memory";
   _state = STATE_MFU_MEMORY; render(); _renderTagPrompt();
   ST25R3916Backend dev;
@@ -4173,20 +4080,16 @@ void ST25R3916Screen::_readMfuMemory() {
   memcpy(_mfuUid, tag.nfcid, tag.nfcidLen);
   Screen.push(new NfcMemoryViewScreen(NfcMemoryViewScreen::TYPE2, _mfuType,
                                       _mfuUid, _mfuUidLen, _mfuDump, _mfuDumpLen));
-#endif
 }
 
 void ST25R3916Screen::_editMfuMemory() {
-#if defined(DEVICE_HAS_ST25R3916)
   _advancedOperationTitle = "Edit Memory";
   _state=STATE_MFU_MEMORY; render(); _renderTagPrompt(); ST25R3916Backend dev; if(!st25Begin(dev, _interface)){_showStatusAndReturn("ST25R3916 not detected",STATE_MFU_ADVANCED_MENU,1600);return;} ST25R3916Backend::ScanResult tag; const auto waitResult=st25WaitForTag(dev,ST25R3916Backend::TECH_A,tag,5000,true); if(waitResult!=St25WaitResult::FOUND){if(waitResult==St25WaitResult::TIMEOUT)ShowStatusAction::show("Tag not detected",1600);_showMfuAdvancedMenu();return;} String type;uint16_t pages=0;if(!_detectMfuType(dev,type,pages)||pages<=4){dev.deactivate();_showStatusAndReturn("Tag not supported",STATE_MFU_ADVANCED_MENU,1600);return;}
   int pg=InputNumberAction::popup((String("Page (4..")+String(pages-1)+")").c_str(),4,pages-1,4); if(InputNumberAction::wasCancelled()){dev.deactivate();_showMfuAdvancedMenu();return;} if(!st25ConfirmMfuSensitiveWrite(type,(uint16_t)pg)){dev.deactivate();_showMfuAdvancedMenu();return;} String hex=InputTextAction::popup("Page data (8 hex)","",InputTextAction::INPUT_HEX); if(InputTextAction::wasCancelled()){dev.deactivate();_showMfuAdvancedMenu();return;} hex.replace(" ","");hex.replace(":",""); if(hex.length()!=8){dev.deactivate();_state=STATE_MFU_MEMORY;render();_showStatusAndReturn("Need 8 hex chars",STATE_MFU_ADVANCED_MENU,1600);return;} uint8_t d[4]={};for(int i=0;i<4;++i){char b[3]={hex[i*2],hex[i*2+1],0};char*e=nullptr;unsigned long v=strtoul(b,&e,16);if(!e||*e){dev.deactivate();_state=STATE_MFU_MEMORY;render();_showStatusAndReturn("Bad hex",STATE_MFU_ADVANCED_MENU,1200);return;}d[i]=(uint8_t)v;}
   if(!st25EnsureMfuAuth(dev,type,pages,pg,pg,false)){dev.deactivate();_showMfuAdvancedMenu();return;} _state=STATE_MFU_MEMORY;render(); bool ok=dev.type2WritePage((uint8_t)pg,d);dev.deactivate();_showStatusAndReturn(ok?"Page written":"Failed",STATE_MFU_ADVANCED_MENU,1600);
-#endif
 }
 
 void ST25R3916Screen::_setMfuPassword() {
-#if defined(DEVICE_HAS_ST25R3916)
   _advancedOperationTitle = "Set Password";
   _state = STATE_MFU_MEMORY;
   render();
@@ -4276,11 +4179,9 @@ void ST25R3916Screen::_setMfuPassword() {
 
   dev.deactivate();
   _showStatusAndReturn("Password set", STATE_MFU_ADVANCED_MENU, 1600);
-#endif
 }
 
 void ST25R3916Screen::_removeMfuPassword() {
-#if defined(DEVICE_HAS_ST25R3916)
   _advancedOperationTitle = "Remove Password";
   _state = STATE_MFU_MEMORY;
   render();
@@ -4365,11 +4266,9 @@ void ST25R3916Screen::_removeMfuPassword() {
 
   dev.deactivate();
   _showStatusAndReturn("Password removed", STATE_MFU_ADVANCED_MENU, 1600);
-#endif
 }
 
 void ST25R3916Screen::_lockMfuTag() {
-#if defined(DEVICE_HAS_ST25R3916)
   _advancedOperationTitle = "Lock Tag";
   _state=STATE_MFU_MEMORY;render();_renderTagPrompt();ST25R3916Backend dev;
   if(!st25Begin(dev, _interface)){_showStatusAndReturn("ST25R3916 not detected",STATE_MFU_ADVANCED_MENU,1600);return;}
@@ -4388,11 +4287,9 @@ void ST25R3916Screen::_lockMfuTag() {
   if(sm[0]||sm[1]){uint8_t p2[4]={0,0,sm[0],sm[1]};ok=dev.type2WritePage(2,p2);}
   if(ok&&needsDyn){uint8_t d[4]={};if(!st25ReadPage(dev,dyn,d))ok=false;else{d[0]|=dm[0];d[1]|=dm[1];d[2]|=dm[2];ok=dev.type2WritePage((uint8_t)dyn,d);}}
   dev.deactivate();_showStatusAndReturn(ok?"Tag locked":"Failed",STATE_MFU_ADVANCED_MENU,1600);
-#endif
 }
 
 void ST25R3916Screen::_formatMfuNdef() {
-#if defined(DEVICE_HAS_ST25R3916)
   _state=STATE_MFU_NDEF_WRITING;render();_renderTagPrompt();ST25R3916Backend dev;
   if(!st25Begin(dev, _interface)){ShowStatusAction::show("ST25R3916 not detected");_showMfuNdefMenu();return;}
   ST25R3916Backend::ScanResult tag;const auto waitResult=st25WaitForTag(dev,ST25R3916Backend::TECH_A,tag,5000,true);if(waitResult!=St25WaitResult::FOUND){if(waitResult==St25WaitResult::TIMEOUT)ShowStatusAction::show("Tag not detected");_showMfuNdefMenu();return;}
@@ -4422,11 +4319,9 @@ void ST25R3916Screen::_formatMfuNdef() {
     ok=dev.type2WritePage(4,empty);
   }
   dev.deactivate();_state=STATE_MFU_NDEF_WRITING;render();ShowStatusAction::show(ok?"NDEF formatted":"Failed",1600);_showMfuNdefMenu();
-#endif
 }
 
 void ST25R3916Screen::_showMfcKnownKeys() {
-#if defined(DEVICE_HAS_ST25R3916)
   _state = STATE_MFC_READING;
   render();
   ST25R3916Backend dev;
@@ -4462,7 +4357,6 @@ void ST25R3916Screen::_showMfcKnownKeys() {
   size_t known=0;for(size_t sec=0;sec<sectors;++sec){if(savedA[sec].length())++known;if(savedB[sec].length())++known;}add("Keys",String((unsigned)known)+" / "+String((unsigned)(sectors*2U)));
   for(size_t sec=0;sec<sectors;++sec){add("S"+String((int)sec)+" A",savedA[sec].length()?savedA[sec]:"---");add("S"+String((int)sec)+" B",savedB[sec].length()?savedB[sec]:"---");}
   _state=STATE_MFC_KEYS_VIEW;_scrollView.resetScroll();_scrollView.setRows(_rows,_rowCount);render();
-#endif
 }
 
 void ST25R3916Screen::_openMfcDictionaries(bool attackMode) {
@@ -4510,7 +4404,6 @@ void ST25R3916Screen::_startMfcRecoverKeys() {
 }
 
 void ST25R3916Screen::_runMfcDictionaryAttack(const String& path) {
-#if defined(DEVICE_HAS_ST25R3916)
   const size_t sourceKeyCount = MfcKeyStore::dictionaryKeyCount(Uni.Storage, path);
 
   if (!sourceKeyCount && _mfcRecoverChainActive && _mfcRecoverChainIndex == 1) {
@@ -4836,13 +4729,11 @@ void ST25R3916Screen::_runMfcDictionaryAttack(const String& path) {
     ShowStatusAction::show(msg);
     _openMfcDictionaries(true);
   }
-#endif
 }
 
 MagicCardType ST25R3916Screen::_detectMagicType(ST25R3916Backend& dev, void (*progress)(uint8_t)) {
   auto report = [&](uint8_t percent) { if (progress) progress(percent); };
   report(10);
-#if defined(DEVICE_HAS_ST25R3916)
   ST25R3916Backend::ScanResult tag;
   report(20);
   if (!dev.scan(ST25R3916Backend::TECH_A, tag, 900, true) || !isMifareClassic(tag.sak)) {
@@ -4895,7 +4786,6 @@ MagicCardType ST25R3916Screen::_detectMagicType(ST25R3916Backend& dev, void (*pr
   }
   report(100);
   dev.deactivate();
-#endif
   return MagicCardType::NONE;
 }
 
@@ -4908,7 +4798,6 @@ void ST25R3916Screen::_detectMagic() {
 }
 
 void ST25R3916Screen::_runDetectMagic() {
-#if defined(DEVICE_HAS_ST25R3916)
   ST25R3916Backend dev;
   if (!st25Begin(dev, _interface)) {
     _magicResult = "Tag not detected";
@@ -4944,11 +4833,6 @@ void ST25R3916Screen::_runDetectMagic() {
                  mt == MagicCardType::GEN3 ? "Gen3" : "Magic not detected";
   _magicUiPhase = MAGIC_RESULT;
   render();
-#else
-  _magicResult = "Tag not detected";
-  _magicUiPhase = MAGIC_RESULT;
-  render();
-#endif
 }
 
 static uint16_t st25CrcA(const uint8_t* data, size_t len) {
@@ -4964,7 +4848,6 @@ static uint16_t st25CrcA(const uint8_t* data, size_t len) {
 bool ST25R3916Screen::_writeMagicUid(ST25R3916Backend& dev, MagicCardType type,
                                       const uint8_t* uid, uint8_t uidLen,
                                       const uint8_t block0[16]) {
-#if defined(DEVICE_HAS_ST25R3916)
   if (!uid || (uidLen != 4 && uidLen != 7)) return false;
   ST25R3916Backend::ScanResult tag;
   if (!dev.scan(ST25R3916Backend::TECH_A, tag, 900, true)) return false;
@@ -5007,12 +4890,10 @@ bool ST25R3916Screen::_writeMagicUid(ST25R3916Backend& dev, MagicCardType type,
         verify.nfcidLen == uidLen && memcmp(verify.nfcid, uid, uidLen)==0) return true;
     delay(30);
   }
-#endif
   return false;
 }
 
 void ST25R3916Screen::_readMfcMemory() {
-#if defined(DEVICE_HAS_ST25R3916)
   _readMfcTag();
   if (_state == STATE_MFC_DETAILS && _mfcDumpLen && _mfcDumpBlocks) {
     const char* type = _mfcDumpBlocks == 20 ? "MF Classic Mini" :
@@ -5021,12 +4902,10 @@ void ST25R3916Screen::_readMfcMemory() {
                                         _mfcUid, _mfcUidLen, _mfcDump, _mfcDumpLen));
     return;
   }
-#endif
   _showMfcAdvancedMenu();
 }
 
 void ST25R3916Screen::_editMfcMemory() {
-#if defined(DEVICE_HAS_ST25R3916)
   ST25R3916Backend dev;
   if (!st25Begin(dev, _interface)) {
     ShowStatusAction::show("ST25R3916 not detected");
@@ -5124,13 +5003,9 @@ void ST25R3916Screen::_editMfcMemory() {
 
   _showMfcAdvancedMenu();
   ShowStatusAction::show(ok ? "Block written" : "Key not available", 1600);
-#else
-  _showMfcAdvancedMenu();
-#endif
 }
 
 void ST25R3916Screen::_lockMfcUidGen3() {
-#if defined(DEVICE_HAS_ST25R3916)
   ST25R3916Backend dev; if(!st25Begin(dev, _interface)){ShowStatusAction::show("ST25R3916 not detected");_showMfcAdvancedMenu();return;}
   if(_detectMagicType(dev)!=MagicCardType::GEN3){ShowStatusAction::show("Tag is not Gen3");_showMfcAdvancedMenu();return;}
   static const InputSelectAction::Option opts[]={{"Lock UID permanently","lock"}};
@@ -5138,7 +5013,6 @@ void ST25R3916Screen::_lockMfcUidGen3() {
   ST25R3916Backend::ScanResult tag; if(!dev.scan(ST25R3916Backend::TECH_A,tag,1000,true)){ShowStatusAction::show("Tag lost");_showMfcAdvancedMenu();return;}
   const uint8_t cmd[]={0x90,0xFD,0x11,0x11,0x00}; uint8_t rx[8]={}; size_t len=0; const bool ok=dev.nfcATransceive(cmd,sizeof(cmd),rx,sizeof(rx),len,500); dev.deactivate();
   ShowStatusAction::show(ok?"Gen3 UID locked":"Failed",1600);
-#endif
   _showMfcAdvancedMenu();
 }
 
@@ -5265,7 +5139,6 @@ void ST25R3916Screen::_showExperimentalHex(const char* title, const uint8_t* dat
 }
 
 void ST25R3916Screen::_experimentalReadTag() {
-#if defined(DEVICE_HAS_ST25R3916)
   _state = STATE_EXP_WORKING; _advancedOperationTitle = "Read Tag"; render();
   ST25R3916Backend dev; if (!st25Begin(dev, _interface)) { _showStatusAndReturn("ST25R3916 not detected", STATE_EXP_TAG_MENU, 1600); return; }
   uint16_t mask = _expFamily == EXP_NFCV ? ST25R3916Backend::TECH_V : _expFamily == EXP_FELICA ? ST25R3916Backend::TECH_F : ST25R3916Backend::TECH_A;
@@ -5324,11 +5197,9 @@ void ST25R3916Screen::_experimentalReadTag() {
     add("Type", "Type 4B"); add("PUPI / NFCID", id); add("ISO-DEP",tag.isoDep?"Yes":"No"); add("Protocol", "ISO14443B");
   }
   dev.deactivate(); _scrollView.resetScroll();_scrollView.setRows(_rows,_rowCount);_state=STATE_EXP_DETAILS;render();
-#endif
 }
 
 void ST25R3916Screen::_experimentalDesfireAction(uint8_t group, uint8_t index) {
-#if defined(DEVICE_HAS_ST25R3916)
   _state=STATE_EXP_WORKING; _advancedOperationTitle = group==1?"Applications":group==2?"Files":"Advanced"; render(); _renderTagPrompt();
   ST25R3916Backend dev; if(!st25Begin(dev, _interface)){_showStatusAndReturn("ST25R3916 not detected", STATE_EXP_TAG_MENU, 1600); return;}
   ST25R3916Backend::ScanResult tag;const auto waitResult=st25WaitForTag(dev,ST25R3916Backend::TECH_A,tag,5000,true);if(waitResult!=St25WaitResult::FOUND){if(waitResult==St25WaitResult::TIMEOUT)ShowStatusAction::show("Tag not detected",1600);_showExperimentalTagMenu();return;}if(tag.technology!=ST25R3916Backend::Technology::NFC_A||!tag.isoDep){_showStatusAndReturn("Tag not supported",STATE_EXP_TAG_MENU,1600);return;}
@@ -5359,11 +5230,9 @@ void ST25R3916Screen::_experimentalDesfireAction(uint8_t group, uint8_t index) {
     int keyNo=InputNumberAction::popup("AES key number",0,13,0);if(InputNumberAction::wasCancelled()){dev.deactivate();_showExperimentalAdvancedMenu();return;}String h=InputTextAction::popup("AES-128 key (32 hex)","00000000000000000000000000000000",InputTextAction::INPUT_HEX);if(InputTextAction::wasCancelled()){dev.deactivate();_showExperimentalAdvancedMenu();return;}uint8_t key[16];size_t kl=0;if(!st25ParseHex(h,key,sizeof(key),kl)||kl!=16){dev.deactivate();_showStatusAndReturn("Need 32 hex chars", STATE_EXP_ADVANCED_MENU, 1600); return;}if(!selectAid()){dev.deactivate();_showStatusAndReturn("Failed to select application", STATE_EXP_ADVANCED_MENU, 1600); return;}bool ok=ST25R3916Experimental::desfireAuthenticateAes(dev,(uint8_t)keyNo,key);dev.deactivate();_showStatusAndReturn(ok?"Authenticated":"Authentication failed", STATE_EXP_ADVANCED_MENU, 1600); return;
   }
   dev.deactivate(); _experimentalSendApdu(true);
-#endif
 }
 
 void ST25R3916Screen::_experimentalNfcvAction(uint8_t index) {
-#if defined(DEVICE_HAS_ST25R3916)
   _state=STATE_EXP_WORKING;_advancedOperationTitle=index==0?"Read Memory":index==1?"Edit Memory":index==2?"Security Status":index==3?"Password":index==4?"Lock Block":index==10?"Write to Tag":"Erase Tag";render();_renderTagPrompt();
   ST25R3916Backend dev;if(!st25Begin(dev, _interface)){_showStatusAndReturn("ST25R3916 not detected", STATE_EXP_TAG_MENU, 1600); return;}ST25R3916Backend::ScanResult tag;const auto waitResult=st25WaitForTag(dev,ST25R3916Backend::TECH_V,tag,5000,true);if(waitResult!=St25WaitResult::FOUND){if(waitResult==St25WaitResult::TIMEOUT)ShowStatusAction::show("Tag not detected",1600);_showExperimentalTagMenu();return;}if(tag.technology!=ST25R3916Backend::Technology::NFC_V){_showStatusAndReturn("Tag not detected",STATE_EXP_TAG_MENU,1600);return;}ST25R3916Experimental::TypeVInfo info;if(!ST25R3916Experimental::typeVGetSystemInfo(dev,tag,info)){dev.deactivate();_showStatusAndReturn("Failed", STATE_EXP_TAG_MENU, 1600); return;}
   if(index==0){_expResultReturn=STATE_EXP_ADVANCED_MENU;_rowCount=0;for(uint16_t b=0;b<info.blocks&&_rowCount<kMaxRows;++b){uint8_t d[32]={};size_t n=0;if(!ST25R3916Experimental::typeVReadBlock(dev,tag,b,d,sizeof(d),n)){dev.deactivate();char err[40];snprintf(err,sizeof(err),"Failed to read block %u",(unsigned)b);_showStatusAndReturn(err, STATE_EXP_ADVANCED_MENU, 1800);return;}String v;for(size_t i=0;i<n;++i){char h[4];snprintf(h,sizeof(h),"%s%02X",i?" ":"",d[i]);v+=h;}char l[12];snprintf(l,sizeof(l),"Block %u",b);_rowLabels[_rowCount]=l;_rowValues[_rowCount]=v;_rows[_rowCount]={_rowLabels[_rowCount].c_str(),_rowValues[_rowCount]};++_rowCount;}dev.deactivate();_scrollView.resetScroll();_scrollView.setRows(_rows,_rowCount);_state=STATE_EXP_RESULT;render();return;}
@@ -5396,46 +5265,33 @@ void ST25R3916Screen::_experimentalNfcvAction(uint8_t index) {
   if(index==4){int b=InputNumberAction::popup("Block to lock",0,info.blocks-1,0);if(InputNumberAction::wasCancelled()){dev.deactivate();_showExperimentalAdvancedMenu();return;}static const InputSelectAction::Option o[]={{"Lock permanently","lock"}};const char*c=InputSelectAction::popup("Permanent operation",o,1,nullptr);if(!c){dev.deactivate();_showExperimentalAdvancedMenu();return;}bool ok=ST25R3916Experimental::typeVLockBlock(dev,tag,b);dev.deactivate();_showStatusAndReturn(ok?"Block locked":"Failed", STATE_EXP_ADVANCED_MENU, 1600); return;}
   if(index==10){int start=InputNumberAction::popup("Start block",0,info.blocks-1,0);if(InputNumberAction::wasCancelled()){dev.deactivate();_showExperimentalTagMenu();return;}String h=InputTextAction::popup("Data (hex, block aligned)","",InputTextAction::INPUT_HEX);if(InputTextAction::wasCancelled()){dev.deactivate();_showExperimentalTagMenu();return;}uint8_t d[256];size_t dl=0;if(!st25ParseHex(h,d,sizeof(d),dl)||!dl||dl%info.blockSize){dev.deactivate();_showStatusAndReturn("Data must align to blocks", STATE_EXP_TAG_MENU, 1600); return;}bool ok=true;for(size_t off=0;off<dl&&ok;off+=info.blockSize){uint16_t b=(uint16_t)(start+off/info.blockSize);if(b>=info.blocks){ok=false;break;}ok=ST25R3916Experimental::typeVWriteBlock(dev,tag,b,d+off,info.blockSize);}dev.deactivate();_showStatusAndReturn(ok?"Written":"Failed", STATE_EXP_TAG_MENU, 1600); return;}
   static const InputSelectAction::Option o[]={{"Erase user data","erase"}};const char*c=InputSelectAction::popup("Preserve CC/control TLVs?",o,1,nullptr);if(!c){dev.deactivate();_showExperimentalTagMenu();return;}size_t erasedCapacity=0;bool ok=ST25R3916Experimental::typeVEraseTagSafe(dev,tag,erasedCapacity);dev.deactivate();_showStatusAndReturn(ok?"Tag data erased":"Safe erase not supported", STATE_EXP_TAG_MENU, 1600);
-#endif
 }
 
 void ST25R3916Screen::_experimentalFelicaAction(uint8_t group, uint8_t index) {
-#if defined(DEVICE_HAS_ST25R3916)
   _state=STATE_EXP_WORKING;_advancedOperationTitle=group==1?"Systems":group==2?"Services":"Advanced";render();_renderTagPrompt();ST25R3916Backend dev;if(!st25Begin(dev, _interface)){_showStatusAndReturn("ST25R3916 not detected", STATE_EXP_TAG_MENU, 1600); return;}ST25R3916Backend::ScanResult tag;const auto waitResult=st25WaitForTag(dev,ST25R3916Backend::TECH_F,tag,5000,true);if(waitResult!=St25WaitResult::FOUND){if(waitResult==St25WaitResult::TIMEOUT)ShowStatusAction::show("Tag not detected",1600);_showExperimentalTagMenu();return;}if(tag.technology!=ST25R3916Backend::Technology::NFC_F){_showStatusAndReturn("Tag not detected",STATE_EXP_TAG_MENU,1600);return;}
   if(group==1){_expResultReturn=STATE_EXP_SUB1_MENU;uint16_t sys[32]={};size_t count=0;if(!ST25R3916Experimental::felicaRequestSystemCodes(dev,tag,sys,32,count)){dev.deactivate();_showStatusAndReturn("Failed", STATE_EXP_SUB1_MENU, 1600);return;}_rowCount=0;for(size_t i=0;i<count&&_rowCount<kMaxRows;++i){char l[16];snprintf(l,sizeof(l),"System %u",(unsigned)i);char v[10];snprintf(v,sizeof(v),"0x%04X",sys[i]);_rowLabels[_rowCount]=l;_rowValues[_rowCount]=v;_rows[_rowCount]={_rowLabels[_rowCount].c_str(),_rowValues[_rowCount]};++_rowCount;}dev.deactivate();_advancedOperationTitle="Systems";_scrollView.resetScroll();_scrollView.setRows(_rows,_rowCount);_state=STATE_EXP_RESULT;render();return;}
   if(group==2&&index==0){_expResultReturn=STATE_EXP_SUB2_MENU;_rowCount=0;for(uint16_t i=0;i<64&&_rowCount<kMaxRows;++i){uint16_t sc=0;if(!ST25R3916Experimental::felicaSearchService(dev,tag,i,sc))break;char l[16];snprintf(l,sizeof(l),"Service %u",i);char v[10];snprintf(v,sizeof(v),"0x%04X",sc);_rowLabels[_rowCount]=l;_rowValues[_rowCount]=v;_rows[_rowCount]={_rowLabels[_rowCount].c_str(),_rowValues[_rowCount]};++_rowCount;}dev.deactivate();_scrollView.resetScroll();_scrollView.setRows(_rows,_rowCount);_state=STATE_EXP_RESULT;render();return;}
   if(group==2){String sh=InputTextAction::popup("Service code (4 hex)","000B",InputTextAction::INPUT_HEX);if(InputTextAction::wasCancelled()){dev.deactivate();_showExperimentalSub2Menu();return;}uint8_t sb[2];size_t sl=0;if(!st25ParseHex(sh,sb,2,sl)||sl!=2){dev.deactivate();_showStatusAndReturn("Need 4 hex chars", STATE_EXP_SUB2_MENU, 1600); return;}uint16_t service=(uint16_t)((sb[0]<<8)|sb[1]);if(index==2){uint16_t kv=0;if(!ST25R3916Experimental::felicaRequestService(dev,tag,service,kv)){dev.deactivate();_showStatusAndReturn("Failed", STATE_EXP_SUB2_MENU, 1600); return;}_rowCount=0;char sc[10],ks[10];snprintf(sc,sizeof(sc),"0x%04X",service);snprintf(ks,sizeof(ks),"0x%04X",kv);_rowLabels[0]="Service Code";_rowValues[0]=sc;_rows[0]={_rowLabels[0].c_str(),_rowValues[0]};_rowLabels[1]="Key Version";_rowValues[1]=ks;_rows[1]={_rowLabels[1].c_str(),_rowValues[1]};_rowCount=2;dev.deactivate();_expResultReturn=STATE_EXP_SUB2_MENU;_advancedOperationTitle="Service Details";_scrollView.resetScroll();_scrollView.setRows(_rows,_rowCount);_state=STATE_EXP_RESULT;render();return;}int block=InputNumberAction::popup("Block",0,255,0);if(InputNumberAction::wasCancelled()){dev.deactivate();_showExperimentalSub2Menu();return;}uint8_t d[16];if(!ST25R3916Experimental::felicaReadBlock(dev,tag,service,(uint16_t)block,d)){dev.deactivate();_showStatusAndReturn("Failed", STATE_EXP_SUB2_MENU, 1600); return;}dev.deactivate();_expResultReturn=STATE_EXP_SUB2_MENU;_showExperimentalHex("Service Data",d,16);return;}
   if(group==3&&(index==0||index==1)){String sh=InputTextAction::popup("Service code (4 hex)",index==0?"000B":"0009",InputTextAction::INPUT_HEX);if(InputTextAction::wasCancelled()){dev.deactivate();_showExperimentalAdvancedMenu();return;}uint8_t sb[2];size_t sl=0;if(!st25ParseHex(sh,sb,2,sl)||sl!=2){dev.deactivate();_showStatusAndReturn("Need 4 hex chars", STATE_EXP_ADVANCED_MENU, 1600); return;}uint16_t service=(uint16_t)((sb[0]<<8)|sb[1]);int block=InputNumberAction::popup("Block",0,255,0);if(InputNumberAction::wasCancelled()){dev.deactivate();_showExperimentalAdvancedMenu();return;}uint8_t d[16]={};if(!ST25R3916Experimental::felicaReadBlock(dev,tag,service,(uint16_t)block,d)){dev.deactivate();if(index==1){char err[40];snprintf(err,sizeof(err),"Failed to read block %u",(unsigned)block);_showStatusAndReturn(err, STATE_EXP_ADVANCED_MENU, 1800);}else{_showStatusAndReturn("Failed", STATE_EXP_ADVANCED_MENU, 1600);}return;}if(index==0){dev.deactivate();_expResultReturn=STATE_EXP_ADVANCED_MENU;_showExperimentalHex("Memory",d,16);return;}String h=InputTextAction::popup("Block data (32 hex)",st25Hex(d,16).c_str(),InputTextAction::INPUT_HEX);if(InputTextAction::wasCancelled()){dev.deactivate();_showExperimentalAdvancedMenu();return;}size_t dl=0;if(!st25ParseHex(h,d,16,dl)||dl!=16){dev.deactivate();_showStatusAndReturn("Need 32 hex chars", STATE_EXP_ADVANCED_MENU, 1600); return;}bool ok=ST25R3916Experimental::felicaWriteBlock(dev,tag,service,(uint16_t)block,d);dev.deactivate();_showStatusAndReturn(ok?"Block written":"Failed", STATE_EXP_ADVANCED_MENU, 1600); return;}
   dev.deactivate();_experimentalRawCommand();
-#endif
 }
 
 void ST25R3916Screen::_experimentalType4bAction(uint8_t index) { if(index==0)_experimentalSendApdu(false); else _experimentalRawCommand(); }
 
 void ST25R3916Screen::_experimentalSendApdu(bool desfire) {
-#if defined(DEVICE_HAS_ST25R3916)
   String h=InputTextAction::popup(desfire?"APDU (hex)":"ISO-DEP APDU (hex)",desfire?"906000000000":"00A4040000",InputTextAction::INPUT_HEX);if(InputTextAction::wasCancelled()){_showExperimentalAdvancedMenu();return;}uint8_t tx[240];size_t tl=0;if(!st25ParseHex(h,tx,sizeof(tx),tl)||!tl){_showStatusAndReturn("Invalid APDU", STATE_EXP_ADVANCED_MENU, 1600); return;}_state=STATE_EXP_WORKING;_advancedOperationTitle="APDU Response";render();StatusBar::refresh();_renderTagPrompt();ST25R3916Backend dev;if(!st25Begin(dev, _interface)){_showStatusAndReturn("ST25R3916 not detected", STATE_EXP_ADVANCED_MENU, 1600); return;}ST25R3916Backend::ScanResult tag;if(desfire || _expFamily==EXP_TYPE4A){const auto waitResult=st25WaitForTag(dev,ST25R3916Backend::TECH_A,tag,5000,true);if(waitResult!=St25WaitResult::FOUND){if(waitResult==St25WaitResult::TIMEOUT)ShowStatusAction::show("Tag not detected",1600);_showExperimentalAdvancedMenu();return;}if(!tag.isoDep){_showStatusAndReturn("Tag not supported",STATE_EXP_ADVANCED_MENU,1600);return;}}else{const auto scanResult=st25ScanType4b(dev,tag,true);if(scanResult!=St25Type4bScanResult::FOUND){st25ShowType4bScanError(scanResult);_showExperimentalAdvancedMenu();return;}}if(desfire&&!ST25R3916Experimental::desfireProbe(dev)){dev.deactivate();_showStatusAndReturn("Tag not supported", STATE_EXP_ADVANCED_MENU, 1600); return;}uint8_t rx[512]={};size_t n=0;bool ok=dev.isoDepTransceive(tx,tl,rx,sizeof(rx),n);dev.deactivate();if(!ok){_showStatusAndReturn("Failed", STATE_EXP_ADVANCED_MENU, 1600); return;}_expResultReturn=STATE_EXP_ADVANCED_MENU;_showExperimentalHex("APDU Response",rx,n);
-#endif
 }
 
 void ST25R3916Screen::_experimentalRawCommand() {
-#if defined(DEVICE_HAS_ST25R3916)
   String h=InputTextAction::popup("Raw command (hex)","",InputTextAction::INPUT_HEX);if(InputTextAction::wasCancelled()){_showExperimentalAdvancedMenu();return;}uint8_t tx[240];size_t tl=0;if(!st25ParseHex(h,tx,sizeof(tx),tl)||!tl){_showStatusAndReturn("Invalid command", STATE_EXP_ADVANCED_MENU, 1600); return;}_state=STATE_EXP_WORKING;_advancedOperationTitle="Raw Response";render();StatusBar::refresh();_renderTagPrompt();ST25R3916Backend dev;if(!st25Begin(dev, _interface)){_showStatusAndReturn("ST25R3916 not detected", STATE_EXP_ADVANCED_MENU, 1600); return;}ST25R3916Backend::ScanResult tag;if(_expFamily==EXP_TYPE4B){const auto scanResult=st25ScanType4b(dev,tag,false);if(scanResult!=St25Type4bScanResult::FOUND){st25ShowType4bScanError(scanResult);_showExperimentalAdvancedMenu();return;}}else{const auto waitResult=st25WaitForTag(dev,ST25R3916Backend::TECH_F,tag,5000,true);if(waitResult!=St25WaitResult::FOUND){if(waitResult==St25WaitResult::TIMEOUT)ShowStatusAction::show("Tag not detected",1600);_showExperimentalAdvancedMenu();return;}}uint8_t rx[512]={};size_t n=0;bool ok=(_expFamily==EXP_TYPE4B&&tag.isoDep)?dev.isoDepTransceive(tx,tl,rx,sizeof(rx),n):dev.activeRfTransceive(tx,tl,rx,sizeof(rx),n,250);dev.deactivate();if(!ok){_showStatusAndReturn("Failed", STATE_EXP_ADVANCED_MENU, 1600); return;}_expResultReturn=STATE_EXP_ADVANCED_MENU;_showExperimentalHex("Raw Response",rx,n);
-#endif
 }
 
 void ST25R3916Screen::_experimentalReadNdef() {
-#if defined(DEVICE_HAS_ST25R3916)
   _state=STATE_EXP_WORKING;_advancedOperationTitle="Read NDEF";render();_renderTagPrompt();ST25R3916Backend dev;if(!st25Begin(dev, _interface)){_showStatusAndReturn("ST25R3916 not detected", STATE_EXP_NDEF_MENU, 1600); return;}ST25R3916Backend::ScanResult tag;if(_expFamily==EXP_TYPE4B){const auto scanResult=st25ScanType4b(dev,tag,true);if(scanResult!=St25Type4bScanResult::FOUND){st25ShowType4bScanError(scanResult);_showExperimentalNdefMenu();return;}}else{uint16_t mask=_expFamily==EXP_NFCV?ST25R3916Backend::TECH_V:_expFamily==EXP_FELICA?ST25R3916Backend::TECH_F:ST25R3916Backend::TECH_A;const auto waitResult=st25WaitForTag(dev,mask,tag,5000,true);if(waitResult!=St25WaitResult::FOUND){if(waitResult==St25WaitResult::TIMEOUT)ShowStatusAction::show("Tag not detected",1600);_showExperimentalNdefMenu();return;}}if (_expFamily == EXP_TYPE4A && (tag.technology != ST25R3916Backend::Technology::NFC_A || !tag.isoDep)) { dev.deactivate(); _showStatusAndReturn("Tag not supported", STATE_EXP_NDEF_MENU, 1600); return; }uint8_t b[kMaxNdefBytes]={};size_t n=0,cap=0;bool ok=false;if(_expFamily==EXP_NFCV)ok=ST25R3916Experimental::typeVReadNdef(dev,tag,b,sizeof(b),n,cap);else if(_expFamily==EXP_FELICA)ok=ST25R3916Experimental::felicaReadNdef(dev,tag,b,sizeof(b),n,cap);else if(tag.isoDep)ok=ST25R3916Experimental::type4ReadNdef(dev,b,sizeof(b),n,cap);dev.deactivate();if(!ok){_showStatusAndReturn("Failed", STATE_EXP_NDEF_MENU, 2000); return;}_ndefCapacity=cap;_ndefExperimentalTarget=true;_showNdefDetails(tag.nfcid,tag.nfcidLen,b,n);
-#endif
 }
 
 bool ST25R3916Screen::_experimentalWriteNdef(const uint8_t* ndef, size_t ndefLen, bool formatOnly) {
-#if defined(DEVICE_HAS_ST25R3916)
   _state=STATE_EXP_WORKING;_advancedOperationTitle=formatOnly?"Format NDEF":"Write NDEF";render();_renderTagPrompt();ST25R3916Backend dev;if(!st25Begin(dev, _interface)){ShowStatusAction::show("ST25R3916 not detected", 1600);return false;}ST25R3916Backend::ScanResult tag;if(_expFamily==EXP_TYPE4B){const auto scanResult=st25ScanType4b(dev,tag,true);if(scanResult!=St25Type4bScanResult::FOUND){st25ShowType4bScanError(scanResult);return false;}}else{uint16_t mask=_expFamily==EXP_NFCV?ST25R3916Backend::TECH_V:_expFamily==EXP_FELICA?ST25R3916Backend::TECH_F:ST25R3916Backend::TECH_A;const auto waitResult=st25WaitForTag(dev,mask,tag,5000,true);if(waitResult!=St25WaitResult::FOUND){if(waitResult==St25WaitResult::TIMEOUT)ShowStatusAction::show("Tag not detected",1600);return false;}}size_t cap=0;bool ok=false;if(_expFamily==EXP_NFCV)ok=ST25R3916Experimental::typeVWriteNdef(dev,tag,ndef,ndefLen,cap,formatOnly);else if(_expFamily==EXP_FELICA){if(formatOnly){dev.deactivate();ShowStatusAction::show("Requires provisioned Type 3 NDEF", 1600);return false;}ok=ST25R3916Experimental::felicaWriteNdef(dev,tag,ndef,ndefLen,cap);}else if(tag.isoDep){if(formatOnly){dev.deactivate();ShowStatusAction::show("Requires provisioned Type 4 NDEF",2000);return false;}ok=ST25R3916Experimental::type4WriteNdef(dev,ndef,ndefLen,cap);}dev.deactivate();_ndefCapacity=cap;ShowStatusAction::show(ok?(formatOnly?"NDEF formatted":"NDEF written"):"Failed",1600);return ok;
-#else
-  return false;
-#endif
 }
 
 void ST25R3916Screen::_experimentalEraseNdef(bool formatOnly) {
@@ -5445,7 +5301,6 @@ void ST25R3916Screen::_experimentalEraseNdef(bool formatOnly) {
 }
 
 void ST25R3916Screen::_readEmv() {
-#if defined(DEVICE_HAS_ST25R3916)
   ST25R3916Backend dev;
   if (!st25Begin(dev, _interface)) { ShowStatusAction::show("ST25R3916 not detected", 1600); return; }
   _state = STATE_SCANNING; render();
@@ -5539,13 +5394,9 @@ void ST25R3916Screen::_readEmv() {
   _scrollView.setRows(_rows, _rowCount);
   _state = STATE_EMV_DETAILS;
   render();
-#else
-  ShowStatusAction::show("ST25R3916 not supported");
-#endif
 }
 
 void ST25R3916Screen::_showDeviceInfo() {
-#if defined(DEVICE_HAS_ST25R3916)
   ST25R3916Backend dev;
   const char* iface = st25InterfaceName(_interface);
   bool ok = st25Begin(dev, _interface);
@@ -5606,5 +5457,4 @@ void ST25R3916Screen::_showDeviceInfo() {
   _scrollView.setRows(_rows, _rowCount);
   _state = STATE_DEVICE_INFO;
   render();
-#endif
 }
