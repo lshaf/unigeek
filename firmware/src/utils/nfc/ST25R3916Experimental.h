@@ -2,7 +2,6 @@
 
 #include <Arduino.h>
 
-#if defined(DEVICE_HAS_ST25R3916)
 #include "utils/nfc/ST25R3916Backend.h"
 
 namespace ST25R3916Experimental {
@@ -59,4 +58,3 @@ bool felicaWriteNdef(ST25R3916Backend& dev, const ST25R3916Backend::ScanResult& 
                      const uint8_t* ndef, size_t ndefLen, size_t& capacity);
 
 }
-#endif
