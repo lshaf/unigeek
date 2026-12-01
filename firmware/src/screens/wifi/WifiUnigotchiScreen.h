@@ -58,7 +58,11 @@ public:
     uint8_t m2Snonce[32] = {}, replayM2[8] = {}, staMacM2[6] = {}; bool hasM2Data = false;
   };
 
+#if defined(CONFIG_IDF_TARGET_ESP32)
+  static constexpr int RING_SIZE = 4;   // classic ESP32: DRAM-tight, shallower capture ring
+#else
   static constexpr int RING_SIZE = 16;
+#endif
   static constexpr int MAX_FRAME = 400;
   struct RawCapture {
     MacAddr  bssid;
@@ -81,7 +85,11 @@ public:
   static std::unordered_map<MacAddr, std::vector<std::vector<uint8_t>>, MacHash, MacEqual> _pending;
   static std::unordered_map<MacAddr, std::vector<uint8_t>, MacHash, MacEqual> _beaconStore;
 
+#if defined(CONFIG_IDF_TARGET_ESP32)
+  static constexpr int MAX_TARGETS = 16;   // classic ESP32: DRAM-tight
+#else
   static constexpr int MAX_TARGETS = 48;
+#endif
   static constexpr int MAX_CLIENTS = 5;
   struct ApTarget {
     uint8_t  bssid[6];

@@ -16,7 +16,11 @@ private:
   static void worker(void* arg);
   QueueHandle_t _requests = nullptr;
   QueueHandle_t _results = nullptr;
+#if defined(CONFIG_IDF_TARGET_ESP32)
+  static constexpr size_t CACHE_SIZE = 16;   // classic ESP32: DRAM-tight
+#else
   static constexpr size_t CACHE_SIZE = 64;
+#endif
   struct CacheEntry {
     uint8_t mac[6] = {};
     Result result;

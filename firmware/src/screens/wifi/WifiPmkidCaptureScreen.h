@@ -78,7 +78,11 @@ private:
   int  _ensureAp(const uint8_t* bssid, uint8_t ch);
 
   // ── ISR → loop ring (SPSC) ───────────────────────────────────────────────
+#if defined(CONFIG_IDF_TARGET_ESP32)
+  static constexpr int RING = 4;   // classic ESP32: DRAM-tight, shallower capture ring
+#else
   static constexpr int RING = 16;
+#endif
   static constexpr int MAXF = 400;
   struct Raw { uint8_t data[MAXF]; uint16_t len; uint8_t channel; };
   static Raw            _ring[RING];

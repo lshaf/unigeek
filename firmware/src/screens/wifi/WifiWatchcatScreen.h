@@ -85,7 +85,11 @@ private:
   static constexpr int           MAX_ITEMS       = 10;
   static constexpr int           MAX_ROWS        = 90;
   static constexpr unsigned long WINDOW_MS       = 30000UL;
+#if defined(CONFIG_IDF_TARGET_ESP32)
+  static constexpr int           MAX_RING        = 32;   // classic ESP32: DRAM-tight
+#else
   static constexpr int           MAX_RING        = 128;
+#endif
   static constexpr size_t        MAX_PROBE_ENTRIES    = 128;
   static constexpr size_t        MAX_ACTIVITY_ENTRIES = 64;
 

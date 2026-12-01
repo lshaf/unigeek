@@ -35,7 +35,11 @@ private:
     bool     macChanged = false;
   };
 
+#if defined(CONFIG_IDF_TARGET_ESP32)
+  static constexpr int MAX_RING = 16;   // classic ESP32: DRAM-tight
+#else
   static constexpr int MAX_RING = 48;
+#endif
   static constexpr int MAX_ARP  = 64;
   static constexpr int MAX_LIST = 24;
 

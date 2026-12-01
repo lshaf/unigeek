@@ -127,8 +127,13 @@ private:
   static constexpr int           MAX_ITEMS       = 10;
   static constexpr int           MAX_ROWS        = 90;
   static constexpr unsigned long WINDOW_MS       = 30000UL;
+#if defined(CONFIG_IDF_TARGET_ESP32)
+  static constexpr int           MAX_RING        = 16;   // classic ESP32: DRAM-tight
+  static constexpr int           MAX_BEACON_RING = 32;
+#else
   static constexpr int           MAX_RING        = 64;
   static constexpr int           MAX_BEACON_RING = 128;
+#endif
   static constexpr int           FLOOD_THRESHOLD = 50;
   // Beacon spam: at least SPAM_MIN_BSSIDS locally administered BSSIDs in one
   // second, each heard at most SPAM_MAX_BEACONS times. Spam tools send a short

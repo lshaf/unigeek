@@ -61,7 +61,11 @@ public:
   };
 
   // Ring buffer for ISR → main loop communication (lock-free SPSC)
+#if defined(CONFIG_IDF_TARGET_ESP32)
+  static constexpr int RING_SIZE = 4;   // classic ESP32: DRAM-tight, shallower capture ring
+#else
   static constexpr int RING_SIZE = 16;
+#endif
   static constexpr int MAX_FRAME = 400;
 
   struct RawCapture {
