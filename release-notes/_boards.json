@@ -1,4 +1,17 @@
 {
+  "1.9.1": [
+    "diy_smoochie",
+    "m5_cardputer",
+    "m5_cardputer_adv",
+    "m5_cores3",
+    "m5stickcplus_2",
+    "m5sticks3",
+    "t_display",
+    "t_display_s3",
+    "t_display_s3_touch",
+    "t_embed_cc1101",
+    "t_lora_pager"
+  ],
   "1.9.0": [
     "cyd_2432s028",
     "cyd_2432s028_2usb",
