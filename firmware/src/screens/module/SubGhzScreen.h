@@ -9,12 +9,12 @@
 #include "screens/module/RfCaptureScreen.h"
 #include "utils/rf/CC1101Util.h"
 
-class SubGHzScreen : public RfCaptureScreen {
+class SubGhzScreen : public RfCaptureScreen {
 public:
-  SubGHzScreen() = default;
+  SubGhzScreen() = default;
   // Transmit a specific .sub file immediately on entry, then return (used by the
   // File Manager "Replay" action on a long-pressed .sub file).
-  explicit SubGHzScreen(const String& replayFile) : _pendingReplayFile(replayFile) {}
+  explicit SubGhzScreen(const String& replayFile) : _pendingReplayFile(replayFile) {}
 
   void onInit() override;
 

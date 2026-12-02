@@ -1,4 +1,4 @@
-#include "screens/module/SubGHzScreen.h"
+#include "screens/module/SubGhzScreen.h"
 #include "core/AchievementManager.h"
 #include "core/Device.h"
 #include "core/PinConfigManager.h"
@@ -52,7 +52,7 @@ static const BruteProto kBruteProtos[] = {
 };
 static constexpr uint8_t kBruteProtoCount = sizeof(kBruteProtos) / sizeof(kBruteProtos[0]);
 
-void SubGHzScreen::onInit() {
+void SubGhzScreen::onInit() {
   _csPin   = PinConfig.get(PIN_CONFIG_CC1101_CS,   PIN_CONFIG_CC1101_CS_DEFAULT).toInt();
   _gdo0Pin = PinConfig.get(PIN_CONFIG_CC1101_GDO0, PIN_CONFIG_CC1101_GDO0_DEFAULT).toInt();
 
@@ -84,7 +84,7 @@ void SubGHzScreen::onInit() {
 
 // Launched from the File Manager: transmit a specific .sub file once, then pop
 // back to the caller. Radio presence was already verified in onInit().
-void SubGHzScreen::_replayPendingFile() {
+void SubGhzScreen::_replayPendingFile() {
   String file = _pendingReplayFile;
   _pendingReplayFile = "";
 
@@ -115,14 +115,14 @@ void SubGHzScreen::_replayPendingFile() {
 
 // ── Radio adapter (chip lifecycle gated per operation) ──────────────────────
 
-bool SubGHzScreen::_radioSendFromBrowse(const Signal& sig) {
+bool SubGhzScreen::_radioSendFromBrowse(const Signal& sig) {
   if (!_rf.begin(Uni.Spi, _csPin, _gdo0Pin)) return false;
   _rf.sendSignal(sig);
   _rf.end();
   return true;
 }
 
-void SubGHzScreen::_radioSendCaptured(const Signal& sig) {
+void SubGhzScreen::_radioSendCaptured(const Signal& sig) {
   // Detach RX before TX — every pulse we drive on GDO0 would otherwise re-fire
   // the receive interrupt and corrupt the buffer. Caller re-arms RX via
   // _radioBeginReceive() in the base's onItemSelected().
@@ -130,24 +130,24 @@ void SubGHzScreen::_radioSendCaptured(const Signal& sig) {
   _rf.sendSignal(sig);
 }
 
-bool SubGHzScreen::_radioStartJam() {
+bool SubGhzScreen::_radioStartJam() {
   if (!_rf.begin(Uni.Spi, _csPin, _gdo0Pin)) return false;
   _rf.startJam(_jamMode);
   return true;
 }
 
-void SubGHzScreen::_radioStopJam() {
+void SubGhzScreen::_radioStopJam() {
   _rf.stopJam();
   _rf.end();
 }
 
-void SubGHzScreen::_radioJamBurst() {
+void SubGhzScreen::_radioJamBurst() {
   _rf.jamTick();
 }
 
 // ── Menu ────────────────────────────────────────────────────────────────────
 
-void SubGHzScreen::_showMenu() {
+void SubGhzScreen::_showMenu() {
   _state = STATE_MENU;
   _chromeDrawn = false;
   strcpy(_titleBuf, "Sub-GHz");
@@ -155,7 +155,7 @@ void SubGHzScreen::_showMenu() {
   setItems(_menuItems, kMenuCount, min<uint8_t>(_menuSelectedIndex, kMenuCount - 1));
 }
 
-void SubGHzScreen::_updateSublabels() {
+void SubGhzScreen::_updateSublabels() {
   char buf[24];
   snprintf(buf, sizeof(buf), "%.2f MHz / %d dBm", _rf.getFrequency(), _rf.getRssiThreshold());
   _freqSub = buf;
@@ -171,7 +171,7 @@ void SubGHzScreen::_updateSublabels() {
   _menuItems[8].sublabel = _mfcodesSub.c_str();
 }
 
-void SubGHzScreen::_reloadMfcodes() {
+void SubGhzScreen::_reloadMfcodes() {
   auto& store = KeeLoqKeystore::instance();
   store.reload();
   char msg[80];
@@ -185,7 +185,7 @@ void SubGHzScreen::_reloadMfcodes() {
   render();
 }
 
-void SubGHzScreen::_onMenuSelected(uint8_t index) {
+void SubGhzScreen::_onMenuSelected(uint8_t index) {
   if (index < kMenuCount) _menuSelectedIndex = index;
 
   switch (index) {
@@ -248,7 +248,7 @@ void SubGHzScreen::_onMenuSelected(uint8_t index) {
   }
 }
 
-bool SubGHzScreen::_beginJammer() {
+bool SubGhzScreen::_beginJammer() {
   int mode = _selectJammerMode();
   if (mode < 0) return false;  // cancelled
   _jamMode = (CC1101Util::JamMode)mode;
@@ -260,7 +260,7 @@ bool SubGHzScreen::_beginJammer() {
   return true;
 }
 
-int SubGHzScreen::_selectJammerMode() {
+int SubGhzScreen::_selectJammerMode() {
   static constexpr InputSelectAction::Option modeOpts[] = {
     {"Full Power",   "0"},  // max duty-cycle continuous TX
     {"Intermittent", "1"},  // varied pulse patterns + bursts
@@ -275,7 +275,7 @@ int SubGHzScreen::_selectJammerMode() {
   return atoi(choice);
 }
 
-void SubGHzScreen::_selectFrequency() {
+void SubGhzScreen::_selectFrequency() {
   static constexpr InputSelectAction::Option freqOpts[] = {
     {"300 MHz",    "300"},
     {"315 MHz",    "315"},
@@ -318,7 +318,7 @@ void SubGHzScreen::_selectFrequency() {
 // / distant signals arm Record RAW and trip Detect Freq. Does not affect the
 // plain Receive path (which decodes whatever reaches GDO0). Mirrors Bruce's
 // scan sensitivity menu (rf_scan.cpp).
-void SubGHzScreen::_selectRssiThreshold() {
+void SubGhzScreen::_selectRssiThreshold() {
   static constexpr InputSelectAction::Option rssiOpts[] = {
     {"-55 dBm (closest)", "-55"},
     {"-60 dBm",           "-60"},
@@ -342,7 +342,7 @@ void SubGHzScreen::_selectRssiThreshold() {
 
 // ── Frequency scan (STATE_SCANNING) ─────────────────────────────────────────
 
-void SubGHzScreen::_startScan() {
+void SubGhzScreen::_startScan() {
   if (_csPin < 0 || _gdo0Pin < 0) {
     ShowStatusAction::show("CS and GDO0 pins not set");
     render();
@@ -366,7 +366,7 @@ void SubGHzScreen::_startScan() {
 // until OK; then a Replay/Save/Discard/Exit menu. The capture lives in the
 // base's _capturedSignals[0] so _saveSignal/_sendCapturedSignal apply.
 
-void SubGHzScreen::_startRecordRaw() {
+void SubGhzScreen::_startRecordRaw() {
   if (_csPin < 0 || _gdo0Pin < 0) {
     ShowStatusAction::show("CS and GDO0 pins not set");
     render();
@@ -394,7 +394,7 @@ void SubGHzScreen::_startRecordRaw() {
   render();
 }
 
-bool SubGHzScreen::_onUpdateRecordRaw() {
+bool SubGhzScreen::_onUpdateRecordRaw() {
   // Stop on OK, abort on BACK.
   if (Uni.Nav->wasPressed()) {
     auto dir = Uni.Nav->readDirection();
@@ -426,7 +426,7 @@ bool SubGHzScreen::_onUpdateRecordRaw() {
   return true;
 }
 
-bool SubGHzScreen::_onRenderRecordRaw() {
+bool SubGhzScreen::_onRenderRecordRaw() {
   auto& lcd = Uni.Lcd;
 
   if (!_recChrome) {
@@ -469,7 +469,7 @@ bool SubGHzScreen::_onRenderRecordRaw() {
 }
 
 // Moving sine wave (Bruce sinewave_animation), erasing the previous phase.
-void SubGHzScreen::_recordRawDrawWave() {
+void SubGhzScreen::_recordRawDrawWave() {
   auto& lcd = Uni.Lcd;
   const int x0   = bodyX() + 12;
   const int x1   = bodyX() + bodyW() - 12;
@@ -490,7 +490,7 @@ void SubGHzScreen::_recordRawDrawWave() {
 }
 
 // Marching RSSI bars (Bruce recording view), wrapping at the right edge.
-void SubGHzScreen::_recordRawDrawBars() {
+void SubGhzScreen::_recordRawDrawBars() {
   auto& lcd = Uni.Lcd;
   const int areaY = bodyY() + 12;
   const int areaH = bodyH() - 12;
@@ -508,7 +508,7 @@ void SubGHzScreen::_recordRawDrawBars() {
   _recBarX += 3;
 }
 
-void SubGHzScreen::_recordRawFinish() {
+void SubGhzScreen::_recordRawFinish() {
   // Harvest the whole capture into the base's slot 0, then offer options.
   _rf.finishRawRecord(_capturedSignals[0]);
   _rf.endRawRecord();
@@ -564,7 +564,7 @@ void SubGHzScreen::_recordRawFinish() {
 // ── Brute force (STATE_BRUTEFORCE) ───────────────────────────────────────────
 
 // Protocol picker — highlights the current selection; sets _bruteSel.
-void SubGHzScreen::_pickBruteProto() {
+void SubGhzScreen::_pickBruteProto() {
   static const char* idxVal[] = {"0", "1", "2", "3", "4", "5", "6", "7", "8", "9"};
   InputSelectAction::Option opts[kBruteProtoCount];
   for (uint8_t i = 0; i < kBruteProtoCount; i++) {
@@ -578,7 +578,7 @@ void SubGHzScreen::_pickBruteProto() {
 }
 
 // Repeats picker (1-5).
-void SubGHzScreen::_pickBruteRepeats() {
+void SubGhzScreen::_pickBruteRepeats() {
   static const InputSelectAction::Option opts[] = {
     {"1", "1"}, {"2", "2"}, {"3", "3"}, {"4", "4"}, {"5", "5"},
   };
@@ -590,7 +590,7 @@ void SubGHzScreen::_pickBruteRepeats() {
   _bruteRepeat = (n >= 1 && n <= 5) ? (uint8_t)n : 3;
 }
 
-void SubGHzScreen::_startBruteForce() {
+void SubGhzScreen::_startBruteForce() {
   if (_csPin < 0 || _gdo0Pin < 0) {
     ShowStatusAction::show("CS and GDO0 pins not set");
     render();
@@ -601,7 +601,7 @@ void SubGHzScreen::_startBruteForce() {
   _showBruteForceConfig();
 }
 
-void SubGHzScreen::_showBruteForceConfig() {
+void SubGhzScreen::_showBruteForceConfig() {
   snprintf(_bruteRepeatLabel, sizeof(_bruteRepeatLabel), "%d", _bruteRepeat);
 
   _bruteConfigItems[0] = {"Protocol", kBruteProtos[_bruteSel].label};
@@ -613,7 +613,7 @@ void SubGHzScreen::_showBruteForceConfig() {
   setItems(_bruteConfigItems, 3, min<uint8_t>(_selectedIndex, 2));
 }
 
-void SubGHzScreen::_runBruteForce() {
+void SubGhzScreen::_runBruteForce() {
   _bruteBits  = kBruteProtos[_bruteSel].bits;
   _bruteTotal = (_bruteBits >= 32) ? 0xFFFFFFFFu : (1u << _bruteBits);
   _bruteKey   = 0;
@@ -641,7 +641,7 @@ void SubGHzScreen::_runBruteForce() {
 
 // Encode one code and transmit it — RcSwitch registry when rcProto >= 1, else
 // build the waveform from the protocol's explicit timing table.
-void SubGHzScreen::_bruteTransmit(uint32_t code) {
+void SubGhzScreen::_bruteTransmit(uint32_t code) {
   const BruteProto& p = kBruteProtos[_bruteSel];
   if (p.rcProto >= 1) {
     _rf.sendBruteCode(p.rcProto, code, _bruteBits, 0, _bruteRepeat);
@@ -661,7 +661,7 @@ void SubGHzScreen::_bruteTransmit(uint32_t code) {
   _rf.sendBruteRaw(dur, k);
 }
 
-bool SubGHzScreen::_onUpdateBruteForce() {
+bool SubGhzScreen::_onUpdateBruteForce() {
   // Stop on OK or BACK.
   if (Uni.Nav->wasPressed()) {
     auto dir = Uni.Nav->readDirection();
@@ -692,7 +692,7 @@ bool SubGHzScreen::_onUpdateBruteForce() {
   return true;
 }
 
-bool SubGHzScreen::_onRenderBruteForce() {
+bool SubGhzScreen::_onRenderBruteForce() {
   auto& lcd = Uni.Lcd;
   lcd.setTextSize(1);
 
@@ -729,7 +729,7 @@ bool SubGHzScreen::_onRenderBruteForce() {
   return true;
 }
 
-bool SubGHzScreen::_onUpdateExtra() {
+bool SubGhzScreen::_onUpdateExtra() {
   if (_state == STATE_WATERFALL_CONFIG || _state == STATE_BRUTEFORCE_CONFIG) {
     ListScreen::onUpdate();
     return true;
@@ -758,7 +758,7 @@ bool SubGHzScreen::_onUpdateExtra() {
   return true;
 }
 
-bool SubGHzScreen::_onRenderExtra() {
+bool SubGhzScreen::_onRenderExtra() {
   if (_state == STATE_WATERFALL_CONFIG || _state == STATE_BRUTEFORCE_CONFIG) {
     ListScreen::onRender();
     return true;
@@ -840,7 +840,7 @@ bool SubGHzScreen::_onRenderExtra() {
   return true;
 }
 
-bool SubGHzScreen::_onItemSelectedExtra(uint8_t index) {
+bool SubGhzScreen::_onItemSelectedExtra(uint8_t index) {
   if (_state == STATE_WATERFALL_CONFIG) {
     switch (index) {
       case 0:
@@ -886,7 +886,7 @@ bool SubGHzScreen::_onItemSelectedExtra(uint8_t index) {
   return false;
 }
 
-bool SubGHzScreen::_onBackExtra() {
+bool SubGhzScreen::_onBackExtra() {
   if (_state == STATE_BRUTEFORCE_CONFIG) {
     _showMenu();
     return true;
@@ -925,7 +925,7 @@ bool SubGHzScreen::_onBackExtra() {
 // Dark-floor heat ramp: weak/no-signal ≈ black, ramping blue → green → red as
 // the signal gets stronger, so real activity stands out against a dark
 // background (an inverted map would paint the noise floor solid green).
-uint16_t SubGHzScreen::_waterfallColor(int rssi) {
+uint16_t SubGhzScreen::_waterfallColor(int rssi) {
   int level = map(constrain(rssi, -100, -35), -100, -35, 0, 255);  // 0 weak .. 255 strong
   uint8_t r, g, b;
   if (level < 64) {            // black → blue
@@ -940,7 +940,7 @@ uint16_t SubGHzScreen::_waterfallColor(int rssi) {
   return Uni.Lcd.color565(r, g, b);
 }
 
-void SubGHzScreen::_pickWaterfallFreq(float& boundary) {
+void SubGhzScreen::_pickWaterfallFreq(float& boundary) {
   static constexpr InputSelectAction::Option freqOpts[] = {
     {"300.00 MHz", "300"},    {"315.00 MHz", "315"},    {"345.00 MHz", "345"},
     {"390.00 MHz", "390"},    {"433.00 MHz", "433"},    {"433.92 MHz", "433.92"},
@@ -953,7 +953,7 @@ void SubGHzScreen::_pickWaterfallFreq(float& boundary) {
   if (c) boundary = atof(c);
 }
 
-void SubGHzScreen::_startWaterfall() {
+void SubGhzScreen::_startWaterfall() {
   if (_csPin < 0 || _gdo0Pin < 0) {
     ShowStatusAction::show("CS and GDO0 pins not set");
     render();
@@ -964,7 +964,7 @@ void SubGHzScreen::_startWaterfall() {
   _showWaterfallConfig();
 }
 
-void SubGHzScreen::_showWaterfallConfig() {
+void SubGhzScreen::_showWaterfallConfig() {
   snprintf(_wfStartLabel, sizeof(_wfStartLabel), "%.2f MHz", _wfStart);
   snprintf(_wfEndLabel,   sizeof(_wfEndLabel),   "%.2f MHz", _wfEnd);
 
@@ -977,7 +977,7 @@ void SubGHzScreen::_showWaterfallConfig() {
   setItems(_wfConfigItems, 3, min<uint8_t>(_selectedIndex, 2));
 }
 
-void SubGHzScreen::_runWaterfall() {
+void SubGhzScreen::_runWaterfall() {
   if (_wfEnd < _wfStart) { float t = _wfStart; _wfStart = _wfEnd; _wfEnd = t; }
   if (_wfEnd - _wfStart < 0.01f) _wfEnd = _wfStart + 0.01f;
 
@@ -1001,7 +1001,7 @@ void SubGHzScreen::_runWaterfall() {
 // Layout: header band (labels + max readout) on top, scrolling heat-map below.
 static constexpr int kWfHeaderH = 22;
 
-bool SubGHzScreen::_onUpdateWaterfall() {
+bool SubGhzScreen::_onUpdateWaterfall() {
   if (Uni.Nav->wasPressed()) {
     auto dir = Uni.Nav->readDirection();
     if (dir == INavigation::DIR_BACK || dir == INavigation::DIR_PRESS) {
@@ -1015,7 +1015,7 @@ bool SubGHzScreen::_onUpdateWaterfall() {
   return true;
 }
 
-bool SubGHzScreen::_onRenderWaterfall() {
+bool SubGhzScreen::_onRenderWaterfall() {
   auto& lcd = Uni.Lcd;
   const int w        = bodyW();
   const int wfTop    = kWfHeaderH;            // body-relative y where heat-map starts

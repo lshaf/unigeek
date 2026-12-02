@@ -1917,7 +1917,7 @@ int LuaEngine::_subghz_jamBurst(lua_State* L) {
   if (eng->_subghzBackend == SUBGHZ_RF433 && eng->_subghzRf) {
     eng->_subghzRf->jamBurst();
   } else if (eng->_subghzBackend == SUBGHZ_CC1101) {
-    // Mirror SubGHzScreen::_radioJamBurst — CC1101Util parks the chip in TX
+    // Mirror SubGhzScreen::_radioJamBurst — CC1101Util parks the chip in TX
     // mode via startTx(); the caller pulses GDO0 directly to drive the carrier.
     int8_t gdo0 = (int8_t)PinConfig.get(PIN_CONFIG_CC1101_GDO0,
                                         PIN_CONFIG_CC1101_GDO0_DEFAULT).toInt();
@@ -1944,7 +1944,7 @@ int LuaEngine::_subghz_stopJam(lua_State* L) {
     eng->_subghzRf->stopJam();
   }
   eng->_subghzJamming = false;
-  // Match SubGHzScreen::_radioStopJam — full teardown so the chip starts
+  // Match SubGhzScreen::_radioStopJam — full teardown so the chip starts
   // each subsequent op from a clean state.
   eng->_cleanupSubghz();
   return 0;

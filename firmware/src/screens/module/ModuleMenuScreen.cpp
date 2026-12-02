@@ -3,7 +3,7 @@
 #include "screens/MainMenuScreen.h"
 #include "screens/module/GpsScreen.h"
 #include "screens/module/IrScreen.h"
-#include "screens/module/SubGHzScreen.h"
+#include "screens/module/SubGhzScreen.h"
 #include "screens/module/M5RF433Screen.h"
 #include "screens/module/NRF24Screen.h"
 #include "screens/setting/PinSettingsScreen.h"
@@ -41,7 +41,7 @@ void ModuleMenuScreen::onItemSelected(uint8_t index) {
 #endif
     case ModuleRegistry::MOD_GPS:         Screen.push(new GpsScreen());        break;
     case ModuleRegistry::MOD_IR:          Screen.push(new IrScreen());         break;
-    case ModuleRegistry::MOD_SUBGHZ:      Screen.push(new SubGHzScreen());     break;
+    case ModuleRegistry::MOD_SUBGHZ:      Screen.push(new SubGhzScreen());     break;
     case ModuleRegistry::MOD_M5_RF433:    Screen.push(new M5RF433Screen());    break;
     case ModuleRegistry::MOD_NRF24:       Screen.push(new NRF24Screen());      break;
     case ModuleRegistry::MOD_PIN_SETTING: Screen.push(new PinSettingsScreen()); break;
