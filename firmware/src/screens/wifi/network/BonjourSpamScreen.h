@@ -1,6 +1,6 @@
 #pragma once
 #include "ui/templates/ListScreen.h"
-#include "utils/network/BonjourSpamUtil.h"
+#include "utils/wifi/network/BonjourSpamUtil.h"
 
 class BonjourSpamScreen : public ListScreen
 {

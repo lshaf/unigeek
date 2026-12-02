@@ -1,4 +1,4 @@
-#include "TerminalKeyboardUtil.h"
+#include "utils/keyboard/TerminalKeyboardUtil.h"
 #include <cstring>
 
 bool TerminalKeyboardUtil::_send(const uint8_t* data, size_t len) {

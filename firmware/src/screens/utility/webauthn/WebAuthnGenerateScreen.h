@@ -5,7 +5,7 @@
 #ifdef DEVICE_HAS_WEBAUTHN
 
 #include "ui/templates/ListScreen.h"
-#include "utils/network/WifiUtility.h"
+#include "utils/wifi/WifiUtility.h"
 
 // Generate (or regenerate) the FIDO master key with WiFi+NTP-fueled entropy.
 //

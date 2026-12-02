@@ -1,4 +1,4 @@
-#include "HIDKeyboardUtil.h"
+#include "utils/keyboard/HIDKeyboardUtil.h"
 #include <Arduino.h>
 
 #define SHIFT 0x80

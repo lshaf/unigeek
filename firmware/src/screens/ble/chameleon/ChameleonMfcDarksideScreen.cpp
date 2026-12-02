@@ -1,4 +1,4 @@
-#include "ChameleonMfcDarksideScreen.h"
+#include "screens/ble/chameleon/ChameleonMfcDarksideScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "ui/actions/ShowStatusAction.h"

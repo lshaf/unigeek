@@ -1,4 +1,4 @@
-#include "WifiAPScreen.h"
+#include "screens/wifi/WifiAPScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "core/ConfigManager.h"

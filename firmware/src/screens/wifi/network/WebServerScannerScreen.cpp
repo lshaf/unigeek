@@ -1,5 +1,5 @@
-#include "WebServerScannerScreen.h"
-#include "utils/network/TargetResolveUtil.h"
+#include "screens/wifi/network/WebServerScannerScreen.h"
+#include "utils/wifi/network/TargetResolveUtil.h"
 #include <WiFi.h>
 #include <WiFiClient.h>
 #include <stdio.h>
@@ -9,7 +9,7 @@
 #include "ui/actions/InputTextAction.h"
 #include "ui/actions/ShowStatusAction.h"
 #include "ui/views/ProgressView.h"
-#include "utils/network/ScanCancelUtil.h"
+#include "utils/wifi/network/ScanCancelUtil.h"
 
 namespace {
 struct WebPort {

@@ -4,7 +4,7 @@
 // BTN_B (GPIO 39): hold >600 ms = BACK, short press = DOWN.
 //
 
-#include "Navigation.h"
+#include "core/Navigation.h"
 #include "pins_arduino.h"
 #include <Arduino.h>
 

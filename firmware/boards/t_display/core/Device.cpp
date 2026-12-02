@@ -1,7 +1,7 @@
 #include "core/Device.h"
-#include "Navigation.h"
-#include "Display.h"
-#include "Power.h"
+#include "core/Navigation.h"
+#include "core/Display.h"
+#include "core/Power.h"
 
 static DisplayImpl    display;
 static NavigationImpl navigation;

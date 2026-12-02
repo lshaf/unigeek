@@ -1,6 +1,6 @@
 #pragma once
 
-#include "HIDKeyboardUtil.h"
+#include "utils/keyboard/HIDKeyboardUtil.h"
 #include <Arduino.h>
 #include <functional>
 #include <vector>

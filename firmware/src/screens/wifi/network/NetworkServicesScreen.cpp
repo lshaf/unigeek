@@ -1,8 +1,8 @@
-#include "NetworkServicesScreen.h"
+#include "screens/wifi/network/NetworkServicesScreen.h"
 #include "core/ScreenManager.h"
-#include "WebFileManagerScreen.h"
+#include "screens/wifi/network/WebFileManagerScreen.h"
 #ifdef HAS_NET_TOOLS
-#include "Socks4ProxyScreen.h"
+#include "screens/wifi/network/Socks4ProxyScreen.h"
 #endif
 
 void NetworkServicesScreen::onInit() {

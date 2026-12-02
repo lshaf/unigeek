@@ -8,7 +8,7 @@
 
 #include "ui/templates/ListScreen.h"
 #include "ui/views/LogView.h"
-#include "utils/network/WifiAttackUtil.h"
+#include "utils/wifi/WifiAttackUtil.h"
 
 class WifiEapolScreen : public ListScreen {
 public:

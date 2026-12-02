@@ -1,4 +1,4 @@
-#include "UartTerminalScreen.h"
+#include "screens/utility/UartTerminalScreen.h"
 #include "core/AchievementManager.h"
 #include "core/PinConfigManager.h"
 #include "ui/actions/InputSelectAction.h"

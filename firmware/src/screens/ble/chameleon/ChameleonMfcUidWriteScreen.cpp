@@ -1,4 +1,4 @@
-#include "ChameleonMfcUidWriteScreen.h"
+#include "screens/ble/chameleon/ChameleonMfcUidWriteScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "ui/actions/ShowStatusAction.h"

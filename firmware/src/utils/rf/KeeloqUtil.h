@@ -7,7 +7,7 @@
 
 #pragma once
 #include <Arduino.h>
-#include "CC1101Util.h"
+#include "utils/rf/CC1101Util.h"
 
 class KeeloqUtil {
 public:

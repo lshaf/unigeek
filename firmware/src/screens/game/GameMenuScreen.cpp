@@ -1,4 +1,4 @@
-#include "GameMenuScreen.h"
+#include "screens/game/GameMenuScreen.h"
 #include "core/ScreenManager.h"
 #include "screens/MainMenuScreen.h"
 #include "screens/game/GameDecoderScreen.h"

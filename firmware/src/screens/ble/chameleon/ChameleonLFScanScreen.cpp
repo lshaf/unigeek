@@ -1,4 +1,4 @@
-#include "ChameleonLFScanScreen.h"
+#include "screens/ble/chameleon/ChameleonLFScanScreen.h"
 #include "core/AchievementManager.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"

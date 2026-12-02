@@ -1,4 +1,4 @@
-#include "NetworkMitmScreen.h"
+#include "screens/wifi/network/NetworkMitmScreen.h"
 
 #include "core/AchievementManager.h"
 #include "core/Device.h"

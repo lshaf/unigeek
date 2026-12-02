@@ -1,9 +1,9 @@
-#include "USBFidoUtil.h"
+#include "utils/webauthn/USBFidoUtil.h"
 
 #ifdef DEVICE_HAS_WEBAUTHN
 
 #include "utils/usb/UsbProfile.h"
-#include "WebAuthnLog.h"
+#include "utils/webauthn/WebAuthnLog.h"
 
 #include <Arduino.h>     // millis(), delay()
 #include <USB.h>

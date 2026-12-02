@@ -1,8 +1,8 @@
 #include "core/Device.h"
-#include "Navigation.h"
-#include "Display.h"
-#include "Power.h"
-#include "Keyboard.h"
+#include "core/Navigation.h"
+#include "core/Display.h"
+#include "core/Power.h"
+#include "core/Keyboard.h"
 #include "core/SpeakerI2S.h"
 
 static DisplayImpl    display;

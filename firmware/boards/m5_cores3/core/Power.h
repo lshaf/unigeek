@@ -5,7 +5,7 @@
 #pragma once
 
 #include "core/IPower.h"
-#include "../lib/AXP2101.h"
+#include "lib/AXP2101.h"
 
 class PowerImpl : public IPower
 {

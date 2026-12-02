@@ -1,4 +1,4 @@
-#include "QRCodeScreen.h"
+#include "screens/utility/QRCodeScreen.h"
 #include "core/ScreenManager.h"
 #include "core/AchievementManager.h"
 #include "screens/utility/UtilityMenuScreen.h"

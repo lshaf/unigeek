@@ -2,7 +2,7 @@
 // Created by L Shaf on 2026-02-23.
 //
 
-#include "NetworkMenuScreen.h"
+#include "screens/wifi/network/NetworkMenuScreen.h"
 #include "core/ScreenManager.h"
 #include "core/AchievementManager.h"
 #include "screens/wifi/WifiMenuScreen.h"

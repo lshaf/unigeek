@@ -1,6 +1,6 @@
+#include "screens/module/ST25R3916Screen.h"
 #include "ui/views/ScrollbarRenderer.h"
 #include "ui/components/TagPrompt.h"
-#include "ST25R3916Screen.h"
 
 #include "core/Device.h"
 #include "core/ScreenManager.h"
@@ -24,7 +24,7 @@
 #include "utils/nfc/MagicCard.h"
 #include "utils/nfc/MfcKeyStore.h"
 #include "utils/IdentityFile.h"
-#include "screens/utility/NfcMemoryViewScreen.h"
+#include "screens/utility/nfc/NfcMemoryViewScreen.h"
 #include <mbedtls/md.h>
 
 #include "utils/nfc/NFCUtility.h"

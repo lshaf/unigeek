@@ -1,5 +1,5 @@
-#include "BLEAnalyzerScreen.h"
-#include "BLEFoxHuntScreen.h"
+#include "screens/ble/BLEAnalyzerScreen.h"
+#include "screens/ble/BLEFoxHuntScreen.h"
 #include "ui/actions/InputSelectAction.h"
 #include "core/ScreenManager.h"
 #include "core/Device.h"

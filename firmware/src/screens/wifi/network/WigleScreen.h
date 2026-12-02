@@ -3,7 +3,7 @@
 #include "ui/templates/ListScreen.h"
 #include "ui/views/ScrollListView.h"
 #include "utils/gps/WigleUtil.h"
-#include "utils/gps/WardriveMapView.h"
+#include "ui/views/WardriveMapView.h"
 
 class WigleScreen : public ListScreen
 {

@@ -1,4 +1,4 @@
-#include "BLESpamConfigScreen.h"
+#include "screens/ble/BLESpamConfigScreen.h"
 #include "core/ScreenManager.h"
 #include "ui/actions/InputNumberAction.h"
 #include "ui/actions/InputTextAction.h"

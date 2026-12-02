@@ -1,4 +1,4 @@
-#include "BLEExtensionsMenuScreen.h"
+#include "screens/ble/BLEExtensionsMenuScreen.h"
 #include "core/ScreenManager.h"
 #ifndef MINI_BUILD
 #include "screens/ble/chameleon/ChameleonMenuScreen.h"

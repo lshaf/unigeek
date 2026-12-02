@@ -1,4 +1,4 @@
-#include "ModuleMenuScreen.h"
+#include "screens/module/ModuleMenuScreen.h"
 #include "core/ScreenManager.h"
 #include "screens/MainMenuScreen.h"
 #include "screens/module/GPSScreen.h"

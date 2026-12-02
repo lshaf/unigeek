@@ -2,7 +2,7 @@
 // Created by L Shaf on 2026-06-08.
 //
 
-#include "WikipediaScreen.h"
+#include "screens/wifi/network/WikipediaScreen.h"
 #include "core/ScreenManager.h"
 #include "core/Device.h"
 #include "core/ConfigManager.h"

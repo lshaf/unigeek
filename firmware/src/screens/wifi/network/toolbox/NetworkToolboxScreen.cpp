@@ -1,10 +1,10 @@
-#include "NetworkToolboxScreen.h"
+#include "screens/wifi/network/toolbox/NetworkToolboxScreen.h"
 #include "core/ScreenManager.h"
-#include "PingScreen.h"
-#include "TracerouteScreen.h"
-#include "DnsLookupScreen.h"
-#include "HttpRequestScreen.h"
-#include "WolMenuScreen.h"
+#include "screens/wifi/network/toolbox/PingScreen.h"
+#include "screens/wifi/network/toolbox/TracerouteScreen.h"
+#include "screens/wifi/network/toolbox/DnsLookupScreen.h"
+#include "screens/wifi/network/toolbox/HttpRequestScreen.h"
+#include "screens/wifi/network/toolbox/WolMenuScreen.h"
 
 void NetworkToolboxScreen::onInit() {
   setItems(_items);

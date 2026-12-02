@@ -2,7 +2,7 @@
 // Created by L Shaf on 2026-03-26.
 //
 
-#include "GPSScreen.h"
+#include "screens/module/GPSScreen.h"
 
 #include <WiFi.h>
 #include <Wire.h>
@@ -15,7 +15,7 @@
 #include "ui/actions/ShowStatusAction.h"
 #include "ui/actions/InputTextAction.h"
 #include "ui/actions/InputSelectAction.h"
-#include "utils/network/WifiUtility.h"
+#include "utils/wifi/WifiUtility.h"
 #include "utils/gps/MapPickerUtil.h"
 #include <sys/time.h>
 #ifdef DEVICE_HAS_RTC

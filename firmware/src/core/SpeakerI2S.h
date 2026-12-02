@@ -5,8 +5,8 @@
 //
 
 #pragma once
-#include "ISpeaker.h"
-#include "ConfigManager.h"
+#include "core/ISpeaker.h"
+#include "core/ConfigManager.h"
 #include "core/sounds/SoundNotification.h"
 #include "core/sounds/SoundWin.h"
 #include "core/sounds/SoundLose.h"

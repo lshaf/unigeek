@@ -2,8 +2,8 @@
 // IR Remote Screen
 //
 
+#include "screens/module/IRScreen.h"
 #include "ui/actions/ConfirmAction.h"
-#include "IRScreen.h"
 #include "ui/actions/ShowStatusAction.h"
 
 #if defined(DEVICE_M5STICK_S3)

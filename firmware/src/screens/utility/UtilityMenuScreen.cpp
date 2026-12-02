@@ -1,4 +1,4 @@
-#include "UtilityMenuScreen.h"
+#include "screens/utility/UtilityMenuScreen.h"
 #include "core/ScreenManager.h"
 #include "screens/MainMenuScreen.h"
 #include "screens/utility/I2CDetectorScreen.h"
@@ -7,7 +7,7 @@
 #include "screens/utility/FileManagerScreen.h"
 #include "screens/utility/ImgFileManagerScreen.h"
 #ifndef BOARD_4MB
-#include "screens/utility/NfcScreen.h"
+#include "screens/utility/nfc/NfcScreen.h"
 #endif
 #include "screens/utility/AchievementScreen.h"
 #include "screens/utility/TotpScreen.h"

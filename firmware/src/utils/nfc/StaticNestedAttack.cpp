@@ -1,4 +1,4 @@
-#include "StaticNestedAttack.h"
+#include "utils/nfc/StaticNestedAttack.h"
 
 extern "C" {
 #include "utils/crypto/crapto1.h"

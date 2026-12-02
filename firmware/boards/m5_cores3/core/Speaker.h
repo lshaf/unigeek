@@ -33,7 +33,7 @@
 
 #include "core/SpeakerI2S.h"
 #include "core/sounds/SoundBeeps.h"
-#include "../lib/AW9523B.h"
+#include "lib/AW9523B.h"
 #include <driver/i2s.h>
 #include <Wire.h>
 #include <math.h>

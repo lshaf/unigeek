@@ -1,4 +1,4 @@
-#include "WifiCiwZeroclickScreen.h"
+#include "screens/wifi/WifiCiwZeroclickScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "core/AchievementManager.h"

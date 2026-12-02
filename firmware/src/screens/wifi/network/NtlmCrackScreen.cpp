@@ -1,8 +1,8 @@
-#include "NtlmCrackScreen.h"
+#include "screens/wifi/network/NtlmCrackScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "ui/actions/ShowStatusAction.h"
-#include "utils/network/NtlmCrack.h"
+#include "utils/wifi/network/NtlmCrack.h"
 
 #include <FS.h>
 #include <freertos/FreeRTOS.h>

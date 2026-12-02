@@ -6,7 +6,7 @@
 
 #include "ui/templates/ListScreen.h"
 #include "ui/views/ScrollListView.h"
-#include "utils/network/WifiUtility.h"
+#include "utils/wifi/WifiUtility.h"
 
 class NetworkMenuScreen : public ListScreen
 {

@@ -1,5 +1,5 @@
-#include "Bip39.h"
-#include "Bip39Wordlist.h"
+#include "utils/crypto/Bip39.h"
+#include "utils/crypto/Bip39Wordlist.h"
 
 #include <mbedtls/sha256.h>
 #include <string.h>

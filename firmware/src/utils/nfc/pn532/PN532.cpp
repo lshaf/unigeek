@@ -1,4 +1,4 @@
-#include "PN532.h"
+#include "utils/nfc/pn532/PN532.h"
 
 using R = IPN532Transport::Result;
 

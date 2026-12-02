@@ -1,4 +1,4 @@
-#include "KeeloqKeystore.h"
+#include "utils/rf/KeeloqKeystore.h"
 #include "core/Device.h"
 
 KeeloqKeystore& KeeloqKeystore::instance() {

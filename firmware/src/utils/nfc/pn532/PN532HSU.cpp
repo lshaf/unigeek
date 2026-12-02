@@ -1,4 +1,4 @@
-#include "PN532HSU.h"
+#include "utils/nfc/pn532/PN532HSU.h"
 
 
 static constexpr uint8_t kPreamble  = 0x00;

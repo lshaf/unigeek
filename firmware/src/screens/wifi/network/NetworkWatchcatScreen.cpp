@@ -1,8 +1,8 @@
-#include "NetworkWatchcatScreen.h"
+#include "screens/wifi/network/NetworkWatchcatScreen.h"
 #include "core/ScreenManager.h"
 #include "core/ConfigManager.h"
 #include "ui/actions/ShowStatusAction.h"
-#include "screens/wifi/network/NetworkHostActions.h"
+#include "ui/wifi/network/NetworkHostActions.h"
 #include <algorithm>
 #include <cstring>
 

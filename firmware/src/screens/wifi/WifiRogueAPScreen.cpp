@@ -1,11 +1,11 @@
-#include "WifiRogueAPScreen.h"
+#include "screens/wifi/WifiRogueAPScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "core/AchievementManager.h"
 #include "ui/actions/InputTextAction.h"
 #include "ui/actions/InputSelectAction.h"
 #include "ui/actions/ShowStatusAction.h"
-#include "utils/StorageUtil.h"
+#include "utils/storage/StorageUtil.h"
 #include <WiFi.h>
 
 static WifiRogueAPScreen* _activeRogueInstance = nullptr;

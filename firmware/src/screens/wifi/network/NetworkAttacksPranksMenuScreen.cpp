@@ -1,13 +1,13 @@
-#include "NetworkAttacksPranksMenuScreen.h"
+#include "screens/wifi/network/NetworkAttacksPranksMenuScreen.h"
 #include "core/ScreenManager.h"
-#include "NetworkMitmScreen.h"
-#include "DhcpAttackScreen.h"
-#include "CastBombScreen.h"
-#include "BonjourSpamScreen.h"
-#include "PrinterPrankScreen.h"
+#include "screens/wifi/network/NetworkMitmScreen.h"
+#include "screens/wifi/network/DhcpAttackScreen.h"
+#include "screens/wifi/network/CastBombScreen.h"
+#include "screens/wifi/network/BonjourSpamScreen.h"
+#include "screens/wifi/network/PrinterPrankScreen.h"
 #ifdef HAS_NET_TOOLS
-#include "ResponderScreen.h"
-#include "NtlmCrackScreen.h"
+#include "screens/wifi/network/ResponderScreen.h"
+#include "screens/wifi/network/NtlmCrackScreen.h"
 #endif
 
 void NetworkAttacksPranksMenuScreen::onInit() {

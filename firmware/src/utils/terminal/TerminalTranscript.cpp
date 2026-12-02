@@ -1,4 +1,4 @@
-#include "TerminalTranscript.h"
+#include "utils/terminal/TerminalTranscript.h"
 
 void TerminalTranscript::clear() {
   _transcript = "";

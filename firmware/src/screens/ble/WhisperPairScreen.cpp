@@ -1,4 +1,4 @@
-#include "WhisperPairScreen.h"
+#include "screens/ble/WhisperPairScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "core/AchievementManager.h"

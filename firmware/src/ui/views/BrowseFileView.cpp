@@ -1,4 +1,4 @@
-#include "BrowseFileView.h"
+#include "ui/views/BrowseFileView.h"
 #include "core/Device.h"
 #include "ui/actions/ShowStatusAction.h"
 

@@ -1,4 +1,4 @@
-#include "BLEMonitoringDetectionMenuScreen.h"
+#include "screens/ble/BLEMonitoringDetectionMenuScreen.h"
 #include "core/ScreenManager.h"
 #include "screens/ble/BLEAnalyzerScreen.h"
 #include "screens/ble/BLEDetectorScreen.h"

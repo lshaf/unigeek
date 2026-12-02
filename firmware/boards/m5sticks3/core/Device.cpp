@@ -4,10 +4,10 @@
 
 #include "core/Device.h"
 #include "core/PinConfigManager.h"
-#include "Navigation.h"
-#include "Display.h"
-#include "Power.h"    // pulls in <M5PM1.h>
-#include "Speaker.h"
+#include "core/Navigation.h"
+#include "core/Display.h"
+#include "core/Power.h"    // pulls in <M5PM1.h>
+#include "core/Speaker.h"
 #include <Wire.h>
 #include <Arduino.h>
 

@@ -1,4 +1,4 @@
-#include "RandomLineViewerScreen.h"
+#include "screens/utility/RandomLineViewerScreen.h"
 #include "core/Device.h"
 #include "core/INavigation.h"
 #include "core/ScreenManager.h"

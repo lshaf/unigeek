@@ -1,6 +1,6 @@
 #pragma once
 
-#include "TcpTransport.h"
+#include "utils/terminal/TcpTransport.h"
 
 // Telnet over TCP: strips the protocol's in-band commands (IAC ...) from the
 // received data and answers option negotiation as a minimal client:

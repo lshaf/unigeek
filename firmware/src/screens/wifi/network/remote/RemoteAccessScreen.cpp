@@ -1,4 +1,4 @@
-#include "RemoteAccessScreen.h"
+#include "screens/wifi/network/remote/RemoteAccessScreen.h"
 #include "core/ScreenManager.h"
 #include "screens/wifi/network/remote/RemoteHostMenuScreen.h"
 

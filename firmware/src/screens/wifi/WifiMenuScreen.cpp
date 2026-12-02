@@ -2,13 +2,13 @@
 // Created by L Shaf on 2026-02-23.
 //
 
-#include "WifiMenuScreen.h"
+#include "screens/wifi/WifiMenuScreen.h"
 #include "core/ScreenManager.h"
-#include "network/NetworkMenuScreen.h"
-#include "WifiAPScreen.h"
-#include "WifiMonitoringDetectionMenuScreen.h"
-#include "WifiAttacksMenuScreen.h"
-#include "WifiUnigotchiScreen.h"
+#include "screens/wifi/network/NetworkMenuScreen.h"
+#include "screens/wifi/WifiAPScreen.h"
+#include "screens/wifi/WifiMonitoringDetectionMenuScreen.h"
+#include "screens/wifi/WifiAttacksMenuScreen.h"
+#include "screens/wifi/WifiUnigotchiScreen.h"
 
 void WifiMenuScreen::onInit() {
   setItems(_items);

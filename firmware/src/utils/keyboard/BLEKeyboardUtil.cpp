@@ -1,4 +1,4 @@
-#include "BLEKeyboardUtil.h"
+#include "utils/keyboard/BLEKeyboardUtil.h"
 static constexpr uint8_t kKeyboardId = 0x01;
 static constexpr uint8_t kMouseId    = 0x02;
 static constexpr uint8_t kConsumerId = 0x03;

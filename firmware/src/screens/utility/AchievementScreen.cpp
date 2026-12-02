@@ -1,5 +1,5 @@
+#include "screens/utility/AchievementScreen.h"
 #include "ui/views/ScrollbarRenderer.h"
-#include "AchievementScreen.h"
 #include "core/ScreenManager.h"
 #include "core/ConfigManager.h"
 #include "screens/utility/UtilityMenuScreen.h"

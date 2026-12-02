@@ -1,13 +1,13 @@
-#include "WifiUnigotchiScreen.h"
+#include "screens/wifi/WifiUnigotchiScreen.h"
 
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "core/AchievementManager.h"
 #include "core/ConfigManager.h"
-#include "utils/StorageUtil.h"
-#include "utils/HackerHead.h"
-#include "utils/network/EapolUtil.h"
-#include "utils/network/PmkidUtil.h"
+#include "utils/storage/StorageUtil.h"
+#include "ui/mascot/HackerHead.h"
+#include "utils/wifi/EapolUtil.h"
+#include "utils/wifi/PmkidUtil.h"
 #include "ui/actions/InputSelectAction.h"
 
 #include <WiFi.h>

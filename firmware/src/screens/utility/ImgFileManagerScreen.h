@@ -1,6 +1,6 @@
 #pragma once
 #include "ui/templates/ListScreen.h"
-#include "ImgFatVolume.h"
+#include "utils/storage/ImgFatVolume.h"
 
 // FAT32 directory browser for the FILES partition inside an IMG.
 class ImgFileManagerScreen : public ListScreen {

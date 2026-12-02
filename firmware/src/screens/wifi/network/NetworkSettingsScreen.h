@@ -1,7 +1,7 @@
 #pragma once
 
 #include "ui/templates/ListScreen.h"
-#include "utils/network/WifiUtility.h"
+#include "utils/wifi/WifiUtility.h"
 
 // Network > Information > Options > Settings: how this network gives the
 // device its address. DHCP, or Static with IP Address, Gateway, Netmask

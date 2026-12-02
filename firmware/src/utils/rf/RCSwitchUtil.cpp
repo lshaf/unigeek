@@ -3,7 +3,7 @@
 // Derived from RCSwitch by Suat Özgür (LGPL v2.1)
 //
 
-#include "RCSwitchUtil.h"
+#include "utils/rf/RCSwitchUtil.h"
 
 // ── Protocol table ────────────────────────────────────────────────────────
 // { pulseLength, syncFactor{H,L}, zero{H,L}, one{H,L}, inverted }

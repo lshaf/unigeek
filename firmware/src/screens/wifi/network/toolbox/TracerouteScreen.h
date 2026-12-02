@@ -1,6 +1,6 @@
 #pragma once
-#include "ToolScreen.h"
-#include "utils/network/IcmpProbe.h"
+#include "screens/wifi/network/toolbox/ToolScreen.h"
+#include "utils/wifi/network/IcmpProbe.h"
 
 class TracerouteScreen : public ToolScreen {
 public:

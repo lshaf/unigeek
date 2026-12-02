@@ -1,9 +1,9 @@
-#include "WifiBeaconSpamScreen.h"
+#include "screens/wifi/WifiBeaconSpamScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "core/AchievementManager.h"
 #include "screens/wifi/WifiMenuScreen.h"
-#include "utils/network/WifiAttackUtil.h"
+#include "utils/wifi/WifiAttackUtil.h"
 
 static constexpr const char* _ssids[] = {
   "FreeWiFi",          "Free_WiFi",          "FreeWifi_Hotspot",   "Free Internet",

@@ -12,7 +12,7 @@
 #include "ui/actions/InputNumberAction.h"
 #include "ui/actions/InputSelectAction.h"
 #include "ui/actions/ShowStatusAction.h"
-#include "utils/Mascot.h"
+#include "ui/mascot/Mascot.h"
 #include "screens/setting/PinSettingsScreen.h"
 #include "screens/setting/ShowHideModulesScreen.h"
 #include "screens/setting/DeviceStatusScreen.h"

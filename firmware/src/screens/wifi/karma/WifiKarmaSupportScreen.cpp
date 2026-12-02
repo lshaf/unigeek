@@ -1,8 +1,8 @@
-#include "WifiKarmaSupportScreen.h"
+#include "screens/wifi/karma/WifiKarmaSupportScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "screens/wifi/WifiMenuScreen.h"
-#include "utils/network/KarmaEspNow.h"
+#include "utils/wifi/KarmaEspNow.h"
 
 #include <WiFi.h>
 #include <esp_now.h>

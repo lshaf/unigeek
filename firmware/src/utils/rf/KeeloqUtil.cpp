@@ -1,5 +1,5 @@
-#include "KeeloqUtil.h"
-#include "KeeloqKeystore.h"
+#include "utils/rf/KeeloqUtil.h"
+#include "utils/rf/KeeloqKeystore.h"
 
 static constexpr uint32_t KEELOQ_NLF = 0x3A5C742E;
 

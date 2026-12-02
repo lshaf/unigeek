@@ -2,7 +2,7 @@
 
 #include <stdint.h>
 #include <stddef.h>
-#include "WebAuthnConfig.h"
+#include "utils/webauthn/WebAuthnConfig.h"
 
 namespace webauthn {
 

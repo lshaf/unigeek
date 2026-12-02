@@ -1,9 +1,9 @@
-#include "NetworkInternetScreen.h"
+#include "screens/wifi/network/NetworkInternetScreen.h"
 #include "core/ScreenManager.h"
-#include "WorldClockScreen.h"
-#include "WikipediaScreen.h"
-#include "WigleScreen.h"
-#include "DownloadScreen.h"
+#include "screens/wifi/network/WorldClockScreen.h"
+#include "screens/wifi/network/WikipediaScreen.h"
+#include "screens/wifi/network/WigleScreen.h"
+#include "screens/wifi/network/DownloadScreen.h"
 
 void NetworkInternetScreen::onInit() {
   setItems(_items);

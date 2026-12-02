@@ -3,7 +3,7 @@
 #include <esp_wifi.h>
 #include "ui/templates/ListScreen.h"
 #include "ui/views/LogView.h"
-#include "utils/network/WifiAttackUtil.h"
+#include "utils/wifi/WifiAttackUtil.h"
 
 // Active Karma engine. Beyond passively waiting for probes it can respond to a
 // client's directed probe (karma) as a fake AP, actively beacon a pool of SSIDs

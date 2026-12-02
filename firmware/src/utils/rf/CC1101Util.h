@@ -7,8 +7,8 @@
 #include <Arduino.h>
 #include <functional>
 #include "core/ExtSpiClass.h"
-#include "RCSwitchUtil.h"
-#include "RmtRf.h"
+#include "utils/rf/RCSwitchUtil.h"
+#include "utils/rf/RmtRf.h"
 
 class CC1101Util {
 public:

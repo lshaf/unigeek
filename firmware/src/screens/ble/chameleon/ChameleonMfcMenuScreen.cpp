@@ -1,10 +1,10 @@
-#include "ChameleonMfcAttacksScreen.h"
-#include "ChameleonMfcKeysScreen.h"
-#include "ChameleonMfcMenuScreen.h"
-#include "ChameleonMfcNdefScreen.h"
-#include "ChameleonScanReaderScreen.h"
-#include "ChameleonMfcScreen.h"
-#include "ChameleonMfcToolsScreen.h"
+#include "screens/ble/chameleon/ChameleonMfcMenuScreen.h"
+#include "screens/ble/chameleon/ChameleonMfcAttacksScreen.h"
+#include "screens/ble/chameleon/ChameleonMfcKeysScreen.h"
+#include "screens/ble/chameleon/ChameleonMfcNdefScreen.h"
+#include "screens/ble/chameleon/ChameleonScanReaderScreen.h"
+#include "screens/ble/chameleon/ChameleonMfcScreen.h"
+#include "screens/ble/chameleon/ChameleonMfcToolsScreen.h"
 #include "core/ScreenManager.h"
 
 void ChameleonMfcMenuScreen::onInit() {

@@ -1,11 +1,11 @@
-#include "WifiBeaconFloodScreen.h"
+#include "screens/wifi/WifiBeaconFloodScreen.h"
 #include "core/Device.h"
 #include "core/IStorage.h"
 #include "core/ScreenManager.h"
 #include "core/AchievementManager.h"
 #include "screens/wifi/WifiMenuScreen.h"
 #include "ui/actions/ShowStatusAction.h"
-#include "utils/network/WifiAttackUtil.h"
+#include "utils/wifi/WifiAttackUtil.h"
 #include <WiFi.h>
 
 static constexpr const char* kSsids[] = {

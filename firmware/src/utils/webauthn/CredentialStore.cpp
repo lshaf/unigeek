@@ -1,12 +1,12 @@
-#include "CredentialStore.h"
+#include "utils/webauthn/CredentialStore.h"
 
 #include <Arduino.h>
 
 #ifdef DEVICE_HAS_WEBAUTHN
 
-#include "WebAuthnConfig.h"
-#include "WebAuthnCrypto.h"
-#include "WebAuthnLog.h"
+#include "utils/webauthn/WebAuthnConfig.h"
+#include "utils/webauthn/WebAuthnCrypto.h"
+#include "utils/webauthn/WebAuthnLog.h"
 
 #include "core/Device.h"
 

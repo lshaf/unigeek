@@ -1,5 +1,5 @@
+#include "screens/hid/PasswordManagerScreen.h"
 #include "ui/actions/ConfirmAction.h"
-#include "PasswordManagerScreen.h"
 #include <Arduino.h>  // pulls pins_arduino.h so DEVICE_HAS_WEBAUTHN is defined
 #include "core/Device.h"
 #include "core/INavigation.h"

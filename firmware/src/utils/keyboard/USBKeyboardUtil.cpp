@@ -1,4 +1,4 @@
-#include "USBKeyboardUtil.h"
+#include "utils/keyboard/USBKeyboardUtil.h"
 
 #ifdef DEVICE_HAS_USB_HID
 #include <USB.h>

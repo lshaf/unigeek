@@ -5,11 +5,11 @@
 
 #include "core/Device.h"
 #include "core/ConfigManager.h"
-#include "Navigation.h"
-#include "EncoderNavigation.h"
-#include "Display.h"
-#include "Power.h"
-#include "Speaker.h"
+#include "core/Navigation.h"
+#include "core/EncoderNavigation.h"
+#include "core/Display.h"
+#include "core/Power.h"
+#include "core/Speaker.h"
 #include <Wire.h>
 
 static DisplayImpl          display;

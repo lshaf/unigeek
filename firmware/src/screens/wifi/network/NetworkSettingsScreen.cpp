@@ -1,4 +1,4 @@
-#include "NetworkSettingsScreen.h"
+#include "screens/wifi/network/NetworkSettingsScreen.h"
 
 #include <WiFi.h>
 #include "core/ScreenManager.h"

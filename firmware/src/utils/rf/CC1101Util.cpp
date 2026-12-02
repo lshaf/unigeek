@@ -3,10 +3,10 @@
 // Reference: Bruce firmware (https://github.com/pr3y/Bruce)
 //
 
-#include "CC1101Util.h"
-#include "RCSwitchUtil.h"
-#include "KeeloqUtil.h"
-#include "SubGhzDecoders.h"
+#include "utils/rf/CC1101Util.h"
+#include "utils/rf/RCSwitchUtil.h"
+#include "utils/rf/KeeloqUtil.h"
+#include "utils/rf/SubGhzDecoders.h"
 #include <ELECHOUSE_CC1101_SRC_DRV.h>
 #include "utils/ScratchBuffer.h"
 #include "core/PinConfigManager.h"

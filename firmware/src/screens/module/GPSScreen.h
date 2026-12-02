@@ -9,7 +9,7 @@
 #include "ui/views/LogView.h"
 #include "utils/gps/GPSModule.h"
 #include "utils/gps/WigleUtil.h"
-#include "utils/gps/WardriveMapView.h"
+#include "ui/views/WardriveMapView.h"
 
 class GPSScreen : public ListScreen
 {

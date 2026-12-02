@@ -1,4 +1,4 @@
-#include "PN532UartScreen.h"
+#include "screens/module/PN532UartScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "core/PinConfigManager.h"

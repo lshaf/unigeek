@@ -2,7 +2,7 @@
 // NRF24L01+ module — spectrum, jammer, MouseJack
 //
 
-#include "NRF24Screen.h"
+#include "screens/module/NRF24Screen.h"
 #include "core/AchievementManager.h"
 #include "core/ScreenManager.h"
 #include "core/Device.h"

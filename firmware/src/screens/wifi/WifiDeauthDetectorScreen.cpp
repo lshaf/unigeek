@@ -1,4 +1,4 @@
-#include "WifiDeauthDetectorScreen.h"
+#include "screens/wifi/WifiDeauthDetectorScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "core/AchievementManager.h"

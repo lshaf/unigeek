@@ -1,7 +1,7 @@
-#include "WolMenuScreen.h"
+#include "screens/wifi/network/toolbox/WolMenuScreen.h"
 #include "core/ScreenManager.h"
 #include "ui/actions/ShowStatusAction.h"
-#include "WakeOnLanScreen.h"
+#include "screens/wifi/network/toolbox/WakeOnLanScreen.h"
 
 void WolMenuScreen::onInit() { _showMenu(); }
 

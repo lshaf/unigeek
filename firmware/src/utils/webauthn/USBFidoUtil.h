@@ -4,7 +4,7 @@
 #ifdef DEVICE_HAS_WEBAUTHN
 
 #include <USBHID.h>
-#include "WebAuthnConfig.h"
+#include "utils/webauthn/WebAuthnConfig.h"
 
 namespace webauthn {
 

@@ -1,4 +1,4 @@
-#include "ChameleonSlotContentScreen.h"
+#include "screens/ble/chameleon/ChameleonSlotContentScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "ui/actions/ShowStatusAction.h"

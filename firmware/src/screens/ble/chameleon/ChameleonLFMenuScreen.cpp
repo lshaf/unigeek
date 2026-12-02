@@ -1,7 +1,7 @@
-#include "ChameleonLFMenuScreen.h"
-#include "ChameleonLFScanScreen.h"
-#include "ChameleonT5577CleanerScreen.h"
-#include "ChameleonT5577WriteScreen.h"
+#include "screens/ble/chameleon/ChameleonLFMenuScreen.h"
+#include "screens/ble/chameleon/ChameleonLFScanScreen.h"
+#include "screens/ble/chameleon/ChameleonT5577CleanerScreen.h"
+#include "screens/ble/chameleon/ChameleonT5577WriteScreen.h"
 #include "core/ScreenManager.h"
 
 void ChameleonLFMenuScreen::onInit() {

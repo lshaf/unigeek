@@ -3,7 +3,7 @@
 #include "core/ScreenManager.h"
 #include "ui/templates/BaseScreen.h"
 #include "ui/views/ScrollListView.h"
-#include "utils/network/ServiceProbeUtil.h"
+#include "utils/wifi/network/ServiceProbeUtil.h"
 
 class PortServiceDetailsScreen : public BaseScreen {
 public:

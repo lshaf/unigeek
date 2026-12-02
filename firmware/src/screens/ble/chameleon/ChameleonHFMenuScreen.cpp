@@ -1,8 +1,8 @@
-#include "ChameleonHFMenuScreen.h"
-#include "ChameleonHFScreen.h"
-#include "ChameleonMenuScreen.h"
-#include "ChameleonMfcMenuScreen.h"
-#include "ChameleonMfuMenuScreen.h"
+#include "screens/ble/chameleon/ChameleonHFMenuScreen.h"
+#include "screens/ble/chameleon/ChameleonHFScreen.h"
+#include "screens/ble/chameleon/ChameleonMenuScreen.h"
+#include "screens/ble/chameleon/ChameleonMfcMenuScreen.h"
+#include "screens/ble/chameleon/ChameleonMfuMenuScreen.h"
 #include "core/ScreenManager.h"
 
 void ChameleonHFMenuScreen::onInit() {

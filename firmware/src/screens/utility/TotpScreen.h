@@ -1,6 +1,6 @@
 #pragma once
 #include "ui/templates/ListScreen.h"
-#include "utils/TotpUtil.h"
+#include "utils/crypto/TotpUtil.h"
 
 class TotpScreen : public ListScreen {
 public:

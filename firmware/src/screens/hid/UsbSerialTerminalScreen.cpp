@@ -1,4 +1,4 @@
-#include "UsbSerialTerminalScreen.h"
+#include "screens/hid/UsbSerialTerminalScreen.h"
 
 #ifdef DEVICE_HAS_USB_HID
 

@@ -1,9 +1,9 @@
-#include "PortScannerScreen.h"
-#include "PortServiceDetailsScreen.h"
-#include "PortAuditScreen.h"
+#include "screens/wifi/network/PortScannerScreen.h"
+#include "screens/wifi/network/PortServiceDetailsScreen.h"
+#include "screens/wifi/network/PortAuditScreen.h"
 #include "ui/actions/InputSelectAction.h"
-#include "utils/network/ServiceProbeUtil.h"
-#include "utils/network/TargetResolveUtil.h"
+#include "utils/wifi/network/ServiceProbeUtil.h"
+#include "utils/wifi/network/TargetResolveUtil.h"
 #include <WiFi.h>
 #include <ctype.h>
 #include "core/ScreenManager.h"
@@ -14,7 +14,7 @@
 #include "ui/actions/InputSelectAction.h"
 #include "ui/actions/ShowStatusAction.h"
 #include "ui/views/ProgressView.h"
-#include "utils/network/ScanCancelUtil.h"
+#include "utils/wifi/network/ScanCancelUtil.h"
 
 void PortScannerScreen::configureTarget(const char* ip) {
   if (!ip || !*ip) return;

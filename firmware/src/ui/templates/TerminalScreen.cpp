@@ -1,5 +1,5 @@
-#include "TerminalScreen.h"
-#include "screens/wifi/network/remote/SavedHostRows.h"
+#include "ui/templates/TerminalScreen.h"
+#include "ui/wifi/network/remote/SavedHostRows.h"
 #include "core/Device.h"
 #include "core/INavigation.h"
 #include "core/ScreenManager.h"
@@ -8,7 +8,7 @@
 #include "ui/actions/InputTextAction.h"
 #include "ui/actions/ShowStatusAction.h"
 #include "utils/keyboard/TerminalKeyboardUtil.h"
-#include "utils/network/WifiUtility.h"
+#include "utils/wifi/WifiUtility.h"
 #include <time.h>
 
 namespace {

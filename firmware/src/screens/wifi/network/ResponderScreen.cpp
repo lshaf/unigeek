@@ -1,5 +1,5 @@
 #ifdef HAS_NET_TOOLS
-#include "ResponderScreen.h"
+#include "screens/wifi/network/ResponderScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "ui/actions/ShowStatusAction.h"

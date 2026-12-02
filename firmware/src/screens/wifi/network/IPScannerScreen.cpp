@@ -1,7 +1,7 @@
-#include "IPScannerScreen.h"
-#include "IPScannerDetailsScreen.h"
-#include "PortScannerScreen.h"
-#include "NetworkHostActions.h"
+#include "screens/wifi/network/IPScannerScreen.h"
+#include "screens/wifi/network/IPScannerDetailsScreen.h"
+#include "screens/wifi/network/PortScannerScreen.h"
+#include "ui/wifi/network/NetworkHostActions.h"
 #include "screens/wifi/WifiFoxHuntScreen.h"
 #include "screens/wifi/network/NetworkMitmScreen.h"
 #include <WiFi.h>
@@ -15,7 +15,7 @@
 #include "ui/actions/InputSelectAction.h"
 #include "ui/actions/ShowStatusAction.h"
 #include "ui/views/ProgressView.h"
-#include "utils/network/ScanCancelUtil.h"
+#include "utils/wifi/network/ScanCancelUtil.h"
 
 // ── screen methods ─────────────────────────────────────
 

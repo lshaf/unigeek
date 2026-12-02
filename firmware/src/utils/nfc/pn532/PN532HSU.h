@@ -2,7 +2,7 @@
 
 #include <Arduino.h>
 #include <HardwareSerial.h>
-#include "IPN532Transport.h"
+#include "utils/nfc/pn532/IPN532Transport.h"
 
 class PN532HSU : public IPN532Transport
 {

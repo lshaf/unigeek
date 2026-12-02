@@ -3,7 +3,7 @@
 #include <Arduino.h>
 #ifdef DEVICE_HAS_USB_HID
 
-#include "HIDKeyboardUtil.h"
+#include "utils/keyboard/HIDKeyboardUtil.h"
 #include <USBHID.h>
 
 class USBKeyboardUtil final : public USBHIDDevice, public HIDKeyboardUtil {

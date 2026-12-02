@@ -1,5 +1,5 @@
-#include "ChameleonMfuAuthUtils.h"
-#include "ChameleonMfuNdefScreen.h"
+#include "screens/ble/chameleon/ChameleonMfuNdefScreen.h"
+#include "ui/ble/chameleon/ChameleonMfuAuthUtils.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "ui/actions/ConfirmAction.h"

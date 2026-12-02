@@ -24,7 +24,7 @@
 //   Right 3/4 (x >= SCREEN_W/4), bottom third:     DOWN
 //
 
-#include "Navigation.h"
+#include "core/Navigation.h"
 #include "core/Device.h"
 #include <Arduino.h>
 

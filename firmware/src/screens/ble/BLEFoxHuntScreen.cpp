@@ -1,4 +1,4 @@
-#include "BLEFoxHuntScreen.h"
+#include "screens/ble/BLEFoxHuntScreen.h"
 
 #include "core/Device.h"
 #include "core/ScreenManager.h"

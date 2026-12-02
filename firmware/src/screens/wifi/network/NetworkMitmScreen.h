@@ -31,9 +31,9 @@
 #pragma once
 
 #include "ui/templates/ListScreen.h"
-#include "utils/network/ArpSpoofer.h"
-#include "utils/network/MitmRelay.h"
-#include "utils/network/PcapWriter.h"
+#include "utils/wifi/network/ArpSpoofer.h"
+#include "utils/wifi/network/MitmRelay.h"
+#include "utils/wifi/PcapWriter.h"
 
 class NetworkMitmScreen : public ListScreen {
 public:

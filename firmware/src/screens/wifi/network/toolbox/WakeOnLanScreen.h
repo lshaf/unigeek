@@ -1,7 +1,7 @@
 #pragma once
 #include <WiFiUdp.h>
-#include "ToolScreen.h"
-#include "utils/network/SavedHosts.h"
+#include "screens/wifi/network/toolbox/ToolScreen.h"
+#include "utils/wifi/network/SavedHosts.h"
 
 // Sends the Wake-on-LAN magic packet (6 x FF, then the MAC 16 times) three
 // times. Broadcast reaches a sleeping computer on this network; a host (IP

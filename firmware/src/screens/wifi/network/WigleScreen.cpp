@@ -1,4 +1,4 @@
-#include "WigleScreen.h"
+#include "screens/wifi/network/WigleScreen.h"
 #include <WiFi.h>
 #include "core/ScreenManager.h"
 #include "core/AchievementManager.h"

@@ -4,7 +4,7 @@
 #include "ui/views/TextScrollView.h"
 #include "ui/views/TerminalCommandLine.h"
 #include "ui/views/BrowseFileView.h"
-#include "screens/wifi/network/remote/SavedHostRows.h"
+#include "ui/wifi/network/remote/SavedHostRows.h"
 
 class SshClientScreen : public ListScreen
 {

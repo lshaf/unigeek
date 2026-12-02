@@ -1,7 +1,7 @@
 #pragma once
 #include "ui/templates/ListScreen.h"
-#include "utils/network/IpScanUtil.h"
-#include "utils/network/RemoteShellScanUtil.h"
+#include "utils/wifi/network/IpScanUtil.h"
+#include "utils/wifi/network/RemoteShellScanUtil.h"
 
 class RemoteShellScannerScreen : public ListScreen {
 public:

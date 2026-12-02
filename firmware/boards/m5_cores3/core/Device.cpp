@@ -11,11 +11,11 @@
 #include "core/Device.h"
 #include "core/ExtSpiClass.h"
 #include "core/PinConfigManager.h"
-#include "Navigation.h"
-#include "Display.h"
-#include "Power.h"
-#include "Speaker.h"
-#include "../lib/AW9523B.h"
+#include "core/Navigation.h"
+#include "core/Display.h"
+#include "core/Power.h"
+#include "core/Speaker.h"
+#include "lib/AW9523B.h"
 #include <Wire.h>
 #include <esp_heap_caps.h>
 

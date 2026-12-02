@@ -1,7 +1,7 @@
 #pragma once
 #include "ui/templates/ListScreen.h"
-#include "utils/network/FileServiceScanUtil.h"
-#include "utils/network/IpScanUtil.h"
+#include "utils/wifi/network/FileServiceScanUtil.h"
+#include "utils/wifi/network/IpScanUtil.h"
 
 class FileServiceScannerScreen : public ListScreen {
 public:

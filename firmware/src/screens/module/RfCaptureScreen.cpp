@@ -1,5 +1,5 @@
+#include "screens/module/RfCaptureScreen.h"
 #include "ui/actions/ConfirmAction.h"
-#include "RfCaptureScreen.h"
 #include "core/AchievementManager.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"

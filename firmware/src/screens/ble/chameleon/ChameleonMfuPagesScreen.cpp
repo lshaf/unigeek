@@ -1,7 +1,7 @@
+#include "screens/ble/chameleon/ChameleonMfuPagesScreen.h"
 #include <new>
-#include "ChameleonMfuAuthUtils.h"
-#include "ChameleonMfuPagesScreen.h"
-#include "screens/utility/NfcMemoryViewScreen.h"
+#include "ui/ble/chameleon/ChameleonMfuAuthUtils.h"
+#include "screens/utility/nfc/NfcMemoryViewScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "ui/actions/ShowStatusAction.h"

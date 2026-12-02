@@ -1,4 +1,4 @@
-#include "I2CDetectorScreen.h"
+#include "screens/utility/I2CDetectorScreen.h"
 #include "core/Device.h"
 #include "core/INavigation.h"
 #include "core/ScreenManager.h"

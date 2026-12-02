@@ -11,10 +11,10 @@
 //
 
 #include "core/Device.h"
-#include "Display.h"
-#include "Power.h"
-#include "Navigation.h"
-#include "Speaker.h"
+#include "core/Display.h"
+#include "core/Power.h"
+#include "core/Navigation.h"
+#include "core/Speaker.h"
 #include <M5Unified.h>
 #include <SPI.h>
 #include <esp_heap_caps.h>

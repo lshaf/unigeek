@@ -1,4 +1,4 @@
-#include "MFRC522Screen.h"
+#include "screens/module/MFRC522Screen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "core/PinConfigManager.h"

@@ -1,4 +1,4 @@
-#include "NetworkMonitoringDetectionMenuScreen.h"
+#include "screens/wifi/network/NetworkMonitoringDetectionMenuScreen.h"
 
 #include "core/ScreenManager.h"
 #include "screens/wifi/network/NetworkHostMonitorScreen.h"

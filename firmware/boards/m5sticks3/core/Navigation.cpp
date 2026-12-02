@@ -8,7 +8,7 @@
 //   held LOW               → DIR_PRESS
 //
 
-#include "Navigation.h"
+#include "core/Navigation.h"
 #include "pins_arduino.h"
 #include <Arduino.h>
 

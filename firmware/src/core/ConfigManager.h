@@ -4,8 +4,8 @@
 
 #pragma once
 #include <map>
-#include "IStorage.h"
-#include "IDisplay.h"
+#include "core/IStorage.h"
+#include "core/IDisplay.h"
 
 // ─── Config keys & defaults (mirrors puteros GlobalState) ─────────────────
 #define APP_CONFIG_DEVICE_NAME                  "device_name"

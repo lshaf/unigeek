@@ -2,8 +2,8 @@
 // M5 RF433 Utility — implementation
 //
 
-#include "M5RF433Util.h"
-#include "KeeloqUtil.h"
+#include "utils/rf/M5RF433Util.h"
+#include "utils/rf/KeeloqUtil.h"
 #include "utils/ScratchBuffer.h"
 
 bool M5RF433Util::begin(int8_t txPin, int8_t rxPin) {

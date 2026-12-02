@@ -1,4 +1,4 @@
-#include "MassStorageScreen.h"
+#include "screens/hid/MassStorageScreen.h"
 #include "ui/actions/ConfirmAction.h"
 
 #ifdef DEVICE_HAS_USB_HID

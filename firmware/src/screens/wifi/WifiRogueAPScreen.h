@@ -3,7 +3,7 @@
 #include "ui/templates/ListScreen.h"
 #include "ui/views/BrowseFileView.h"
 #include "ui/views/LogView.h"
-#include "utils/network/DnsSpoofServer.h"
+#include "utils/wifi/DnsSpoofServer.h"
 
 class WifiRogueAPScreen : public ListScreen {
 public:

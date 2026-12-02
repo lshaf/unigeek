@@ -1,4 +1,4 @@
-#include "NetworkInformationScreen.h"
+#include "screens/wifi/network/NetworkInformationScreen.h"
 
 #include <WiFi.h>
 #include "core/AchievementManager.h"

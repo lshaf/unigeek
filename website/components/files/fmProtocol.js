@@ -42,7 +42,7 @@ export const C_MV        = 0x31;
 export const C_MKDIR     = 0x32;
 export const C_TOUCH     = 0x33;
 
-// Nordic UART Service UUIDs (must match firmware/utils/uart/BleFileManager.cpp).
+// Nordic UART Service UUIDs (must match firmware/src/utils/uart/BleFileManager.cpp).
 const NUS_SVC_UUID = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
 const NUS_RX_UUID  = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
 const NUS_TX_UUID  = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';

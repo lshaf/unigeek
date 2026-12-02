@@ -3,7 +3,7 @@
 // Reference: Bruce firmware (https://github.com/pr3y/Bruce)
 //
 
-#include "IRUtil.h"
+#include "utils/ir/IRUtil.h"
 
 #include <IRremoteESP8266.h>
 #include <IRutils.h>
@@ -299,7 +299,7 @@ String IRUtil::signalLabel(const Signal& sig) {
 
 // ── TV-B-Gone ───────────────────────────────────────────────────────────────
 
-#include "TVBGoneData.h"
+#include "utils/ir/TVBGoneData.h"
 
 namespace {
 

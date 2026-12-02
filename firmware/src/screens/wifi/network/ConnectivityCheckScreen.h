@@ -1,6 +1,6 @@
 #pragma once
 #include "screens/wifi/network/toolbox/ToolScreen.h"
-#include "utils/network/IcmpProbe.h"
+#include "utils/wifi/network/IcmpProbe.h"
 
 // Network > Information > Options. Runs as soon as it opens (no settings) and
 // once, without hints: too quick to need Stop, no Restart (Back and open it

@@ -1,4 +1,4 @@
-#include "SubGHzScreen.h"
+#include "screens/module/SubGHzScreen.h"
 #include "core/AchievementManager.h"
 #include "core/Device.h"
 #include "core/PinConfigManager.h"

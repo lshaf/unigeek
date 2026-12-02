@@ -1,4 +1,4 @@
-#include "ChameleonT5577CleanerScreen.h"
+#include "screens/ble/chameleon/ChameleonT5577CleanerScreen.h"
 #include "core/AchievementManager.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"

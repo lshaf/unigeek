@@ -1,5 +1,5 @@
-#include "ChameleonSlotEditScreen.h"
-#include "ChameleonSlotViewScreen.h"
+#include "screens/ble/chameleon/ChameleonSlotViewScreen.h"
+#include "screens/ble/chameleon/ChameleonSlotEditScreen.h"
 #include "core/AchievementManager.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"

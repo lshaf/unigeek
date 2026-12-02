@@ -1,4 +1,4 @@
-#include "BLEWatchScreenBase.h"
+#include "screens/ble/BLEWatchScreenBase.h"
 #include "ui/actions/InputSelectAction.h"
 #include "screens/ble/BLETagRingScreen.h"
 #include "screens/ble/BLEFoxHuntScreen.h"

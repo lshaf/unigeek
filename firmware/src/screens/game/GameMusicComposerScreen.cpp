@@ -1,5 +1,5 @@
+#include "screens/game/GameMusicComposerScreen.h"
 #include "ui/actions/ConfirmAction.h"
-#include "GameMusicComposerScreen.h"
 
 #include <math.h>
 

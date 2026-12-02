@@ -3,11 +3,11 @@
 //
 #include "core/Device.h"
 #include "core/ConfigManager.h"
-#include "Navigation.h"
-#include "Display.h"
-#include "Power.h"
-#include "Speaker.h"
-#include "LedRing.h"
+#include "core/Navigation.h"
+#include "core/Display.h"
+#include "core/Power.h"
+#include "core/Speaker.h"
+#include "core/LedRing.h"
 #include <Wire.h>
 #include <esp_heap_caps.h>
 

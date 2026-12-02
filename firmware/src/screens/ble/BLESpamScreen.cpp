@@ -1,4 +1,4 @@
-#include "BLESpamScreen.h"
+#include "screens/ble/BLESpamScreen.h"
 #include "core/ScreenManager.h"
 #include "screens/ble/BLESpamConfigScreen.h"
 

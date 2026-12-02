@@ -2,7 +2,7 @@
 // Source: github.com/bitcoin/bips/bip-0039/english.txt (BIP-39 English).
 // SHA-256 (joined with \n, trailing \n): 2f5eed53a4727b4bf8880d8f3f199efc90e58503646d9ff8eff3a2ed3b24dbda
 
-#include "Bip39Wordlist.h"
+#include "utils/crypto/Bip39Wordlist.h"
 
 namespace unigeek { namespace crypto {
 

@@ -1,5 +1,5 @@
 #pragma once
-#include "BLEWatchScreenBase.h"
+#include "screens/ble/BLEWatchScreenBase.h"
 
 class BLEWatchdogScreen : public BLEWatchScreenBase {
 public:

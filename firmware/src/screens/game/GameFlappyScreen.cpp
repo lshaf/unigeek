@@ -1,4 +1,4 @@
-#include "GameFlappyScreen.h"
+#include "screens/game/GameFlappyScreen.h"
 #include "core/Device.h"
 #include "core/ConfigManager.h"
 #include "core/ScreenManager.h"

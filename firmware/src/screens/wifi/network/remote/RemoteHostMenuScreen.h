@@ -2,7 +2,7 @@
 
 #include <vector>
 #include "ui/templates/ListScreen.h"
-#include "utils/network/SavedHosts.h"
+#include "utils/wifi/network/SavedHosts.h"
 
 // First screen of each Remote Access client: New Host (the empty setup) or
 // Saved Hosts (the names saved for this service; picking one opens the setup
