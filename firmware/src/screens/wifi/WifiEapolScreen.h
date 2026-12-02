@@ -61,7 +61,11 @@ public:
   };
 
   // Ring buffer for ISR → main loop communication (lock-free SPSC)
+#if defined(CONFIG_IDF_TARGET_ESP32)
+  static constexpr int RING_SIZE = 4;   // classic ESP32: DRAM-tight, shallower capture ring
+#else
   static constexpr int RING_SIZE = 16;
+#endif
   static constexpr int MAX_FRAME = 400;
 
   struct RawCapture {
@@ -116,7 +120,6 @@ private:
     ACT_ATTACK_DWELL,
     ACT_MAX_DEAUTH,
     ACT_START,
-    ACT_UNIGOTCHI,
   };
 
   // Sentinel for _chanDwellUntil meaning "do not fire any more deauths"
@@ -158,6 +161,7 @@ private:
   ListItem _scanItems[MAX_SCAN + 1];
   char     _scanLabels[MAX_SCAN][52];
   char     _scanValues[MAX_SCAN][18];
+  char     _scanDisplay[MAX_SCAN][24];
   int16_t  _scanRssi[MAX_SCAN] = {};
   uint8_t  _scanChannels[MAX_SCAN] = {};
   int      _scanCount = 0;

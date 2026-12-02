@@ -89,10 +89,18 @@ static const uint8_t SCL = GROVE_SCL;
 #define SPK_DOUT      7
 #define SPK_I2S_PORT  I2S_NUM_0
 
+// ─── NFC (ST25R3916, optional external module) ────────────
+// I2C uses the shared Grove bus (SDA/SCL). SPI CS/IRQ are free GPIOs —
+// adjust if you wire a different pinout. Probe fails gracefully if no chip.
+#define ST25R3916_CS_PIN   42
+#define ST25R3916_IRQ_PIN  17
+#define ST25R3916_SPI_HZ   5000000U
+
 // ─── Firmware Feature Flags ───────────────────────────────
 #define DEVICE_HAS_SOUND                 // NS4168 I2S speaker
 #define DEVICE_HAS_VOLUME_CONTROL        // I2S amp supports setVolume()
 #define DEVICE_HAS_USB_HID               // ESP32-S3 native USB OTG
+#define DEVICE_SUPPORTS_BOOT_ISO          // Validated USB MSC + HID ISO boot
 #define DEVICE_HAS_HID_VIRTUAL_KEYBOARD
 #define DEVICE_HAS_WEBAUTHN              // FIDO2 / WebAuthn USB security key (CTAP2 + U2F)
 #define DEVICE_HAS_LED_RING              // WS2812B ring → LED Effect setting
@@ -102,4 +110,5 @@ static const uint8_t SCL = GROVE_SCL;
 #define DEVICE_HAS_CC1101_ANTENNA_SWITCH // SW0/SW1 select the RF band filter path
 #define DEVICE_HAS_PN532_POWER_CONTROL   // On-board PN532 RSTPDN can be used for hard power-down
 #define DEVICE_PN532_REINIT_IN_I2C       // On-board PN532 probe requires restarting InI2C on this board
+#define DEVICE_HAS_ST25R3916             // expose ST25R3916 I2C/SPI modules (probe at runtime)
 #define APP_MENU_POWER_OFF               // BQ25896 can power off the device

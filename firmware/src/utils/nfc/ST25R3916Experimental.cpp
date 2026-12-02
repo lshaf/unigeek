@@ -1,6 +1,5 @@
 #include "ST25R3916Experimental.h"
 
-#if defined(DEVICE_HAS_ST25R3916)
 
 #include <mbedtls/aes.h>
 #include <esp_random.h>
@@ -559,4 +558,3 @@ bool felicaReadNdef(ST25R3916Backend& dev,const ST25R3916Backend::ScanResult& ta
 bool felicaWriteNdef(ST25R3916Backend& dev,const ST25R3916Backend::ScanResult& tag,const uint8_t*ndef,size_t ndefLen,size_t&capacity){capacity=0;uint8_t attr[16]={};if(!felicaReadBlock(dev,tag,0x0009,0,attr))return false;if(attrChecksum(attr)!=((uint16_t)attr[14]<<8|attr[15])||attr[10]!=0x01)return false;size_t nmax=((size_t)attr[3]<<8)|attr[4];capacity=nmax*16U;if(ndefLen>capacity)return false;uint8_t work[16];memcpy(work,attr,16);work[9]=0x0F;work[11]=work[12]=work[13]=0;uint16_t sum=attrChecksum(work);work[14]=(uint8_t)(sum>>8);work[15]=(uint8_t)sum;if(!felicaWriteBlock(dev,tag,0x0009,0,work))return false;size_t off=0;for(uint16_t b=1;off<ndefLen;++b){memset(work,0,16);size_t take=min((size_t)16,ndefLen-off);memcpy(work,ndef+off,take);if(!felicaWriteBlock(dev,tag,0x0009,b,work))return false;off+=take;}memcpy(work,attr,16);work[9]=0;work[11]=(uint8_t)(ndefLen>>16);work[12]=(uint8_t)(ndefLen>>8);work[13]=(uint8_t)ndefLen;sum=attrChecksum(work);work[14]=(uint8_t)(sum>>8);work[15]=(uint8_t)sum;return felicaWriteBlock(dev,tag,0x0009,0,work);}
 
 }
-#endif

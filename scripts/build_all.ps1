@@ -13,7 +13,6 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $Envs = @(
-    'm5stickcplus_11',
     'm5stickcplus_2',
     't_lora_pager',
     'm5_cardputer',
@@ -23,8 +22,7 @@ $Envs = @(
     'diy_smoochie',
     't_embed_cc1101',
     'm5_cores3',
-    'm5sticks3',
-    'cyd_2432w328r'
+    'm5sticks3'
 )
 
 $LogDir = Join-Path $env:TEMP ("pio_build_" + [System.IO.Path]::GetRandomFileName().Substring(0, 8))

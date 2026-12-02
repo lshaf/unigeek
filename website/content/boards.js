@@ -221,7 +221,7 @@ export const BOARDS = [
     id: "t_embed_cc1101",
     name: "T-Embed CC1101",
     chip: "ESP32-S3",
-    tags: ["WiFi", "BLE", "IR", "Sub-GHz", "NRF24L01", "Encoder", "USB HID"],
+    tags: ["WiFi", "BLE", "NFC", "IR", "Sub-GHz", "NRF24L01", "Encoder", "USB HID"],
     port: "USB-C (native)",
     baud: 921600,
     bootloader: "Hold BOOT + tap RST",

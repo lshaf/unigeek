@@ -20,7 +20,8 @@ jobs:
       fail-fast: false
       matrix:
         env:
-          - m5stickcplus_11
+          # 4MB boards (m5stickcplus_11 + CYD family) are excluded: the current
+          # feature set overflows their 4MB flash. Re-add once slimmed to fit.
           - m5stickcplus_2
           - t_lora_pager
           - m5_cardputer
@@ -32,13 +33,6 @@ jobs:
           - t_embed_cc1101
           - m5_cores3
           - m5sticks3
-          - cyd_2432w328r
-          - cyd_2432s028
-          - cyd_2432s028_2usb
-          - cyd_2432w328c
-          - cyd_2432w328c_2
-          - cyd_3248s035r
-          - cyd_3248s035c
 
     steps:
       - name: Checkout

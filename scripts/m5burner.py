@@ -54,7 +54,6 @@ M5_BOARDS: dict[str, dict[str, str]] = {
     "m5_cardputer":     {"name": "Cardputer",       "category": "cardputer"},
     "m5_cardputer_adv": {"name": "Cardputer Adv",   "category": "cardputer"},
     "m5_cores3":        {"name": "CoreS3",          "category": "cores3"},
-    "m5stickcplus_11":  {"name": "StickC Plus 1.1", "category": "stickc"},
     "m5stickcplus_2":   {"name": "StickC Plus 2",   "category": "stickc"},
     "m5sticks3":        {"name": "StickS3",         "category": "sticks3"},
 }

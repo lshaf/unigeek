@@ -12,13 +12,16 @@ public:
   void onBack() override;
 
 private:
-  ListItem _items[8] = {
-    {"Beacon Flood"},
+  ListItem _items[11] = {
     {"Deauth/Disassoc"},
+    {"CSA Spoof"},
+    {"Quiet DoS"},
+    {"Beacon Flood"},
     {"Rogue Access Point"},
     {"Evil Twin"},
     {"Karma"},
     {"EAPOL Capture"},
+    {"PMKID Capture"},
     {"EAPOL Brute Force"},
     {"CIW Zeroclick"},
   };
