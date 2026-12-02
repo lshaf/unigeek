@@ -250,7 +250,9 @@ void SettingScreen::onItemSelected(uint8_t index) {
 
     case SETT_MASCOT: {
       // Built straight from the Mascot registry, so a new mascot needs no edit here.
-      InputSelectAction::Option opts[8];
+      // Zero-init is required: the popup reads sublabel / hasRssi of every
+      // option, and stack garbage there dereferences a wild pointer (crash).
+      InputSelectAction::Option opts[8] = {};
       uint8_t n = Mascot::count();
       if (n > 8) n = 8;
       for (uint8_t i = 0; i < n; i++) {
