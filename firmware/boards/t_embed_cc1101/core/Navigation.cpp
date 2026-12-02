@@ -12,8 +12,8 @@ void IRAM_ATTR checkPosition() {
 }
 
 void NavigationImpl::begin() {
-  pinMode(ENCODER_BTN, INPUT_PULLUP);
-  pinMode(ENCODER_BK,  INPUT_PULLUP);
+  _sel.begin(ENCODER_BTN, "SELECT");
+  _bk.begin(ENCODER_BK,   "BACK");
 
   // TWO03 (2 latch points per cycle) is more tolerant of a dropped quadrature
   // edge than FOUR3 (single latch on state 3): a bounced final edge delays the
@@ -38,20 +38,14 @@ void NavigationImpl::update() {
     _lastPos  = newPos;
   }
 
-  // ── Back button debounce (GPIO 6, active LOW) ────────────────────────────
-  bool bkRaw = (digitalRead(ENCODER_BK) == LOW);
-  if (bkRaw != _bkRaw) { _bkRaw = bkRaw; _bkChangedAt = now; }
-  if (now - _bkChangedAt >= BTN_DEBOUNCE_MS) _bkStable = _bkRaw;
-
-  // ── Select button debounce (GPIO 0, active LOW) ──────────────────────────
-  bool selRaw = (digitalRead(ENCODER_BTN) == LOW);
-  if (selRaw != _selRaw) { _selRaw = selRaw; _selChangedAt = now; }
-  if (now - _selChangedAt >= BTN_DEBOUNCE_MS) _selStable = _selRaw;
+  // ── Buttons (active LOW, see core/DebouncedButton.h) ─────────────────────
+  bool bkDown  = _bk.update(now);
+  bool selDown = _sel.update(now);
 
   // ── Emit direction ───────────────────────────────────────────────────────
-  if (_bkStable) {
+  if (bkDown) {
     updateState(DIR_BACK);
-  } else if (_selStable) {
+  } else if (selDown) {
     updateState(DIR_PRESS);
   } else if (_posDiff <= -DETENT_COUNTS) {
     updateState(DIR_DOWN);
