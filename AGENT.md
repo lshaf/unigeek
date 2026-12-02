@@ -53,6 +53,49 @@ Never run `git commit`, `git push`, or any other git write op without an explici
 4. Never `#include "pins_arduino.h"` explicitly — it's auto-included.
 5. Include headers only where actually needed.
 
+## Code Layout & Naming Conventions
+
+Folders (`firmware/src/`):
+
+    core/        device abstraction, managers, interfaces (I*)
+    services/    shared data services (vendor DB, ...)
+    screens/     IScreen implementations ONLY, grouped by domain
+                 (wifi/, wifi/network/, ble/, hid/, module/, utility/, ...)
+    ui/          reusable UI: actions/, components/, templates/, views/,
+                 mascot/, and ui/<domain>/ for UI helpers shared by the
+                 screens of one domain (mirrors the screens/ path)
+    utils/       non-UI logic, by domain (wifi/, wifi/network/, ble/, nfc/,
+                 rf/, storage/, crypto/, ...); no loose files for a domain
+                 that has a folder
+
+- New NFC/RFID tool screens go in `screens/utility/nfc/`.
+- Wi-Fi radio code goes in `utils/wifi/`; IP-layer code in `utils/wifi/network/`.
+
+Naming (file and type names; functions/variables follow existing style):
+
+- File name == main type name (`WifiMenuScreen.h` → `class WifiMenuScreen`).
+- Acronyms are CamelCase like ordinary words: `Ble`, `Usb`, `Nfc`, `Http`,
+  `Uart`, `Ip`, `Ui`, `Qr`, `I2c` (`BleMenuScreen`, `UsbCdcTransport`).
+  Kept as printed: chip/product/library names (`CC1101`, `PN532`, `NRF24`,
+  `MFRC522`, `ST25R3916`, `T5577`, `M5RF433`, `RCSwitch`, `MIFARE`) and brands
+  in their official spelling (`ESPNow`, `IoT`, `KeeLoq`, `WiGLE`, `LoRa`).
+  Wi-Fi is written `Wifi`.
+- Screens: `*Screen`; screens that only list sub-screens: `*MenuScreen`.
+- Helper modules: `*Util`.
+
+Includes:
+
+- Project includes are relative to the include root — never `./`, `../` or
+  same-directory: `"screens/..."`, `"ui/..."`, `"utils/..."`, `"core/..."` in
+  `src/`; in board code, `"core/..."` / `"lib/..."` resolve to
+  `firmware/boards/<board>/` first.
+- In a `.cpp`, its own header is the first include (inside the `#ifdef` guard
+  when the whole file is guarded).
+
+Vendored third-party code keeps its upstream form and is exempt
+(`utils/crypto/crapto1.*`, `crypto1.c`, `darkside_recover.*`,
+`utils/ir/TVBGoneData.h`).
+
 ## Keeping Documentation Accurate
 
 When a task changes architecture / patterns / conventions, update CLAUDE.md, AGENT.md, **and the matching Obsidian note** immediately — do not wait for the user to ask.
