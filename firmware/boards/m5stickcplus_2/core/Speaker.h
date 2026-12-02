@@ -99,7 +99,7 @@ private:
   TaskHandle_t _taskHandle = nullptr;
   Note         _seq[4]     = {};
   uint8_t      _seqLen     = 0;
-  // Cooperative cancellation — same pattern as SpeakerI2S. The task chunks
+  // Cooperative cancellation — same pattern as SpeakerI2s. The task chunks
   // its vTaskDelay so it can observe the flag and self-exit cleanly.
   volatile bool _stopFlag  = false;
 

@@ -7,7 +7,7 @@
 #include "ui/actions/InputSelectAction.h"
 #include "ui/actions/ShowStatusAction.h"
 #include "ui/views/ProgressView.h"
-#include "utils/rf/KeeloqUtil.h"
+#include "utils/rf/KeeLoqUtil.h"
 
 // ── Lifecycle hooks ──────────────────────────────────────────────────────────
 
@@ -404,7 +404,7 @@ void RfCaptureScreen::_replayStepKeeloqSignal(uint8_t index) {
   if (index >= _capturedCount) return;
 
   Signal& sig = _capturedSignals[index];
-  if (!KeeloqUtil::step(sig)) {
+  if (!KeeLoqUtil::step(sig)) {
     ShowStatusAction::show("Manufacturer key missing");
     render();
     return;

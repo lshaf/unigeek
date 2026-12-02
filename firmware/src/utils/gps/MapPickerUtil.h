@@ -1,6 +1,6 @@
 //
 // MapPickerUtil — shared precondition check before showing the wardrive
-// map picker. Both WigleScreen and GPSScreen call ensureWifi() before
+// map picker. Both WiGLEScreen and GpsScreen call ensureWifi() before
 // listing files.
 //
 

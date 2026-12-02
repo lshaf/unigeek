@@ -2,7 +2,7 @@
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "ui/actions/ShowStatusAction.h"
-#include "utils/rf/KeeloqKeystore.h"
+#include "utils/rf/KeeLoqKeystore.h"
 
 // Pinout is fixed per board at build time. M5 RF433T/R Units plug into the
 // Grove port — default to GROVE_SDA (TX) / GROVE_SCL (RX). A board can override
@@ -57,7 +57,7 @@ void M5RF433Screen::_showMenu() {
 }
 
 void M5RF433Screen::_updateMfcodesSub() {
-  auto& store = KeeloqKeystore::instance();
+  auto& store = KeeLoqKeystore::instance();
   if (store.isLoaded()) {
     _mfcodesSub = String((unsigned)store.count()) + " keys";
   } else {
@@ -67,7 +67,7 @@ void M5RF433Screen::_updateMfcodesSub() {
 }
 
 void M5RF433Screen::_reloadMfcodes() {
-  auto& store = KeeloqKeystore::instance();
+  auto& store = KeeLoqKeystore::instance();
   store.reload();
   char msg[80];
   if (store.count() > 0) {

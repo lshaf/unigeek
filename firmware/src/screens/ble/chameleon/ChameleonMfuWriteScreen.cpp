@@ -1,5 +1,5 @@
 #include "screens/ble/chameleon/ChameleonMfuWriteScreen.h"
-#include "ui/ble/chameleon/ChameleonMfuAuthUtils.h"
+#include "ui/ble/chameleon/ChameleonMfuAuthUtil.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "ui/actions/ShowStatusAction.h"
@@ -275,7 +275,7 @@ void ChameleonMfuWriteScreen::_write() {
   _busy = true;
   auto& c = ChameleonClient::get();
   uint8_t pwd[4] = {}; bool usePwd = false;
-  if (!ChameleonMfuAuthUtils::prepare(c, _targetInfo, false, pwd, usePwd)) {
+  if (!ChameleonMfuAuthUtil::prepare(c, _targetInfo, false, pwd, usePwd)) {
     _busy = false;
     _restoreContext();
     render();

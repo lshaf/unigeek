@@ -322,7 +322,7 @@ void NetworkMitmScreen::onItemSelected(uint8_t index) {
       _showFilters();
       break;
     case R_SAVE:
-      if (!_saveToFile && (!Uni.StorageSD || !Uni.StorageSD->isAvailable())) {
+      if (!_saveToFile && (!Uni.StorageSd || !Uni.StorageSd->isAvailable())) {
         ShowStatusAction::show("SD card not available", 1500); render(); return;
       }
       _saveToFile = !_saveToFile;
@@ -466,14 +466,14 @@ void NetworkMitmScreen::_start() {
   // A chosen file name overrides the auto SSID-based one.
   const char* nameBase = _fileName.length() ? _fileName.c_str() : WiFi.SSID().c_str();
   if (_snifferEnabled) {
-    if (!Uni.StorageSD || !Uni.StorageSD->isAvailable()) {
+    if (!Uni.StorageSd || !Uni.StorageSd->isAvailable()) {
       _snifferEnabled = false;
-    } else if (Uni.StorageSD->freeBytes() < kMinFree) {
+    } else if (Uni.StorageSd->freeBytes() < kMinFree) {
       _snifferEnabled = false;
     } else {
       const uint32_t linktype = relayMode ? PcapWriter::LINKTYPE_ETHERNET
                                           : PcapWriter::LINKTYPE_IEEE802_11;
-      if (_pcap.begin(Uni.StorageSD, SAVE_DIR, nameBase, linktype, MitmRelay::SNAP_LEN)) {
+      if (_pcap.begin(Uni.StorageSd, SAVE_DIR, nameBase, linktype, MitmRelay::SNAP_LEN)) {
         _pcapUp = true;
         snprintf(buf, sizeof(buf), "PCAP: %s", _pcap.filename().c_str());
       } else {
@@ -801,7 +801,7 @@ void NetworkMitmScreen::_fmtMac(const uint8_t* mac, char* out, size_t n) {
 }
 
 bool NetworkMitmScreen::_checkFreeSpace() {
-  return Uni.StorageSD && Uni.StorageSD->freeBytes() >= kMinFree;
+  return Uni.StorageSd && Uni.StorageSd->freeBytes() >= kMinFree;
 }
 
 void NetworkMitmScreen::onRender() {

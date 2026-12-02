@@ -1,6 +1,6 @@
 #include "screens/ble/chameleon/ChameleonMfuAdvancedScreen.h"
 #include "ui/actions/ConfirmAction.h"
-#include "ui/ble/chameleon/ChameleonMfuAuthUtils.h"
+#include "ui/ble/chameleon/ChameleonMfuAuthUtil.h"
 #include "screens/ble/chameleon/ChameleonMfuPagesScreen.h"
 #include "core/ScreenManager.h"
 #include "ui/actions/InputNumberAction.h"
@@ -20,8 +20,8 @@ static void renderOperationChrome(const char* title) {
 }
 
 const char* _mfuSensitivePageLabel(uint16_t type, uint16_t page) {
-  const uint16_t dynamicLock = ChameleonMfuAuthUtils::dynamicLockPage(type);
-  const uint16_t config0 = ChameleonMfuAuthUtils::config0(type);
+  const uint16_t dynamicLock = ChameleonMfuAuthUtil::dynamicLockPage(type);
+  const uint16_t config0 = ChameleonMfuAuthUtil::config0(type);
   if (type == ChameleonClient::MFU_ULTRALIGHT_C) {
     if (page >= 40 && page <= 43) return "Security/config page";
     if (page >= 44 && page <= 47) return "3DES key page";
@@ -163,7 +163,7 @@ void ChameleonMfuAdvancedScreen::_writePage() {
   if (_mfuSensitivePageLabel(info.type, (uint16_t)page)) renderOperationChrome("Edit Memory");
   uint8_t data[4] = {}; if (!_readHex4("Page data (8 hex)", data)) { if (restoreMode) c.setMode(previousMode); render(); return; }
   uint8_t pwd[4] = {}; bool usePwd = false;
-  if (!ChameleonMfuAuthUtils::ensureForRange(c, info, page, page, false, pwd, usePwd)) { if (restoreMode) c.setMode(previousMode); render(); return; }
+  if (!ChameleonMfuAuthUtil::ensureForRange(c, info, page, page, false, pwd, usePwd)) { if (restoreMode) c.setMode(previousMode); render(); return; }
   const bool ok = usePwd ? c.mfuWritePageSession((uint8_t)page, data)
                          : c.mfuWritePage((uint8_t)page, data);
   if (restoreMode) c.setMode(previousMode); renderOperationChrome("Edit Memory"); ShowStatusAction::show(ok ? "Page written" : "Failed", 1600);
@@ -180,7 +180,7 @@ void ChameleonMfuAdvancedScreen::_lockTag() {
       info.type == ChameleonClient::MFU_UNKNOWN) {
     if (restoreMode) c.setMode(previousMode); render(); ShowStatusAction::show("Lock not supported", 1600); return;
   }
-  uint16_t lastUser = ChameleonMfuAuthUtils::dynamicLockPage(info.type);
+  uint16_t lastUser = ChameleonMfuAuthUtil::dynamicLockPage(info.type);
   if (lastUser != 0xFFFF) --lastUser; else lastUser = 15;
   if (lastUser < 4) { if (restoreMode) c.setMode(previousMode); render(); ShowStatusAction::show("No lockable memory", 1600); render(); return; }
 
@@ -194,9 +194,9 @@ void ChameleonMfuAdvancedScreen::_lockTag() {
     if (restoreMode) c.setMode(previousMode); render(); ShowStatusAction::show("Lock not supported", 1600); render(); return;
   }
   uint8_t pwd[4] = {}; bool usePwd = false;
-  const uint16_t dyn = ChameleonMfuAuthUtils::dynamicLockPage(info.type);
+  const uint16_t dyn = ChameleonMfuAuthUtil::dynamicLockPage(info.type);
   const uint16_t authPage = dyn != 0xFFFF && (dm[0] || dm[1] || dm[2]) ? dyn : 2;
-  if (!ChameleonMfuAuthUtils::ensureForRange(c, info, authPage, authPage, false, pwd, usePwd)) {
+  if (!ChameleonMfuAuthUtil::ensureForRange(c, info, authPage, authPage, false, pwd, usePwd)) {
     if (restoreMode) c.setMode(previousMode); render(); return;
   }
   bool ok = true;
@@ -223,14 +223,14 @@ void ChameleonMfuAdvancedScreen::_setPassword() {
   const bool restoreMode=c.getMode(&previousMode); c.setMode(1); ChameleonClient::MfuTagInfo info={};
   const DetectResult detected = _detect(c, info);
   if (handleDetectFailure(detected)) { if (restoreMode)c.setMode(previousMode); render(); return; }
-  if (!ChameleonMfuAuthUtils::supportsPwd(info.type)) { if (restoreMode)c.setMode(previousMode); render(); ShowStatusAction::show("Password not supported", 1600); return; }
-  const uint16_t cfg=ChameleonMfuAuthUtils::config0(info.type);
+  if (!ChameleonMfuAuthUtil::supportsPwd(info.type)) { if (restoreMode)c.setMode(previousMode); render(); ShowStatusAction::show("Password not supported", 1600); return; }
+  const uint16_t cfg=ChameleonMfuAuthUtil::config0(info.type);
 
   uint8_t auth0=0xFF, access=0;
-  const bool protectionReadable=ChameleonMfuAuthUtils::readProtection(c,info,auth0,access);
+  const bool protectionReadable=ChameleonMfuAuthUtil::readProtection(c,info,auth0,access);
   const bool wasProtected=!protectionReadable || (auth0!=0xFF && auth0<info.pages);
   uint8_t current[4]={}; bool usePwd=false;
-  if (wasProtected && !ChameleonMfuAuthUtils::ensureForRange(c,info,cfg,cfg+3,false,current,usePwd)) { if (restoreMode)c.setMode(previousMode); render(); return; }
+  if (wasProtected && !ChameleonMfuAuthUtil::ensureForRange(c,info,cfg,cfg+3,false,current,usePwd)) { if (restoreMode)c.setMode(previousMode); render(); return; }
 
   uint8_t c0[4]={}, c1[4]={};
   const bool r0=usePwd?c.mfuReadPageSession((uint8_t)cfg,c0):c.mfuReadPage((uint8_t)cfg,c0);
@@ -238,7 +238,7 @@ void ChameleonMfuAdvancedScreen::_setPassword() {
   if(!r0||!r1){if(restoreMode)c.setMode(previousMode);render();ShowStatusAction::show("Failed", 1600);render();return;}
 
   uint8_t newPwd[4]={};
-  if (!ChameleonMfuAuthUtils::promptPassword(newPwd, "New Password")) { if (restoreMode)c.setMode(previousMode); render(); return; }
+  if (!ChameleonMfuAuthUtil::promptPassword(newPwd, "New Password")) { if (restoreMode)c.setMode(previousMode); render(); return; }
   static const InputSelectAction::Option modes[]={{"Write Only","w"},{"Read & Write","rw"}};
   const char* mode=InputSelectAction::popup("Protection",modes,2,nullptr);
   if(!mode){if(restoreMode)c.setMode(previousMode);render();return;}
@@ -281,13 +281,13 @@ void ChameleonMfuAdvancedScreen::_removePassword() {
   const bool restoreMode=c.getMode(&previousMode); c.setMode(1); ChameleonClient::MfuTagInfo info={};
   const DetectResult detected = _detect(c, info);
   if (handleDetectFailure(detected)) { if (restoreMode)c.setMode(previousMode); render(); return; }
-  if(!ChameleonMfuAuthUtils::supportsPwd(info.type)){if(restoreMode)c.setMode(previousMode);render();ShowStatusAction::show("Password not supported",1600);return;}
-  const uint16_t cfg=ChameleonMfuAuthUtils::config0(info.type); uint8_t pwd[4]={}; bool usePwd=false;
+  if(!ChameleonMfuAuthUtil::supportsPwd(info.type)){if(restoreMode)c.setMode(previousMode);render();ShowStatusAction::show("Password not supported",1600);return;}
+  const uint16_t cfg=ChameleonMfuAuthUtil::config0(info.type); uint8_t pwd[4]={}; bool usePwd=false;
   uint8_t auth0=0xFF, access=0;
-  const bool readable=ChameleonMfuAuthUtils::readProtection(c,info,auth0,access);
+  const bool readable=ChameleonMfuAuthUtil::readProtection(c,info,auth0,access);
   const bool protectedNow=!readable || (auth0!=0xFF && auth0<info.pages);
   if(readable && !protectedNow){if(restoreMode)c.setMode(previousMode);render();ShowStatusAction::show("Password not set");return;}
-  if(protectedNow && !ChameleonMfuAuthUtils::ensureForRange(c,info,cfg,cfg+3,false,pwd,usePwd)){if(restoreMode)c.setMode(previousMode);render();return;}
+  if(protectedNow && !ChameleonMfuAuthUtil::ensureForRange(c,info,cfg,cfg+3,false,pwd,usePwd)){if(restoreMode)c.setMode(previousMode);render();return;}
   uint8_t c0[4]={},c1[4]={};
   const bool r0=usePwd?c.mfuReadPageSession((uint8_t)cfg,c0):c.mfuReadPage((uint8_t)cfg,c0);
   const bool r1=usePwd?c.mfuReadPageSession((uint8_t)(cfg+1),c1):c.mfuReadPage((uint8_t)(cfg+1),c1);

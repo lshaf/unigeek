@@ -3,7 +3,7 @@
 //
 #include "ui/wifi/network/NetworkHostActions.h"
 
-#include "screens/wifi/network/IPScannerDetailsScreen.h"
+#include "screens/wifi/network/IpScannerDetailsScreen.h"
 #include "screens/wifi/network/PortScannerScreen.h"
 #include "screens/wifi/WifiFoxHuntScreen.h"
 #include "screens/wifi/network/NetworkMitmScreen.h"
@@ -118,7 +118,7 @@ bool NetworkHostActions::openOptions(const HostTarget& t,
 
   if (strcmp(choice, "details") == 0) {
     leave();
-    auto* d = new IPScannerDetailsScreen();
+    auto* d = new IpScannerDetailsScreen();
     d->configure(ip, t.name, macKnown ? mac : nullptr);
     Screen.push(d);
     return true;

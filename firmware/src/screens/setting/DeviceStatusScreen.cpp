@@ -34,18 +34,18 @@ void DeviceStatusScreen::onInit() {
     _rows[i++]  = {"Total Free", _totalFree};
   }
 
-  if (Uni.StorageLFS && Uni.StorageLFS->isAvailable()) {
-    uint64_t lfsTotal = Uni.StorageLFS->totalBytes();
-    uint64_t lfsUsed  = Uni.StorageLFS->usedBytes();
+  if (Uni.StorageLfs && Uni.StorageLfs->isAvailable()) {
+    uint64_t lfsTotal = Uni.StorageLfs->totalBytes();
+    uint64_t lfsUsed  = Uni.StorageLfs->usedBytes();
     _lfsFree = _fmtUsedTotal(lfsUsed, lfsTotal);
     _rows[i++] = {"LittleFS", _lfsFree};
   } else {
     _rows[i++] = {"LittleFS", "N/A"};
   }
 
-  if (Uni.StorageSD && Uni.StorageSD->isAvailable()) {
-    uint64_t sdTotal = Uni.StorageSD->totalBytes();
-    uint64_t sdUsed  = Uni.StorageSD->usedBytes();
+  if (Uni.StorageSd && Uni.StorageSd->isAvailable()) {
+    uint64_t sdTotal = Uni.StorageSd->totalBytes();
+    uint64_t sdUsed  = Uni.StorageSd->usedBytes();
     _sdFree = _fmtUsedTotal(sdUsed, sdTotal);
     _rows[i++] = {"SD Card", _sdFree};
   } else {

@@ -7,7 +7,7 @@
 #include "ui/actions/InputNumberAction.h"
 #include "ui/actions/InputSelectAction.h"
 #include "utils/storage/StorageUtil.h"
-#include "utils/wifi/KarmaEspNow.h"
+#include "utils/wifi/KarmaESPNow.h"
 
 #include <WiFi.h>
 #include <esp_now.h>

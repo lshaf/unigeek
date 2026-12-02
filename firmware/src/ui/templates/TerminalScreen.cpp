@@ -8,7 +8,7 @@
 #include "ui/actions/InputTextAction.h"
 #include "ui/actions/ShowStatusAction.h"
 #include "utils/keyboard/TerminalKeyboardUtil.h"
-#include "utils/wifi/WifiUtility.h"
+#include "utils/wifi/WifiUtil.h"
 #include <time.h>
 
 namespace {
@@ -252,16 +252,16 @@ void TerminalScreen::_configApName() {
 }
 
 void TerminalScreen::_configNetwork() {
-  WifiUtility::ScannedWifi nets[WifiUtility::MAX_WIFI];
+  WifiUtil::ScannedWifi nets[WifiUtil::MAX_WIFI];
   ShowStatusAction::show("Scanning...", 0);
-  int n = WifiUtility::scan(nets, WifiUtility::MAX_WIFI);
+  int n = WifiUtil::scan(nets, WifiUtil::MAX_WIFI);
   if (n == 0) {
     ShowStatusAction::show("No networks found", 1500);
     render();
     return;
   }
 
-  InputSelectAction::Option opts[WifiUtility::MAX_WIFI];
+  InputSelectAction::Option opts[WifiUtil::MAX_WIFI];
   for (int i = 0; i < n; i++) {
     opts[i] = {nets[i].ssid, nets[i].ssid, nets[i].bssid, nets[i].rssi, true};
   }
@@ -276,11 +276,11 @@ void TerminalScreen::_configNetwork() {
     if (strcmp(nets[i].ssid, sel) == 0) { bssid = nets[i].bssid; break; }
   }
 
-  auto res = WifiUtility::connectWithPrompt(bssid, sel);
-  if (res == WifiUtility::CONNECT_OK) {
+  auto res = WifiUtil::connectWithPrompt(bssid, sel);
+  if (res == WifiUtil::CONNECT_OK) {
     _networkSsid = sel;
     ShowStatusAction::show(("Connected to " + String(sel)).c_str(), 1500);
-  } else if (res == WifiUtility::CONNECT_FAILED) {
+  } else if (res == WifiUtil::CONNECT_FAILED) {
     ShowStatusAction::show("Failed", 1500);
   }
   _refreshItems();

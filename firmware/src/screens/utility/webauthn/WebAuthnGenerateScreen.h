@@ -5,14 +5,14 @@
 #ifdef DEVICE_HAS_WEBAUTHN
 
 #include "ui/templates/ListScreen.h"
-#include "utils/wifi/WifiUtility.h"
+#include "utils/wifi/WifiUtil.h"
 
 // Generate (or regenerate) the FIDO master key with WiFi+NTP-fueled entropy.
 //
 // Flow:
 //   1. Warn (sterner copy when regenerating, since regen wipes existing creds)
 //   2. WiFi list: scan → pick (ListScreen-rendered, same as Wifi > Network) →
-//      WifiUtility::connectWithPrompt
+//      WifiUtil::connectWithPrompt
 //   3. NTP: configTime + wait for sntp_get_sync_status() == COMPLETED
 //   4. RandomSeed::reseed() + WebAuthnCrypto::reseed() — refresh entropy
 //      pools now that RF is active and RTC set
@@ -46,7 +46,7 @@ private:
   };
 
   static constexpr uint8_t kWordCount = 24;
-  static constexpr uint8_t kMaxScans  = WifiUtility::MAX_WIFI;
+  static constexpr uint8_t kMaxScans  = WifiUtil::MAX_WIFI;
 
   struct Layout {
     uint8_t  cols;
@@ -69,7 +69,7 @@ private:
   const char*  _err          = nullptr;
 
   // WiFi scan buffers — same shape as NetworkMenuScreen
-  WifiUtility::ScannedWifi _scanned[kMaxScans];
+  WifiUtil::ScannedWifi _scanned[kMaxScans];
   ListItem                 _scannedItems[kMaxScans];
   uint8_t                  _scannedCount = 0;
 

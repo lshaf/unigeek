@@ -4,7 +4,7 @@
 
 #ifdef DEVICE_HAS_WEBAUTHN
 
-#include "utils/webauthn/USBFidoUtil.h"
+#include "utils/webauthn/UsbFidoUtil.h"
 #include "utils/webauthn/WebAuthnLog.h"
 
 #include <string.h>

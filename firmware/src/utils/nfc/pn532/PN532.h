@@ -81,7 +81,7 @@ public:
     bool    valid  = false;
   };
 
-  struct TargetLF {
+  struct TargetLf {
     uint8_t uid[8] = {0};
     uint8_t uidLen = 0;
   };
@@ -96,7 +96,7 @@ public:
   // Discovery
   bool listPassiveTarget14A(Target14A& out, uint32_t timeoutMs = 1000);
   bool listPassiveTarget15(Target15& out, uint32_t timeoutMs = 1000);
-  bool listPassiveTargetEM4100(TargetLF& out, uint32_t timeoutMs = 1000);
+  bool listPassiveTargetEM4100(TargetLf& out, uint32_t timeoutMs = 1000);
 
   bool inRelease(uint8_t target = 0x01);
   bool inDeselect(uint8_t target = 0x01);

@@ -31,14 +31,14 @@
 
 #pragma once
 
-#include "core/SpeakerI2S.h"
+#include "core/SpeakerI2s.h"
 #include "core/sounds/SoundBeeps.h"
 #include "lib/AW9523B.h"
 #include <driver/i2s.h>
 #include <Wire.h>
 #include <math.h>
 
-class SpeakerCoreS3 : public SpeakerI2S
+class SpeakerCoreS3 : public SpeakerI2s
 {
 public:
   explicit SpeakerCoreS3(AW9523B* aw) : _aw(aw) {}
@@ -47,7 +47,7 @@ public:
     baseAmplitude = 3000;        // WAV/square-wave cap — AW88298 clips above this
     _aw->setSpeakerEnable(true); // AW9523B P0.2 HIGH — gate the amp before any I2C
     _aw88298Configure();         // configure AW88298 BEFORE BCK starts
-    SpeakerI2S::begin();         // installs I2S driver, starts BCK; AW88298 PLL locks
+    SpeakerI2s::begin();         // installs I2S driver, starts BCK; AW88298 PLL locks
   }
 
   // Tone amplitude tracks WAV/square cap (baseAmplitude=3000). Earlier
@@ -55,12 +55,12 @@ public:
   // protection to mute the output entirely; matching the WAV path's headroom
   // keeps everything audible.
   void setVolume(uint8_t vol) override {
-    SpeakerI2S::setVolume(vol);
+    SpeakerI2s::setVolume(vol);
     _coreAmplitude = (int16_t)((uint32_t)vol * 3000 / 100);
   }
 
   bool isPlaying() override {
-    return _coreToneHandle != nullptr || SpeakerI2S::isPlaying();
+    return _coreToneHandle != nullptr || SpeakerI2s::isPlaying();
   }
 
   // Drops one octave (freq / 2) so requested pitches land in the same range
@@ -71,7 +71,7 @@ public:
   // NO I2C writes here: reconfiguring AW88298 with BCK active swallows the beep.
   void tone(uint16_t freq, uint32_t durationMs) override {
     _stopCoreTone();
-    SpeakerI2S::noTone();
+    SpeakerI2s::noTone();
     _coreFreq = freq >> 1;
     _coreDur  = durationMs;
     xTaskCreate(_sineToneTask, "spktone", 4096, this, 2, &_coreToneHandle);
@@ -79,7 +79,7 @@ public:
 
   void noTone() override {
     _stopCoreTone();
-    SpeakerI2S::noTone();
+    SpeakerI2s::noTone();
   }
 
   // Shift random scale up so post-tone()-octave-down notes land above the
@@ -98,7 +98,7 @@ private:
   uint16_t     _coreFreq       = 1000;
   uint32_t     _coreDur        = 150;
   TaskHandle_t _coreToneHandle = nullptr;
-  // Same cooperative-cancellation pattern as SpeakerI2S — see comment there.
+  // Same cooperative-cancellation pattern as SpeakerI2s — see comment there.
   volatile bool _coreStopFlag  = false;
 
   static constexpr uint8_t AW88298_ADDR = 0x36;

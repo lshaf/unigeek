@@ -1,8 +1,8 @@
 #include "screens/module/ModuleMenuScreen.h"
 #include "core/ScreenManager.h"
 #include "screens/MainMenuScreen.h"
-#include "screens/module/GPSScreen.h"
-#include "screens/module/IRScreen.h"
+#include "screens/module/GpsScreen.h"
+#include "screens/module/IrScreen.h"
 #include "screens/module/SubGHzScreen.h"
 #include "screens/module/M5RF433Screen.h"
 #include "screens/module/NRF24Screen.h"
@@ -39,8 +39,8 @@ void ModuleMenuScreen::onItemSelected(uint8_t index) {
     case ModuleRegistry::MOD_PN532_UART:  Screen.push(new PN532UartScreen());  break;
     case ModuleRegistry::MOD_PN532_I2C:   Screen.push(new PN532I2cScreen());   break;
 #endif
-    case ModuleRegistry::MOD_GPS:         Screen.push(new GPSScreen());        break;
-    case ModuleRegistry::MOD_IR:          Screen.push(new IRScreen());         break;
+    case ModuleRegistry::MOD_GPS:         Screen.push(new GpsScreen());        break;
+    case ModuleRegistry::MOD_IR:          Screen.push(new IrScreen());         break;
     case ModuleRegistry::MOD_SUBGHZ:      Screen.push(new SubGHzScreen());     break;
     case ModuleRegistry::MOD_M5_RF433:    Screen.push(new M5RF433Screen());    break;
     case ModuleRegistry::MOD_NRF24:       Screen.push(new NRF24Screen());      break;

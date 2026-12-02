@@ -6,7 +6,7 @@
 #include "screens/utility/UtilityMenuScreen.h"
 #include "screens/utility/FileViewerScreen.h"
 #include "screens/utility/FileHexViewerScreen.h"
-#include "screens/module/IRScreen.h"
+#include "screens/module/IrScreen.h"
 #include "screens/module/SubGHzScreen.h"
 #include "ui/actions/InputTextAction.h"
 #include "ui/actions/ShowStatusAction.h"
@@ -194,7 +194,7 @@ void FileManagerScreen::_handleMenuAction(uint8_t index)
       return;
 
     case ACT_IR_SEND:
-      Screen.push(new IRScreen(targetPath));
+      Screen.push(new IrScreen(targetPath));
       return;
 
     case ACT_SUB_REPLAY:

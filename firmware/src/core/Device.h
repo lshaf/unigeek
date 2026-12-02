@@ -74,8 +74,8 @@ public:
   INavigation* Nav;
   SharedWebServer& Server;
   IStorage*   Storage    = nullptr;  // primary — set by initStorage()
-  IStorage*   StorageSD  = nullptr;  // direct SD access — set by initStorage()
-  IStorage*   StorageLFS = nullptr;  // direct LFS access — set by initStorage()
+  IStorage*   StorageSd  = nullptr;  // direct SD access — set by initStorage()
+  IStorage*   StorageLfs = nullptr;  // direct LFS access — set by initStorage()
   IKeyboard*  Keyboard   = nullptr;
   ISpeaker*   Speaker    = nullptr;
   ExtSpiClass* Spi        = nullptr;  // shared SPI bus (nullable, board-specific)

@@ -1,7 +1,7 @@
 #include "screens/ble/chameleon/ChameleonMfuToolsScreen.h"
 #include "ui/actions/ConfirmAction.h"
 #include "screens/ble/chameleon/ChameleonMfuAdvancedScreen.h"
-#include "ui/ble/chameleon/ChameleonMfuAuthUtils.h"
+#include "ui/ble/chameleon/ChameleonMfuAuthUtil.h"
 #include "screens/ble/chameleon/ChameleonMfuScreen.h"
 #include "screens/ble/chameleon/ChameleonMfuWriteScreen.h"
 #include "core/ScreenManager.h"
@@ -178,7 +178,7 @@ void ChameleonMfuToolsScreen::_eraseTag() {
   }
 
   uint8_t pwd[4] = {}; bool usePwd = false;
-  if (!ChameleonMfuAuthUtils::prepare(c, info, false, pwd, usePwd)) {
+  if (!ChameleonMfuAuthUtil::prepare(c, info, false, pwd, usePwd)) {
     free(image);
     if (restoreMode) c.setMode(previousMode);
     render();

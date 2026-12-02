@@ -6,13 +6,13 @@
 
 #pragma once
 
-#include "core/SpeakerI2S.h"
+#include "core/SpeakerI2s.h"
 #include <Wire.h>
 
-class SpeakerADV : public SpeakerI2S {
+class SpeakerADV : public SpeakerI2s {
 public:
   void begin() override {
-    SpeakerI2S::begin();
+    SpeakerI2s::begin();
     _initES8311();
   }
 

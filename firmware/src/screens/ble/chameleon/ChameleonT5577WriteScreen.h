@@ -2,7 +2,7 @@
 #include "ui/templates/ListScreen.h"
 #include "ui/views/BrowseFileView.h"
 #include "ui/views/ScrollListView.h"
-#include "utils/rfid/LFCodec.h"
+#include "utils/rfid/LfCodec.h"
 
 class ChameleonT5577WriteScreen : public ListScreen {
 public:
@@ -28,7 +28,7 @@ private:
   bool _busy = false;
 
   uint16_t _sourceType = 0;
-  uint8_t _sourceData[LFCodec::kMaxDataSize] = {};
+  uint8_t _sourceData[LfCodec::kMaxDataSize] = {};
   uint8_t _sourceLen = 0;
   String _sourceLabel;
 

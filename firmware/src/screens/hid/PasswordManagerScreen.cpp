@@ -23,7 +23,7 @@
 
 // ── Constructor ─────────────────────────────────────────────────────────────
 
-PasswordManagerScreen::PasswordManagerScreen(HIDKeyboardUtil* keyboard, int mode)
+PasswordManagerScreen::PasswordManagerScreen(HidKeyboardUtil* keyboard, int mode)
   : _keyboard(keyboard), _mode(mode)
 {}
 

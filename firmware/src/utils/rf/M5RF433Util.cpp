@@ -3,7 +3,7 @@
 //
 
 #include "utils/rf/M5RF433Util.h"
-#include "utils/rf/KeeloqUtil.h"
+#include "utils/rf/KeeLoqUtil.h"
 #include "utils/ScratchBuffer.h"
 
 bool M5RF433Util::begin(int8_t txPin, int8_t rxPin) {
@@ -53,8 +53,8 @@ bool M5RF433Util::pollReceive(Signal& out) {
     out.bit       = (int)d.bits;
     out.rawData   = "";
     if (d.proto == 23) {
-      KeeloqUtil::unpack(d.value, out.fix, out.encrypted, out.btn, out.serial);
-      KeeloqUtil::identify(out);
+      KeeLoqUtil::unpack(d.value, out.fix, out.encrypted, out.btn, out.serial);
+      KeeLoqUtil::identify(out);
     }
     return true;
   }

@@ -68,7 +68,7 @@ void WebAuthnGenerateScreen::_enterWifiList()
   WiFi.mode(WIFI_MODE_STA);
   ShowStatusAction::show("Scanning...", 0);
 
-  _scannedCount = WifiUtility::scan(_scanned, kMaxScans);
+  _scannedCount = WifiUtil::scan(_scanned, kMaxScans);
 
   int ns = Achievement.inc("wifi_first_scan");
   if (ns == 1) Achievement.unlock("wifi_first_scan");
@@ -84,9 +84,9 @@ void WebAuthnGenerateScreen::_enterWifiList()
 bool WebAuthnGenerateScreen::_connectAndAdvance(uint8_t index)
 {
   if (index >= _scannedCount) return false;
-  auto rc = WifiUtility::connectWithPrompt(_scanned[index].bssid,
+  auto rc = WifiUtil::connectWithPrompt(_scanned[index].bssid,
                                            _scanned[index].ssid);
-  if (rc == WifiUtility::CONNECT_OK) {
+  if (rc == WifiUtil::CONNECT_OK) {
     int nc = Achievement.inc("wifi_first_connect");
     if (nc == 1)  Achievement.unlock("wifi_first_connect");
     if (nc == 5)  Achievement.unlock("wifi_connect_5");
@@ -100,7 +100,7 @@ bool WebAuthnGenerateScreen::_connectAndAdvance(uint8_t index)
     render();
     return true;
   }
-  if (rc == WifiUtility::CONNECT_CANCELLED) {
+  if (rc == WifiUtil::CONNECT_CANCELLED) {
     // Stay on the list — user can pick again or BACK.
     render();
     return false;

@@ -50,7 +50,7 @@ public:
     int te = 0;               // timing element / pulse length in µs
     int bit = 0;              // number of data bits
 
-    // KeeLoq fields — populated by KeeloqUtil::unpack() / identify() when
+    // KeeLoq fields — populated by KeeLoqUtil::unpack() / identify() when
     // protocol == "RcSwitch" and preset == "23". When no manufacturer key
     // matches, mf_name stays empty but fix/encrypted/btn/serial are still
     // valid (derived purely from the captured value, no keystore lookup).
@@ -82,7 +82,7 @@ public:
   // Check if CC1101 is connected
   bool isConnected();
 
-  // Non-blocking receive (mirrors IRUtil pattern):
+  // Non-blocking receive (mirrors IrUtil pattern):
   //   1. call beginReceive() once when entering receive state
   //   2. call pollReceive() every frame — returns true if a signal was decoded
   //   3. call endReceive() (or end()) when leaving receive state

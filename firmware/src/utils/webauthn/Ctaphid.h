@@ -6,7 +6,7 @@
 
 namespace webauthn {
 
-class USBFidoUtil;
+class UsbFidoUtil;
 
 // Ctaphid — assembles inbound 64-byte FIDO HID reports into full CTAPHID
 // messages, dispatches to the upper layer (CBOR for CTAP2, MSG for U2F, or
@@ -16,7 +16,7 @@ class USBFidoUtil;
 // Ownership: holds a static reassembly buffer of size kCtapMaxMsgSize
 // (~7.4 KB). One instance per device.
 //
-// Threading: onReport() is called from the USB ISR via USBFidoUtil's drained
+// Threading: onReport() is called from the USB ISR via UsbFidoUtil's drained
 // queue (so really the main loop), and tick() runs each loop iteration. The
 // upper-layer handler runs synchronously on the same thread, so no
 // per-handler locking is needed.
@@ -35,11 +35,11 @@ public:
 
   Ctaphid();
 
-  void setSender(USBFidoUtil* fido) { _fido = fido; }
+  void setSender(UsbFidoUtil* fido) { _fido = fido; }
   void setHandler(HandlerFn h, void* user = nullptr) { _handler = h; _handlerUser = user; }
 
   // Called once per inbound 64-byte FIDO output report (drained from
-  // USBFidoUtil::poll's callback).
+  // UsbFidoUtil::poll's callback).
   void onReport(const uint8_t* buf64);
 
   // Drives timeouts. Call every loop iteration with millis().
@@ -57,7 +57,7 @@ public:
 private:
   enum State : uint8_t { ST_IDLE, ST_ASSEMBLING };
 
-  USBFidoUtil* _fido        = nullptr;
+  UsbFidoUtil* _fido        = nullptr;
   HandlerFn    _handler     = nullptr;
   void*        _handlerUser = nullptr;
 

@@ -7,7 +7,7 @@
 #include <TJpg_Decoder.h>
 
 #include "core/Device.h"
-#include "utils/gps/WigleUtil.h"
+#include "utils/gps/WiGLEUtil.h"
 #include "ui/actions/ShowStatusAction.h"
 
 // ── Tile source ──────────────────────────────────────────
@@ -365,7 +365,7 @@ bool WardriveMapView::init(IStorage* storage, const String& fileName) {
   g_mapInstance = this;
 
   if (!storage || !storage->isAvailable()) return false;
-  String fullPath = String(WigleUtil::WARDRIVE_PATH) + "/" + fileName;
+  String fullPath = String(WiGLEUtil::WARDRIVE_PATH) + "/" + fileName;
   if (!storage->exists(fullPath.c_str())) return false;
 
   ShowStatusAction::show("Loading path...", 0);

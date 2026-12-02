@@ -1,7 +1,7 @@
 #pragma once
 
 #include "ui/templates/ListScreen.h"
-#include "utils/wifi/WifiUtility.h"
+#include "utils/wifi/WifiUtil.h"
 
 // Network > Information > Options > Settings: how this network gives the
 // device its address. DHCP, or Static with IP Address, Gateway, Netmask
@@ -19,7 +19,7 @@ private:
   enum Row : uint8_t { ROW_MODE, ROW_IP, ROW_GATEWAY, ROW_NETMASK, ROW_DNS1, ROW_DNS2, ROW_SAVE };
 
   String                  _ssid;
-  WifiUtility::IpConfig   _config;
+  WifiUtil::IpConfig   _config;
   ListItem                _items[7];
   Row                     _rows[7];
   String                  _values[6];

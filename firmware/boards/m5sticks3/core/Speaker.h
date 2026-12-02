@@ -2,19 +2,19 @@
 // M5StickS3 — ES8311 codec (I2C 0x18) with M5PM1-gated class-D amp.
 // M5PM1 GPIO3 gates the amp enable via official M5PM1 library.
 // ES8311 must be configured via Wire1 before I2S audio is heard.
-// Requires MCLK on GPIO 18. Extends SpeakerI2S.
+// Requires MCLK on GPIO 18. Extends SpeakerI2s.
 //
 
 #pragma once
 
-#include "core/SpeakerI2S.h"
+#include "core/SpeakerI2s.h"
 #include <driver/i2s.h>
 #include <Wire.h>
 #include <M5PM1.h>
 
 extern M5PM1 pm1;
 
-class SpeakerStickS3 : public SpeakerI2S
+class SpeakerStickS3 : public SpeakerI2s
 {
 public:
   void begin() override
@@ -29,7 +29,7 @@ public:
     _es8311Init();
 
     // 3. Install I2S driver with MCLK
-    SpeakerI2S::begin();
+    SpeakerI2s::begin();
     i2s_pin_config_t pins = {};
     pins.mck_io_num   = SPK_MCLK;
     pins.bck_io_num   = SPK_BCLK;

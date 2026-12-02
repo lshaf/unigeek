@@ -1,8 +1,8 @@
 #pragma once
 
-#include "utils/keyboard/HIDKeyboardUtil.h"
+#include "utils/keyboard/HidKeyboardUtil.h"
 
-class TerminalKeyboardUtil : public HIDKeyboardUtil {
+class TerminalKeyboardUtil : public HidKeyboardUtil {
 public:
   using WriteFn = bool (*)(void* context, const uint8_t* data, size_t len);
 

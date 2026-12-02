@@ -5,7 +5,7 @@
 #include "screens/MainMenuScreen.h"
 #include "core/ScreenManager.h"
 #include "screens/wifi/WifiMenuScreen.h"
-#include "screens/ble/BLEMenuScreen.h"
+#include "screens/ble/BleMenuScreen.h"
 #include "screens/hid/KeyboardMenuScreen.h"
 #ifndef MINI_BUILD
 #include "screens/game/GameMenuScreen.h"
@@ -317,7 +317,7 @@ void MainMenuScreen::onBack() {
 void MainMenuScreen::onItemSelected(uint8_t index) {
   switch (index) {
   case 0: Screen.push(new WifiMenuScreen());     break;
-  case 1: Screen.push(new BLEMenuScreen());      break;
+  case 1: Screen.push(new BleMenuScreen());      break;
   case 2: Screen.push(new KeyboardMenuScreen()); break;
   case 3: Screen.push(new ModuleMenuScreen());   break;
   case 4: Screen.push(new UtilityMenuScreen());  break;

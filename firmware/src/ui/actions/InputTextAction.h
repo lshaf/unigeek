@@ -7,7 +7,7 @@
 #include "core/Device.h"
 #include "utils/uart/UartFileManager.h"
 #include "core/ConfigManager.h"
-#include "utils/keyboard/HIDKeyboardUtil.h"
+#include "utils/keyboard/HidKeyboardUtil.h"
 
 class InputTextAction
 {
@@ -17,7 +17,7 @@ public:
   enum Profile : uint8_t { PROFILE_STANDARD = 0, PROFILE_HID = 1, PROFILE_TERMINAL = 2 };
 
   static String popup(const char* title, const String& defaultValue = "", Mode mode = INPUT_TEXT,
-                      Profile profile = PROFILE_STANDARD, HIDKeyboardUtil* hidKeyboard = nullptr) {
+                      Profile profile = PROFILE_STANDARD, HidKeyboardUtil* hidKeyboard = nullptr) {
     InputTextAction action(title, defaultValue, mode, profile, hidKeyboard);
     String result = action._run();
     _cancelledFlag() = action._cancelled;
@@ -129,7 +129,7 @@ private:
   bool        _cancelled   = false;
   bool        _longPressHandled = false;
 
-  HIDKeyboardUtil* _hidKeyboard = nullptr;
+  HidKeyboardUtil* _hidKeyboard = nullptr;
   uint8_t     _hidModifiers = 0;
 
   bool        _cursorVisible  = true;
@@ -141,7 +141,7 @@ private:
   static bool& _cancelledFlag() { static bool v = false; return v; }
 
   explicit InputTextAction(const char* title, const String& defaultValue, Mode mode, Profile profile,
-                           HIDKeyboardUtil* hidKeyboard)
+                           HidKeyboardUtil* hidKeyboard)
   : _title(title), _input(defaultValue), _mode(mode), _profile(profile), _hidKeyboard(hidKeyboard)
   {
     _classicKb = Config.get(APP_CONFIG_KEYBOARD_STYLE,

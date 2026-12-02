@@ -8,7 +8,7 @@
 #include "ui/actions/InputTextAction.h"
 #include "ui/actions/ShowStatusAction.h"
 #include "ui/views/ProgressView.h"
-#include "utils/rf/KeeloqKeystore.h"
+#include "utils/rf/KeeLoqKeystore.h"
 
 // Detect Freq strength colouring. All recorded hits sit above RSSI_THRESHOLD
 // (-65 dBm); split that detected band into strong (close) / medium / far.
@@ -162,7 +162,7 @@ void SubGHzScreen::_updateSublabels() {
   _menuItems[0].sublabel = _freqSub.c_str();
 
   // Mfcodes status — lazy-loads /unigeek/mfcodes on first access.
-  auto& store = KeeloqKeystore::instance();
+  auto& store = KeeLoqKeystore::instance();
   if (store.isLoaded()) {
     _mfcodesSub = String((unsigned)store.count()) + " keys";
   } else {
@@ -172,7 +172,7 @@ void SubGHzScreen::_updateSublabels() {
 }
 
 void SubGHzScreen::_reloadMfcodes() {
-  auto& store = KeeloqKeystore::instance();
+  auto& store = KeeLoqKeystore::instance();
   store.reload();
   char msg[80];
   if (store.count() > 0) {

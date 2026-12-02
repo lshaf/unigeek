@@ -1,6 +1,6 @@
 #include "screens/wifi/WifiAttacksMenuScreen.h"
 #include "core/ScreenManager.h"
-#include "screens/wifi/WifiRogueAPScreen.h"
+#include "screens/wifi/WifiRogueApScreen.h"
 #include "screens/wifi/WifiEvilTwinScreen.h"
 #include "screens/wifi/karma/WifiKarmaMenuScreen.h"
 #include "screens/wifi/WifiDeauthDisassocScreen.h"
@@ -22,7 +22,7 @@ void WifiAttacksMenuScreen::onItemSelected(uint8_t index) {
     case 1: Screen.push(new WifiCsaSpoofScreen()); break;
     case 2: Screen.push(new WifiQuietDosScreen()); break;
     case 3: Screen.push(new WifiBeaconFloodScreen()); break;
-    case 4: Screen.push(new WifiRogueAPScreen()); break;
+    case 4: Screen.push(new WifiRogueApScreen()); break;
     case 5: Screen.push(new WifiEvilTwinScreen()); break;
     case 6: Screen.push(new WifiKarmaMenuScreen()); break;
     case 7: Screen.push(new WifiEapolScreen()); break;

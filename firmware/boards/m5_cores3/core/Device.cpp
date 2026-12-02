@@ -5,7 +5,7 @@
 // sdSpi.begin() MUST run before Lcd.begin() so TFT_eSPI finds HSPI already
 // initialised with MISO=35. If TFT_eSPI init runs first, it claims HSPI without
 // MISO and subsequent sdSpi.begin() cannot reroute GPIO35 to SPI MISO properly.
-// StorageSD dcPin=35 switches GPIO35 INPUT/OUTPUT around every SD op.
+// StorageSd dcPin=35 switches GPIO35 INPUT/OUTPUT around every SD op.
 //
 
 #include "core/Device.h"

@@ -11,7 +11,7 @@
 #include "screens/wifi/WifiPacketSnifferScreen.h"
 #include "ui/actions/InputSelectAction.h"
 #include "ui/actions/ShowStatusAction.h"
-#include "utils/wifi/WifiUtility.h"
+#include "utils/wifi/WifiUtil.h"
 
 namespace WifiTargetActions {
 
@@ -119,11 +119,11 @@ void open(Action action, const WifiTarget& t) {
       char bssid[18];
       snprintf(bssid, sizeof(bssid), "%02X:%02X:%02X:%02X:%02X:%02X",
                t.mac[0], t.mac[1], t.mac[2], t.mac[3], t.mac[4], t.mac[5]);
-      const auto result = WifiUtility::connectWithPrompt(bssid, ssid);
-      if (result == WifiUtility::CONNECT_OK) {
+      const auto result = WifiUtil::connectWithPrompt(bssid, ssid);
+      if (result == WifiUtil::CONNECT_OK) {
         ShowStatusAction::show("Connected", 1500);
         Screen.replace(new NetworkMenuScreen());
-      } else if (result == WifiUtility::CONNECT_FAILED)
+      } else if (result == WifiUtil::CONNECT_FAILED)
         ShowStatusAction::show("Connection failed", 1500);
       break;
     }

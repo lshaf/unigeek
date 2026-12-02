@@ -28,7 +28,7 @@ static WiFiUDP     nbnsUDP;
 static WiFiUDP     llmnrUDP;
 static WiFiServer* smbServer = nullptr;
 
-static struct SMBClientState {
+static struct SmbClientState {
   WiFiClient client;
   bool       active = false;
   uint64_t   sessionId = 0;

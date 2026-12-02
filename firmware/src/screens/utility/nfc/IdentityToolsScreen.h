@@ -2,7 +2,7 @@
 #include "ui/templates/ListScreen.h"
 #include "ui/views/BrowseFileView.h"
 #include "ui/views/ScrollListView.h"
-#include "utils/rfid/LFCodec.h"
+#include "utils/rfid/LfCodec.h"
 
 class UidLibraryScreen : public ListScreen {
 public:
@@ -41,7 +41,7 @@ public:
 private:
   enum State { BROWSE, DETAILS, ACTIONS } _state=BROWSE;
   BrowseFileView _browser; String _dir="/unigeek/rfid/ids", _browseDir="/unigeek/rfid/ids", _path;
-  LFCodec::DecodedData _data; ScrollListView _detailsView; ScrollListView::Row _details[9]; ListItem _actions[2]={{"Make a Copy"},{"Edit"}};
+  LfCodec::DecodedData _data; ScrollListView _detailsView; ScrollListView::Row _details[9]; ListItem _actions[2]={{"Make a Copy"},{"Edit"}};
   String _dl[9],_dv[9]; uint8_t _dc=0; void open(); void details();
 };
 
@@ -54,7 +54,7 @@ public:
 private:
   enum Source { RANDOM, SAVED, MANUAL } _source=RANDOM;
   enum State { FORM, TYPE_SELECT, SOURCE_SELECT, FILE_SELECT } _state=FORM;
-  Mode _mode; String _path,_savedPath,_pickDir="/unigeek/rfid/ids"; LFCodec::DecodedData _data;
+  Mode _mode; String _path,_savedPath,_pickDir="/unigeek/rfid/ids"; LfCodec::DecodedData _data;
   BrowseFileView _browser; ListItem _items[10],_types[8],_sources[3]={{"Random"},{"File"},{"Manual"}};
   String _labels[10]; uint8_t _count=0,_typeCount=0;
   void rebuild(); void types(); void sources(); void files(); void editField(size_t); void randomize(); void save();

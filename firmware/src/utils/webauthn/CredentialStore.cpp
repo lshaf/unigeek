@@ -43,7 +43,7 @@ size_t   g_devCertLen = 0;
 bool     g_devCertLoaded = false;
 
 // Use the primary storage (SD if present, else LFS) — `Uni.Storage` is set
-// by `Device::initStorage()`. Direct StorageLFS sometimes isn't populated
+// by `Device::initStorage()`. Direct StorageLfs sometimes isn't populated
 // on boards that mount SD as primary.
 IStorage* storage() { return Uni.Storage; }
 

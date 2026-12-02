@@ -194,7 +194,7 @@ bool PN532UartScreen::_initModule() {
   ProgressView::progress("Opening UART...", 10);
 
   // GPS shares the same HardwareSerial(2) — make sure it's idle before we claim it.
-  _hsu = new PN532HSU(2, (int8_t)tx, (int8_t)rx, (uint32_t)baud);
+  _hsu = new PN532Hsu(2, (int8_t)tx, (int8_t)rx, (uint32_t)baud);
   if (!_hsu->begin()) {
     ShowStatusAction::show("Failed to start UART");
     delete _hsu; _hsu = nullptr;
@@ -438,7 +438,7 @@ void PN532UartScreen::_doScan15() {
 void PN532UartScreen::_doScanLF() {
   _state = STATE_SCAN_LF;
   ShowStatusAction::show("Scanning...", 0);
-  PN532::TargetLF t;
+  PN532::TargetLf t;
   bool ok = false;
   uint32_t start = millis();
   while (millis() - start < 5000) {
@@ -486,7 +486,7 @@ void PN532UartScreen::_doAuthenticate() {
       ProgressView::progress(msg, pct);
 
       bool found = false;
-      for (const auto& key : NFCUtility::getDefaultKeys()) {
+      for (const auto& key : NfcUtil::getDefaultKeys()) {
         const auto kv = key.value();
         const uint8_t* authUid = _card.uidLen == 7 ? &_card.uid[3] : _card.uid;
         if (_pn->mifareAuth((uint8_t)trailer, useKeyB, kv.data(), authUid)) {
@@ -688,7 +688,7 @@ void PN532UartScreen::_doDictionaryAttackWithFile(uint8_t fileIndex) {
       const uint8_t* authUid = _card.uidLen == 7 ? &_card.uid[3] : _card.uid;
       for (uint8_t k = 0; k < keyCount; k++) {
         if (_pn->mifareAuth((uint8_t)trailer, useKeyB, keys[k], authUid)) {
-          slot = NFCUtility::MIFARE_Key(keys[k][0], keys[k][1], keys[k][2],
+          slot = NfcUtil::MIFARE_Key(keys[k][0], keys[k][1], keys[k][2],
                                         keys[k][3], keys[k][4], keys[k][5]);
           recovered++;
           break;

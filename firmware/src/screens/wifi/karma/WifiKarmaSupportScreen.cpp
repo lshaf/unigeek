@@ -2,7 +2,7 @@
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "screens/wifi/WifiMenuScreen.h"
-#include "utils/wifi/KarmaEspNow.h"
+#include "utils/wifi/KarmaESPNow.h"
 
 #include <WiFi.h>
 #include <esp_now.h>

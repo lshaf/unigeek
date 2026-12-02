@@ -1,7 +1,7 @@
 //
 // WardriveMapView — embeddable map view for wardrive CSV paths.
 //
-// Lives inside a parent screen (WigleScreen, GPSScreen, ...). The parent
+// Lives inside a parent screen (WiGLEScreen, GpsScreen, ...). The parent
 // owns its own state machine and forwards nav/render to this view when in
 // its map state. No separate screen is pushed.
 //

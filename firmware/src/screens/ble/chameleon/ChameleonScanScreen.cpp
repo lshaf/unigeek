@@ -3,7 +3,7 @@
 #include "core/AchievementManager.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
-#include "screens/ble/BLEMenuScreen.h"
+#include "screens/ble/BleMenuScreen.h"
 #include "ui/actions/ShowStatusAction.h"
 #include "ui/components/StatusBar.h"
 #include "ui/components/TagPrompt.h"

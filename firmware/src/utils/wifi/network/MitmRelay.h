@@ -15,7 +15,7 @@
 // TX buffers from the same heap, so it stopped being able to transmit, the ARP
 // poison stopped being refreshed, and the victim fell back to the real gateway
 // within seconds. Relaying and serving pages do not fit in this device at once.
-// The AP-mode DNS spoof in WifiAPScreen is untouched — it runs without a relay.
+// The AP-mode DNS spoof in WifiApScreen is untouched — it runs without a relay.
 //
 // lwIP cannot do this for us: CONFIG_LWIP_IP_FORWARD is compiled out of the
 // Arduino prebuilt stack, so forwarding has to happen here or the ARP spoof is
