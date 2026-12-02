@@ -5,6 +5,7 @@
 #pragma once
 
 #include "core/INavigation.h"
+#include "core/DebouncedButton.h"
 #include "pins_arduino.h"
 #include <RotaryEncoder.h>
 
@@ -15,7 +16,6 @@ public:
   void update() override;
 
 private:
-  static constexpr unsigned long BTN_DEBOUNCE_MS = 150;
   // TWO03 latch reports 2 ext counts per physical detent (latches at states 0
   // and 3), so one click = DETENT_COUNTS. Carrying the remainder instead of
   // resetting means a half-detent dropped to contact bounce is recovered on the
@@ -26,13 +26,7 @@ private:
   int            _lastPos     = 0;
   int            _posDiff     = 0;
 
-  // Encoder button (GPIO 0)
-  bool          _selRaw       = false;
-  bool          _selStable    = false;
-  unsigned long _selChangedAt = 0;
-
-  // Back button (GPIO 6)
-  bool          _bkRaw        = false;
-  bool          _bkStable     = false;
-  unsigned long _bkChangedAt  = 0;
+  // Asymmetric debounce: a short tap registers, bounce never doubles it.
+  DebouncedButton _sel;   // encoder push (GPIO 0)
+  DebouncedButton _bk;    // back button  (GPIO 6)
 };
