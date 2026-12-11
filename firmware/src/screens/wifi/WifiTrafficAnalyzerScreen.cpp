@@ -219,8 +219,41 @@ void WifiTrafficAnalyzerScreen::_captureCb(void* buf, wifi_promiscuous_pkt_type_
   portEXIT_CRITICAL(&self->_apMux);
 }
 
+void WifiTrafficAnalyzerScreen::configureForApClients(const uint8_t bssid[6],
+                                                      const char* ssid, uint8_t channel)
+{
+  _entryMode = ENTRY_AP_CLIENTS;
+  _pressOpensOptions = true;
+  memcpy(_selectedBssid, bssid, 6);
+  _selectedSsid[0] = '\0';
+  if (ssid) strncpy(_selectedSsid, ssid, sizeof(_selectedSsid) - 1);
+  _detailChannel = (channel >= 1 && channel <= _NUM_CH) ? channel : 1;
+}
+
 void WifiTrafficAnalyzerScreen::onInit()
 {
+  // Scanner "Clients": skip the sweep and open straight on the AP's clients,
+  // the radio locked to its channel. _selectedBssid/_selectedSsid/_detailChannel
+  // were set by configureForApClients.
+  if (_entryMode == ENTRY_AP_CLIENTS) {
+    _view = CLIENTS;
+    _clientCount = 0;
+    memset(_clients, 0, sizeof(_clients));
+    _clientScroll = 0;
+    _quitting = false;
+    _holdHandled = false;
+    _pktCounter.store(0, std::memory_order_relaxed);
+    _lastPaintedView = 255;
+    WiFi.mode(WIFI_MODE_STA);
+    _active = this;
+    esp_wifi_set_promiscuous_rx_cb(&_captureCb);
+    esp_wifi_set_promiscuous(true);
+    esp_wifi_set_channel(_detailChannel, WIFI_SECOND_CHAN_NONE);
+    _lastHop = millis();
+    render();
+    return;
+  }
+
   memset(_chanAccum, 0, sizeof(_chanAccum));
   memset(_displayCounts, 0, sizeof(_displayCounts));
   memset(_activity, 0, sizeof(_activity));
@@ -260,9 +293,12 @@ void WifiTrafficAnalyzerScreen::onUpdate()
 {
   if (_quitting) return;
   // Trigger while held, rather than waiting for the release event.
+  // When Press opens Options (Scanner "Clients"), the client list uses a short
+  // Press instead of Hold, so Hold is inert in CLIENT_PAUSED there.
+  const bool holdOpensOptions = _view == PAUSED || _view == AP_PAUSED ||
+                                (_view == CLIENT_PAUSED && !_pressOpensOptions);
   if (Uni.Nav->isPressed() && Uni.Nav->currentDirection() == INavigation::DIR_PRESS &&
-      Uni.Nav->heldDuration() >= 700 && !_holdHandled &&
-      (_view == PAUSED || _view == AP_PAUSED || _view == CLIENT_PAUSED)) {
+      Uni.Nav->heldDuration() >= 700 && !_holdHandled && holdOpensOptions) {
     _holdHandled = true;
     // Match PN532 Scan Tag: fire at the hold threshold and suppress the
     // release so the synchronous popup cannot interpret it as a selection.
@@ -289,6 +325,11 @@ void WifiTrafficAnalyzerScreen::onUpdate()
         if (_view == CLIENT_PAUSED) {
           _view = CLIENTS;
           esp_wifi_set_promiscuous(true);
+        } else if (_entryMode == ENTRY_AP_CLIENTS) {
+          // Opened straight on this AP's clients: there is no AP list to climb
+          // back to, so Back leaves the screen (returns to the Scanner).
+          _quit();
+          return;
         } else {
           _view = AP_PAUSED;
           esp_wifi_set_promiscuous(false);
@@ -313,8 +354,11 @@ void WifiTrafficAnalyzerScreen::onUpdate()
             }
             _clientOrder[j] = item;
           }
-        } else {
-          // Short press intentionally has no action; Hold opens Options.
+        } else if (_pressOpensOptions) {
+          // Scanner "Clients": a short Press on the paused list opens the
+          // selected client's Options (Hold's role elsewhere).
+          _openOptions();
+          return;
         }
       } else if (dir == INavigation::DIR_DOWN || dir == INavigation::DIR_RIGHT) {
         if (_view == CLIENT_PAUSED) {
@@ -924,8 +968,9 @@ void WifiTrafficAnalyzerScreen::_renderHints(int x, int y, int w, int h, bool pa
   if (paused) {
     const char* resumeHint = "[Back] Resume Scan";
     if (lcd.textWidth(resumeHint) > w - 6) resumeHint = "[Back] Resume";
-    const char* actions = _view == CLIENT_PAUSED ? "[Hold] Options"
-                                                 : "[Press] Select [Hold] Options";
+    const char* actions = _view == CLIENT_PAUSED
+                              ? (_pressOpensOptions ? "[Press] Options" : "[Hold] Options")
+                              : "[Press] Select [Hold] Options";
     lcd.drawString(actions, x + w / 2, y + h - 14);
     lcd.drawString(resumeHint, x + w / 2, y + h - 1);
   } else {

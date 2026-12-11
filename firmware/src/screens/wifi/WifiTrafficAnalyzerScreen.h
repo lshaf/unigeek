@@ -28,6 +28,13 @@ public:
   }
   bool inhibitPowerSave() override { return true; }
 
+  // Open straight into the per-AP client view, locked to the AP's channel,
+  // skipping the channel sweep. Used by the Scanner's "Clients" action so it
+  // lands on the same client screen a normal drill-down reaches. In this mode
+  // a short Press (not Hold) opens the selected client's Options, and Back
+  // from the live list leaves the screen instead of returning to an AP list.
+  void configureForApClients(const uint8_t bssid[6], const char* ssid, uint8_t channel);
+
   void onInit() override;
   void onUpdate() override;
   void onRender() override;
@@ -40,6 +47,11 @@ private:
   static constexpr uint32_t _GRAPH_MAX_PPS = 100;
 
   enum ViewState : uint8_t { LIVE, GRAPH, PAUSED, DETAILS, AP_PAUSED, CLIENTS, CLIENT_PAUSED };
+  // Entry mode: NORMAL sweeps channels from the graph; AP_CLIENTS opens on a
+  // single AP's client list (set by configureForApClients).
+  enum EntryMode : uint8_t { ENTRY_NORMAL, ENTRY_AP_CLIENTS };
+  EntryMode _entryMode = ENTRY_NORMAL;
+  bool      _pressOpensOptions = false;
   static constexpr uint8_t MAX_APS = 48;
   static constexpr uint8_t MAX_KNOWN_APS = 96;
   struct KnownAp { uint8_t bssid[6]; uint8_t channel; };
