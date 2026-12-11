@@ -225,7 +225,6 @@ void WifiAnalyzerScreen::onInit()
 void WifiAnalyzerScreen::onUpdate()
 {
   if (_state == STATE_CLIENTS) {
-    _updateClientVendors();
     if (Uni.Nav->wasPressed()) {
       auto dir = Uni.Nav->readDirection();
       if (dir == INavigation::DIR_BACK) { _stopClients(); _showScan((uint8_t)(_selectedAp + 1)); return; }
@@ -489,10 +488,14 @@ void WifiAnalyzerScreen::_showStationDetails(int index)
 // A short press on a result opens the same target actions without a pause step.
 void WifiAnalyzerScreen::_openOptions(int index)
 {
-  uint8_t allowed = WifiTargetActions::DETAILS | WifiTargetActions::MONITOR |
-                    WifiTargetActions::SNIFFER | WifiTargetActions::FOX_HUNT |
-                    WifiTargetActions::DEAUTH | WifiTargetActions::CSA;
-  if (!_stationMode) allowed |= WifiTargetActions::CONNECT;
+  uint16_t allowed = WifiTargetActions::DETAILS | WifiTargetActions::MONITOR |
+                     WifiTargetActions::SNIFFER | WifiTargetActions::FOX_HUNT |
+                     WifiTargetActions::DEAUTH | WifiTargetActions::CSA;
+  // AP-only extras: join the network, open its live client list, and the
+  // AP-targeted Quiet DoS. Clients sits next to Details, Quiet DoS next to CSA.
+  if (!_stationMode)
+    allowed |= WifiTargetActions::CONNECT | WifiTargetActions::CLIENTS |
+               WifiTargetActions::QUIET_DOS;
 
   const auto action = WifiTargetActions::choose(allowed);
   // The popup wipes its area to black and does not restore the list.
@@ -677,13 +680,11 @@ void WifiAnalyzerScreen::_stopClients()
 
 void WifiAnalyzerScreen::_refreshClients(bool force)
 {
-  // Snapshot the shared MAC store under the lock, then format outside it
-  // (String allocation must not happen inside a critical section).
-  uint8_t macs[kMaxClients][6];
+  // Details shows the live client count only, so read it under the lock
+  // without copying the MAC store (String allocation stays outside the lock).
   uint8_t n;
   portENTER_CRITICAL(&_cliMux);
   n = _cliCount;
-  for (uint8_t i = 0; i < n; i++) memcpy(macs[i], _cliMacs[i], 6);
   portEXIT_CRITICAL(&_cliMux);
 
   const int rssi = _apRssi;
@@ -695,15 +696,6 @@ void WifiAnalyzerScreen::_refreshClients(bool force)
   _lastClientCount = n;
   _lastRssiShown   = rssi;
   _lastWpsShown    = wps;
-
-  // Newly discovered clients are appended to the sniffer store.
-  // Keep the per-client vendor state stable across periodic redraws.
-  for (uint8_t i = _vendorCount; i < n; ++i) {
-    memcpy(_vendorMacs[i], macs[i], 6);
-    _vendorNames[i][0] = '\0';
-    _vendorDone[i] = false;
-  }
-  _vendorCount = n;
 
   // Live RSSI from the AP's own frames; falls back to the scan value until the
   // first beacon lands on this channel.
@@ -722,20 +714,11 @@ void WifiAnalyzerScreen::_refreshClients(bool force)
   _rows[5] = {"WPS",        wps > 0 ? String("Yes") :
                             (wps == 0 ? String("No") : String("Detecting..."))};
 
-  // Clients section header, then one row per captured MAC below it.
+  // Connected-client count only. The MAC list lives in the "Clients" action
+  // (the live Traffic Analyzer view); Details stays a summary of the AP.
   _rows[INFO_ROWS] = {"Clients", n > 0 ? String((unsigned)n)
                                        : String("Listening...")};
-  uint8_t r = INFO_ROWS + 1;
-  for (uint8_t i = 0; i < n; i++) {
-    char m[18];
-    snprintf(m, sizeof(m), "%02X:%02X:%02X:%02X:%02X:%02X",
-             macs[i][0], macs[i][1], macs[i][2], macs[i][3], macs[i][4], macs[i][5]);
-    _rows[r].label = "";
-    _rows[r].value = String(m);
-    _rows[r].secondary = _vendorNames[i];
-    r++;
-  }
-  _scrollView.setRows(_rows, r);
+  _scrollView.setRows(_rows, INFO_ROWS + 1);
 
   strncpy(_title, "Scanner", sizeof(_title));
   render();

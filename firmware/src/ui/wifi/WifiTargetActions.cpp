@@ -9,6 +9,8 @@
 #include "screens/wifi/WifiFoxHuntScreen.h"
 #include "screens/wifi/WifiPacketMonitorScreen.h"
 #include "screens/wifi/WifiPacketSnifferScreen.h"
+#include "screens/wifi/WifiQuietDosScreen.h"
+#include "screens/wifi/WifiTrafficAnalyzerScreen.h"
 #include "ui/actions/InputSelectAction.h"
 #include "ui/actions/ShowStatusAction.h"
 #include "utils/wifi/WifiUtil.h"
@@ -24,20 +26,22 @@ struct Entry {
 };
 
 constexpr Entry kEntries[] = {
-  {DETAILS,  "Details",         "details"},
-  {CONNECT,  "Connect",         "connect"},
-  {MONITOR,  "Packet Monitor",  "monitor"},
-  {SNIFFER,  "Packet Sniffer",  "sniffer"},
-  {DEAUTH,   "Deauth/Disassoc", "deauth"},
-  {CSA,      "CSA Spoof",       "csa"},
-  {FOX_HUNT, "Fox Hunt",        "foxhunt"},
+  {DETAILS,   "Details",         "details"},
+  {CLIENTS,   "Clients",         "clients"},
+  {CONNECT,   "Connect",         "connect"},
+  {MONITOR,   "Packet Monitor",  "monitor"},
+  {SNIFFER,   "Packet Sniffer",  "sniffer"},
+  {DEAUTH,    "Deauth/Disassoc", "deauth"},
+  {CSA,       "CSA Spoof",       "csa"},
+  {QUIET_DOS, "Quiet DoS",       "quietdos"},
+  {FOX_HUNT,  "Fox Hunt",        "foxhunt"},
   {FOX_HUNT_AP, "Fox Hunt (AP)",  "foxhunt_ap"},
 };
 constexpr uint8_t kEntryCount = sizeof(kEntries) / sizeof(kEntries[0]);
 
 }  // namespace
 
-Action choose(uint8_t allowed) {
+Action choose(uint16_t allowed) {
   InputSelectAction::Option options[kEntryCount];
   uint8_t count = 0;
   const bool bothHunts = (allowed & FOX_HUNT) && (allowed & FOX_HUNT_AP);
@@ -125,6 +129,21 @@ void open(Action action, const WifiTarget& t) {
         Screen.replace(new NetworkMenuScreen());
       } else if (result == WifiUtil::CONNECT_FAILED)
         ShowStatusAction::show("Connection failed", 1500);
+      break;
+    }
+    case CLIENTS: {
+      // AP only: open the Traffic Analyzer straight on this AP's client list.
+      auto* clients = new WifiTrafficAnalyzerScreen();
+      clients->configureForApClients(t.client ? t.bssid : t.mac, ssid, t.channel);
+      Screen.push(clients);
+      break;
+    }
+    case QUIET_DOS: {
+      // Spoofs the AP (like DEAUTH/CSA), so a station target needs a known AP.
+      if (t.client && !t.hasAp) { ShowStatusAction::show("Client's AP unknown", 1500); break; }
+      auto* quiet = new WifiQuietDosScreen();
+      quiet->configureFromChannel(t.channel, apFilter, ssid);
+      Screen.push(quiet);
       break;
     }
     default:

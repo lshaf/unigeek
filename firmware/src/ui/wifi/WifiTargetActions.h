@@ -17,7 +17,8 @@ struct WifiTarget {
 
 namespace WifiTargetActions {
 
-enum Action : uint8_t {
+// 16-bit so there is room past the eight original single-byte bits.
+enum Action : uint16_t {
   NONE     = 0,
   DETAILS  = 1 << 0,
   CONNECT  = 1 << 6,  // AP only: join the selected network
@@ -29,12 +30,14 @@ enum Action : uint8_t {
   // both are offered they read "Fox Hunt (Client)" and "Fox Hunt (AP)".
   FOX_HUNT_AP = 1 << 5,
   CSA      = 1 << 7,  // CSA Spoof: like DEAUTH, an AP-targeted channel-switch DoS
+  CLIENTS   = 1 << 8, // AP only: open the AP's live client list (Traffic Analyzer view)
+  QUIET_DOS = 1 << 9, // AP-targeted 802.11h Quiet-element DoS
 };
 
 // Show the "Options" popup with the allowed actions, always in the same order.
 // Returns NONE when cancelled. A live screen must stop its own capture only
 // after a choice, so cancelling leaves it untouched.
-Action choose(uint8_t allowed);
+Action choose(uint16_t allowed);
 
 // Push the screen for MONITOR, SNIFFER, FOX_HUNT or DEAUTH aimed at the target.
 // DETAILS is left to the caller: each screen shows its own details.
