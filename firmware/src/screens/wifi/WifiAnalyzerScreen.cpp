@@ -256,6 +256,7 @@ void WifiAnalyzerScreen::onItemSelected(uint8_t index)
         _showMenu();  // rows change (Filters only for Access Points)
         break;
       case ROW_FILTERS:  _showFilter();  break;
+      case ROW_AP_FILTER: _showApFilter(); break;
       case ROW_CHANNELS: _showChannels(); break;
       case ROW_MIN_SIGNAL:
         _minSignal = _minSignal == 0 ? -60 : _minSignal == -60 ? -70 : _minSignal == -70 ? -80 : 0;
@@ -275,6 +276,25 @@ void WifiAnalyzerScreen::onItemSelected(uint8_t index)
     if (index == 0) _channelMask = 0;
     else if (index <= 13) _channelMask ^= (uint16_t)(1u << (index - 1));
     _showChannels(true);
+    return;
+  }
+  if (_state == STATE_AP_FILTER) {
+    if (index == 0) {
+      _apFilterSet = false;          // "All" — no AP restriction
+    } else {
+      const int ai = (int)index - 1;
+      if (ai >= 0 && ai < _entryCount) {
+        unsigned v[6] = {0};
+        sscanf(_entries[ai].bssid, "%02x:%02x:%02x:%02x:%02x:%02x",
+               &v[0], &v[1], &v[2], &v[3], &v[4], &v[5]);
+        for (int k = 0; k < 6; ++k) _apFilterBssid[k] = (uint8_t)v[k];
+        strncpy(_apFilterSsid, _entries[ai].ssid, sizeof(_apFilterSsid) - 1);
+        _apFilterSsid[sizeof(_apFilterSsid) - 1] = '\0';
+        _apFilterChannel = (uint8_t)atoi(_entries[ai].channel);
+        _apFilterSet = true;
+      }
+    }
+    _showMenu();
     return;
   }
   if (_state == STATE_SCAN) {
@@ -305,7 +325,8 @@ void WifiAnalyzerScreen::onBack()
     _showScan((uint8_t)(_selectedAp + 1));
   } else {
     WiFi.scanDelete();
-    if (_state == STATE_SCAN || _state == STATE_FILTER || _state == STATE_CHANNEL) _showMenu();
+    if (_state == STATE_SCAN || _state == STATE_FILTER || _state == STATE_CHANNEL ||
+        _state == STATE_AP_FILTER) _showMenu();
     else Screen.goBack();
   }
 }
@@ -341,11 +362,17 @@ void WifiAnalyzerScreen::_showMenu(bool preserveSelection)
   snprintf(_channelSub, sizeof(_channelSub), "%s", _channelMask ? "Custom" : "All");
   if (_minSignal) snprintf(_signalSub, sizeof(_signalSub), "%d dBm", _minSignal);
   else            snprintf(_signalSub, sizeof(_signalSub), "Any");
+  if (!_apFilterSet)       snprintf(_apFilterSub, sizeof(_apFilterSub), "All");
+  else if (_apFilterSsid[0]) snprintf(_apFilterSub, sizeof(_apFilterSub), "%s", _apFilterSsid);
+  else snprintf(_apFilterSub, sizeof(_apFilterSub), "%02X:%02X:%02X",
+                _apFilterBssid[3], _apFilterBssid[4], _apFilterBssid[5]);
 
   uint8_t n = 0;
   _menuRows[n] = ROW_MODE;       _menuItems[n++] = {"Mode", _modeSub};
   if (!_stationMode) {
     _menuRows[n] = ROW_FILTERS;  _menuItems[n++] = {"Filters", _filterSub};
+  } else {
+    _menuRows[n] = ROW_AP_FILTER; _menuItems[n++] = {"Access Points", _apFilterSub};
   }
   _menuRows[n] = ROW_CHANNELS;   _menuItems[n++] = {"Channels", _channelSub};
   _menuRows[n] = ROW_MIN_SIGNAL; _menuItems[n++] = {"Min Signal", _signalSub};
@@ -388,9 +415,61 @@ void WifiAnalyzerScreen::_showChannels(bool preserveSelection)
   else setItems(_selectItems, 14);
 }
 
+// Clients/Stations mode: a one-shot AP scan whose result the user picks from to
+// scope the station scan to a single AP. Reuses _entries for the AP records and
+// _scanItems for the list ("All" on top, then the APs). Channels / Min Signal
+// apply; there is no security filter in this mode.
+void WifiAnalyzerScreen::_showApFilter()
+{
+  _state = STATE_AP_FILTER;
+  strncpy(_title, "Scanner", sizeof(_title));
+  render();
+  ShowStatusAction::show("Scanning...", 0);
+
+  WiFi.mode(WIFI_STA);
+  WiFi.scanDelete();
+  int total = WiFi.scanNetworks();
+  _entryCount = 0;
+  for (int i = 0; i < total && _entryCount < MAX_SCAN; ++i) {
+    const int rssi = (int)WiFi.RSSI(i);
+    if (!_passesFilters((uint8_t)WiFi.encryptionType(i), false, rssi, (uint8_t)WiFi.channel(i)))
+      continue;
+    WifiEntry& e = _entries[_entryCount++];
+    snprintf(e.ssid,    sizeof(e.ssid),    "%s", WiFi.SSID(i).c_str());
+    snprintf(e.bssid,   sizeof(e.bssid),   "%s", WiFi.BSSIDstr(i).c_str());
+    snprintf(e.channel, sizeof(e.channel), "%d", (int)WiFi.channel(i));
+    snprintf(e.bssidDisplay, sizeof(e.bssidDisplay), "%s CH%d", e.bssid, (int)WiFi.channel(i));
+    e.rssiValue = rssi;
+  }
+  WiFi.scanDelete();
+
+  // Build the picker: index 0 = "All" (clear the filter), then one AP per row,
+  // laid out exactly like the main scan list. The highlighted row marks the
+  // current choice (All, or the AP in effect).
+  _scanItems[0] = {"All"};
+  uint8_t sel = 0;
+  for (int i = 0; i < _entryCount; ++i) {
+    _scanItems[i + 1]                 = {_entries[i].ssid, _entries[i].bssidDisplay};
+    _scanItems[i + 1].rssi            = (int16_t)_entries[i].rssiValue;
+    _scanItems[i + 1].hasRssi         = true;
+    _scanItems[i + 1].sublabelMarquee = true;
+    if (_apFilterSet) {
+      unsigned v[6] = {0};
+      sscanf(_entries[i].bssid, "%02x:%02x:%02x:%02x:%02x:%02x",
+             &v[0], &v[1], &v[2], &v[3], &v[4], &v[5]);
+      bool match = true;
+      for (int k = 0; k < 6; ++k) if ((uint8_t)v[k] != _apFilterBssid[k]) { match = false; break; }
+      if (match) sel = (uint8_t)(i + 1);
+    }
+  }
+  if (!_entryCount) ShowStatusAction::show("No networks found");
+  setItems(_scanItems, _entryCount + 1, sel);
+}
+
 bool WifiAnalyzerScreen::_filtersActive() const
 {
-  return (!_stationMode && _filterMask) || _channelMask || _minSignal;
+  return (!_stationMode && _filterMask) || (_stationMode && _apFilterSet) ||
+         _channelMask || _minSignal;
 }
 
 // authmode / wps only matter in Access Points mode.
@@ -440,6 +519,8 @@ void WifiAnalyzerScreen::_scanStations()
   for (uint8_t i = 0; i < count && _stationCount < MAX_STATIONS; ++i) {
     const auto& src = _anStations[i];
     if (!_passesFilters(0, false, src.rssi, src.channel)) continue;
+    // Access Points filter: keep only stations seen associated with that AP.
+    if (_apFilterSet && (!src.hasAp || memcmp(src.bssid, _apFilterBssid, 6) != 0)) continue;
     auto& dst = _stations[_stationCount++];
     memcpy(dst.mac, src.mac, 6);
     memcpy(dst.bssid, src.bssid, 6);

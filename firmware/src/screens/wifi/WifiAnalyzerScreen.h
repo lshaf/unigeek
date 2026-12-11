@@ -23,8 +23,8 @@ private:
 
   // STATE_MENU: setup (Mode, Filters, Channels, Min Signal, Start), as in
   // Packet Sniffer; STATE_FILTER / STATE_CHANNEL: its checkbox lists.
-  enum State { STATE_MENU, STATE_FILTER, STATE_CHANNEL, STATE_SCAN, STATE_CLIENTS,
-               STATE_STATION_DETAILS };
+  enum State { STATE_MENU, STATE_FILTER, STATE_CHANNEL, STATE_AP_FILTER, STATE_SCAN,
+               STATE_CLIENTS, STATE_STATION_DETAILS };
   State _state = STATE_SCAN;
 
   struct WifiEntry {
@@ -67,7 +67,9 @@ private:
 
   // ── Setup ──────────────────────────────────────────────────────────────────
   // Rows of the setup menu; Filters exists in Access Points mode only.
-  enum MenuRow : uint8_t { ROW_MODE, ROW_FILTERS, ROW_CHANNELS, ROW_MIN_SIGNAL, ROW_START };
+  // ROW_AP_FILTER is Clients/Stations-mode only (mirrors ROW_FILTERS in AP mode).
+  enum MenuRow : uint8_t { ROW_MODE, ROW_FILTERS, ROW_AP_FILTER, ROW_CHANNELS,
+                           ROW_MIN_SIGNAL, ROW_START };
   // AP filters. Security bits: any checked one passes (none = all). WPS is an
   // extra condition on top.
   enum FilterBit : uint8_t {
@@ -87,6 +89,14 @@ private:
   char     _signalSub[10] = {};
   ListItem _selectItems[14];
   char     _selectLabels[14][20];
+  // Clients/Stations mode: restrict the scan to stations of one AP ("All" by
+  // default). The picker reuses _entries/_scanItems for its one-shot AP scan.
+  uint8_t _apFilterBssid[6]   = {};
+  uint8_t _apFilterChannel    = 0;
+  char    _apFilterSsid[33]   = {};
+  char    _apFilterSub[20]    = {};
+  bool    _apFilterSet        = false;
+  void _showApFilter();
   void _showMenu(bool preserveSelection = false);
   void _showFilter(bool preserveSelection = false);
   void _showChannels(bool preserveSelection = false);
