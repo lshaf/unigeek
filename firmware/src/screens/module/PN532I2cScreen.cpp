@@ -1135,7 +1135,53 @@ void PN532I2cScreen::onItemSelected(uint8_t index) {
   }
 }
 
+// A menu remembers its highlight so returning to it from a child lands on the
+// same row. But once you leave a menu upward, re-entering it later should start
+// at the first item, not the row you last used. So on Back, clear the highlight
+// of the menu being left; the parent keeps its own, restored by its _go* call.
+void PN532I2cScreen::_resetSelForState(State_e s) {
+  switch (s) {
+    case STATE_MAIN_MENU:                _selMain = 0; break;
+    case STATE_FAMILIES_MENU:            _selFamilies = 0; break;
+    case STATE_MIFARE_MENU:              _selMifare = 0; break;
+    case STATE_MIFARE_TAG_MENU:          _selMifareTag = 0; break;
+    case STATE_MIFARE_ADVANCED_MENU:     _selMifareAdvanced = 0; break;
+    case STATE_MIFARE_NDEF_MENU:         _selMifareNdef = 0; break;
+    case STATE_MIFARE_ATTACKS_MENU:      _selMifareAttacks = 0; break;
+    case STATE_MIFARE_KEYS_MENU:         _selMifareKeys = 0; break;
+    case STATE_ULTRALIGHT_MENU:          _selUltralight = 0; break;
+    case STATE_ULTRALIGHT_TAG_MENU:      _selUltralightTag = 0; break;
+    case STATE_ULTRALIGHT_ADVANCED_MENU: _selUltralightAdvanced = 0; break;
+    case STATE_ULTRALIGHT_NDEF_MENU:     _selUltralightNdef = 0; break;
+    case STATE_TYPEB_MENU:               _selTypeB = 0; break;
+    case STATE_TYPEB_TAG_MENU:           _selTypeBTag = 0; break;
+    case STATE_TYPEB_ADVANCED_MENU:      _selTypeBAdvanced = 0; break;
+    case STATE_TYPEB_NDEF_MENU:          _selTypeBNdef = 0; break;
+    case STATE_TYPE4A_MENU:              _selType4A = 0; break;
+    case STATE_TYPE4A_TAG_MENU:          _selType4ATag = 0; break;
+    case STATE_TYPE4A_ADVANCED_MENU:     _selType4AAdvanced = 0; break;
+    case STATE_TYPE4A_NDEF_MENU:         _selType4ANdef = 0; break;
+    case STATE_DESFIRE_MENU:             _selDesfire = 0; break;
+    case STATE_DESFIRE_APPS_MENU:        _selDesfireApps = 0; break;
+    case STATE_DESFIRE_FILES_MENU:       _selDesfireFiles = 0; break;
+    case STATE_DESFIRE_ADVANCED_MENU:    _selDesfireAdvanced = 0; break;
+    case STATE_FELICA_MENU:              _selFelica = 0; break;
+    case STATE_FELICA_TAG_MENU:          _selFelicaTag = 0; break;
+    case STATE_FELICA_SYSTEMS_MENU:      _selFelicaSystems = 0; break;
+    case STATE_FELICA_SERVICES_MENU:     _selFelicaServices = 0; break;
+    case STATE_FELICA_ADVANCED_MENU:     _selFelicaAdvanced = 0; break;
+    case STATE_FELICA_NDEF_MENU:         _selFelicaNdef = 0; break;
+    case STATE_TYPE1_MENU:               _selType1 = 0; break;
+    case STATE_TYPE1_TAG_MENU:           _selType1Tag = 0; break;
+    case STATE_TYPE1_NDEF_MENU:          _selType1Ndef = 0; break;
+    case STATE_NDEF_WRITE_MENU:          _selNdefWrite = 0; break;
+    default: break;  // non-menu states carry no remembered highlight
+  }
+}
+
 void PN532I2cScreen::onBack() {
+  // Clear the highlight of the menu we are leaving (no-op for non-menu states).
+  _resetSelForState(_state);
   if (_genericReadActive) {
     switch (_state) {
       case STATE_MIFARE_DUMP:
