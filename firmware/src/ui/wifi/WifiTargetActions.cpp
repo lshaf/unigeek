@@ -27,8 +27,8 @@ struct Entry {
 
 constexpr Entry kEntries[] = {
   {DETAILS,   "Details",         "details"},
-  {CLIENTS,   "Clients",         "clients"},
   {CONNECT,   "Connect",         "connect"},
+  {CLIENTS,   "Client Monitor",  "clients"},
   {MONITOR,   "Packet Monitor",  "monitor"},
   {SNIFFER,   "Packet Sniffer",  "sniffer"},
   {DEAUTH,    "Deauth/Disassoc", "deauth"},
