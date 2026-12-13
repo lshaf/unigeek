@@ -17,8 +17,10 @@ public:
   enum class Profile : uint8_t { Fast, Aggressive };
 
   struct Host {
-    char ip[16];
-    char hostname[50];
+    char    ip[16];
+    char    hostname[50];
+    uint8_t mac[6];     // L2 address from the ARP cache, 0s if unknown
+    bool    hasMac;
   };
 
   // Scans one target IP via ICMP ping.

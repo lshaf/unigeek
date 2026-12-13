@@ -124,6 +124,37 @@ static err_t doArp(struct tcpip_api_call_data* c) {
   return ERR_OK;
 }
 
+// Look up a host's L2 address in the ARP cache (populated during the scan, since
+// a reachable host must have answered ARP). Runs in the tcpip thread.
+struct MacCall {
+  struct tcpip_api_call_data base;
+  ip4_addr_t ip;
+  uint8_t    mac[6];
+  bool       found;
+};
+static err_t doMac(struct tcpip_api_call_data* c) {
+  auto* call = (MacCall*)c;
+  call->found = false;
+  struct netif* nif = netif_default;
+  if (!nif) return ERR_OK;
+  struct eth_addr*  eth = nullptr;
+  const ip4_addr_t* ipr = nullptr;
+  if (etharp_find_addr(nif, &call->ip, &eth, &ipr) >= 0 && eth) {
+    memcpy(call->mac, eth->addr, 6);
+    call->found = true;
+  }
+  return ERR_OK;
+}
+static bool lookupMac(const char* ipStr, uint8_t out[6]) {
+  IPAddress ip;
+  if (!ipStr || !ip.fromString(ipStr)) return false;
+  MacCall call{};
+  IP4_ADDR(&call.ip, ip[0], ip[1], ip[2], ip[3]);
+  tcpip_api_call(doMac, &call.base);
+  if (call.found) memcpy(out, call.mac, 6);
+  return call.found;
+}
+
 static bool openProbe(const IPAddress& local) {
   s_subnet[0] = local[0];
   s_subnet[1] = local[1];
@@ -191,6 +222,7 @@ bool IpScanUtil::scanTarget(const char* targetIp, Host& out, bool resolveHostnam
 
   strncpy(out.ip, targetIp, sizeof(out.ip) - 1);
   out.ip[sizeof(out.ip) - 1] = '\0';
+  out.hasMac = lookupMac(out.ip, out.mac);
   if (resolveHostnames) resolveName(targetIp, out.hostname, sizeof(out.hostname));
   return true;
 }
@@ -276,6 +308,8 @@ uint8_t IpScanUtil::scan(uint8_t startOctet, uint8_t endOctet,
     if (!isPresent((uint8_t)i)) continue;
     snprintf(out[foundCount].ip, sizeof(out[foundCount].ip), "%s%d", baseIp, i);
     out[foundCount].hostname[0] = '\0';
+    out[foundCount].hasMac = lookupMac(out[foundCount].ip, out[foundCount].mac);
+    if (!out[foundCount].hasMac) memset(out[foundCount].mac, 0, 6);
     if (resolveHostnames) resolveName(out[foundCount].ip, out[foundCount].hostname,
                                       sizeof(out[foundCount].hostname));
     ++foundCount;

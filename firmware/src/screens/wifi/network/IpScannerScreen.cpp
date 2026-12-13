@@ -16,6 +16,7 @@
 #include "ui/actions/ShowStatusAction.h"
 #include "ui/views/ProgressView.h"
 #include "utils/wifi/network/ScanCancelUtil.h"
+#include "services/VendorResolver.h"
 
 // ── screen methods ─────────────────────────────────────
 
@@ -29,6 +30,34 @@ IpScannerScreen::IpScannerScreen() {
 
 void IpScannerScreen::onInit() {
   _showConfiguration();
+}
+
+void IpScannerScreen::onUpdate() {
+  if (_state == STATE_RESULT_IP) _pumpVendors();
+  ListScreen::onUpdate();
+}
+
+// Resolve one host vendor at a time (shared resolver, one pending slot). Only
+// rows without a hostname show the vendor, so only those are queued.
+void IpScannerScreen::_pumpVendors() {
+  auto& resolver = VendorResolver::instance();
+  if (_vendorPending >= 0) {
+    VendorResolver::Result result;
+    const int i = _vendorPending;
+    if (!resolver.poll(_foundIPs[i].mac, result)) return;
+    _vendorPending = -1;
+    _vendorDone[i] = true;
+    if (result.found && result.name[0]) {
+      strncpy(_vendorText[i], result.name, sizeof(_vendorText[i]) - 1);
+      _vendorText[i][sizeof(_vendorText[i]) - 1] = '\0';
+      render();  // _foundItems[i].sublabel already points at _vendorText[i]
+    }
+  }
+  for (uint8_t i = 0; i < _foundCount; ++i) {
+    if (_vendorDone[i]) continue;
+    if (resolver.request(_foundIPs[i].mac)) _vendorPending = i;
+    return;
+  }
 }
 
 void IpScannerScreen::onBack() {
@@ -151,8 +180,23 @@ void IpScannerScreen::_scanIP() {
   int nh = Achievement.inc("wifi_ip_host_found");
   if (nh == 1) Achievement.unlock("wifi_ip_host_found");
 
+  // Right-aligned secondary text: the hostname when resolved, otherwise the
+  // vendor (filled in asynchronously by _pumpVendors, left blank until then).
+  _vendorPending = -1;
   for (uint8_t i = 0; i < _foundCount; i++) {
-    _foundItems[i] = {_foundIPs[i].ip, _foundIPs[i].hostname};
+    _vendorText[i][0] = '\0';
+    const bool hasHost = _foundIPs[i].hostname[0] != '\0';
+    if (hasHost) {
+      _vendorDone[i] = true;  // hostname shown; no vendor needed
+    } else if (_foundIPs[i].hasMac && (_foundIPs[i].mac[0] & 0x02)) {
+      // Locally-administered (randomized) MAC: no real OUI to resolve.
+      strncpy(_vendorText[i], "Random Address", sizeof(_vendorText[i]) - 1);
+      _vendorDone[i] = true;
+    } else {
+      _vendorDone[i] = !_foundIPs[i].hasMac;  // nothing to resolve without a MAC
+    }
+    const char* sub = hasHost ? _foundIPs[i].hostname : _vendorText[i];
+    _foundItems[i] = {_foundIPs[i].ip, sub};
   }
 
   _state = STATE_RESULT_IP;

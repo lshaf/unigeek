@@ -11,6 +11,7 @@ public:
   bool inhibitPowerOff()      override { return _state == STATE_SCANNING_IP || _state == STATE_SCANNING_PORT; }
 
   void onInit() override;
+  void onUpdate() override;
   void onBack() override;
   void onItemSelected(uint8_t index) override;
 
@@ -37,6 +38,12 @@ private:
   IpScanUtil::Host _foundIPs[MAX_FOUND];
   uint8_t          _foundCount = 0;
   ListItem         _foundItems[MAX_FOUND];
+
+  // Vendor lookup shown right-aligned where a host has no resolved hostname.
+  char _vendorText[MAX_FOUND][16] = {};
+  bool _vendorDone[MAX_FOUND]     = {};
+  int  _vendorPending             = -1;
+  void _pumpVendors();
 
   PortScanUtil::Result _openPorts[PortScanUtil::MAX_RESULTS];
   uint8_t              _openCount = 0;
