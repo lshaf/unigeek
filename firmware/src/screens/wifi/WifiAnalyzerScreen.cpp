@@ -560,6 +560,9 @@ void WifiAnalyzerScreen::_scanStations()
         _stations[i].sublabel[sizeof(_stations[i].sublabel) - 1] = '\0';
         _vendorDone[i] = true;
       } else {
+        // Real MAC: leave the sublabel blank (not "CHx") until the vendor
+        // resolves; unknown OUIs simply stay blank.
+        _stations[i].sublabel[0] = '\0';
         _vendorDone[i] = false;
       }
     }
