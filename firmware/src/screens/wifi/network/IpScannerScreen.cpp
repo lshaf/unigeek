@@ -47,11 +47,10 @@ void IpScannerScreen::_pumpVendors() {
     if (!resolver.poll(_foundIPs[i].mac, result)) return;
     _vendorPending = -1;
     _vendorDone[i] = true;
-    if (result.found && result.name[0]) {
-      strncpy(_vendorText[i], result.name, sizeof(_vendorText[i]) - 1);
-      _vendorText[i][sizeof(_vendorText[i]) - 1] = '\0';
-      render();  // _foundItems[i].sublabel already points at _vendorText[i]
-    }
+    const char* name = (result.found && result.name[0]) ? result.name : "Unknown";
+    strncpy(_vendorText[i], name, sizeof(_vendorText[i]) - 1);
+    _vendorText[i][sizeof(_vendorText[i]) - 1] = '\0';
+    render();  // _foundItems[i].sublabel already points at _vendorText[i]
   }
   for (uint8_t i = 0; i < _foundCount; ++i) {
     if (_vendorDone[i]) continue;
@@ -188,12 +187,15 @@ void IpScannerScreen::_scanIP() {
     const bool hasHost = _foundIPs[i].hostname[0] != '\0';
     if (hasHost) {
       _vendorDone[i] = true;  // hostname shown; no vendor needed
-    } else if (_foundIPs[i].hasMac && (_foundIPs[i].mac[0] & 0x02)) {
+    } else if (!_foundIPs[i].hasMac) {
+      strncpy(_vendorText[i], "Unknown", sizeof(_vendorText[i]) - 1);  // no MAC to resolve
+      _vendorDone[i] = true;
+    } else if (_foundIPs[i].mac[0] & 0x02) {
       // Locally-administered (randomized) MAC: no real OUI to resolve.
-      strncpy(_vendorText[i], "Random Address", sizeof(_vendorText[i]) - 1);
+      strncpy(_vendorText[i], "Random MAC", sizeof(_vendorText[i]) - 1);
       _vendorDone[i] = true;
     } else {
-      _vendorDone[i] = !_foundIPs[i].hasMac;  // nothing to resolve without a MAC
+      _vendorDone[i] = false;  // resolve asynchronously; blank until then
     }
     const char* sub = hasHost ? _foundIPs[i].hostname : _vendorText[i];
     _foundItems[i] = {_foundIPs[i].ip, sub};

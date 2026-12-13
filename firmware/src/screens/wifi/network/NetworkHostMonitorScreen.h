@@ -41,8 +41,8 @@ private:
   bool     _holdHandled = false;
 
   // MAC->vendor cache, filled asynchronously and shown right-aligned in place
-  // of the "last seen" age. Randomized (locally-administered) MACs read
-  // "Random Address"; unknown OUIs stay blank.
+  // of the "last seen" age. The gateway always reads "Gateway"; randomized
+  // (locally-administered) MACs read "Random MAC"; failed lookups "Unknown".
   struct Ven { uint8_t mac[6] = {}; char name[16] = {}; bool done = false; };
   Ven         _ven[MAX_HOSTS];
   uint8_t     _venCount   = 0;

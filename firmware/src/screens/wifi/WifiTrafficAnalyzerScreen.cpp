@@ -809,7 +809,7 @@ void WifiTrafficAnalyzerScreen::_pumpClientVendors()
       memcpy(v.mac, macs[i], 6);
       if (macs[i][0] & 0x02) {
         // Locally-administered (randomized) MAC: no real OUI to resolve.
-        strncpy(v.name, "Random Address", sizeof(v.name) - 1);
+        strncpy(v.name, "Random MAC", sizeof(v.name) - 1);
         v.name[sizeof(v.name) - 1] = '\0';
         v.done = true;
       } else {
@@ -826,10 +826,9 @@ void WifiTrafficAnalyzerScreen::_pumpClientVendors()
     if (!resolver.poll(_cliVendors[i].mac, result)) return;
     _cliVendorPending = -1;
     _cliVendors[i].done = true;
-    if (result.found && result.name[0]) {
-      strncpy(_cliVendors[i].name, result.name, sizeof(_cliVendors[i].name) - 1);
-      _cliVendors[i].name[sizeof(_cliVendors[i].name) - 1] = '\0';
-    }
+    const char* name = (result.found && result.name[0]) ? result.name : "Unknown";
+    strncpy(_cliVendors[i].name, name, sizeof(_cliVendors[i].name) - 1);
+    _cliVendors[i].name[sizeof(_cliVendors[i].name) - 1] = '\0';
   }
   for (uint8_t i = 0; i < _cliVendorCount; ++i) {
     if (_cliVendors[i].done) continue;

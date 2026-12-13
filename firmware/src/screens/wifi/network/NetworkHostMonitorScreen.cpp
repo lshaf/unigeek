@@ -225,7 +225,7 @@ void NetworkHostMonitorScreen::onRender() {
 // show them in place of "last seen". Randomized MACs are labelled locally.
 void NetworkHostMonitorScreen::_pumpVendors() {
   for (uint8_t i = 0; i < _count && _venCount < MAX_HOSTS; ++i) {
-    if (!_hosts[i].hasMac) continue;
+    if (!_hosts[i].hasMac || _hosts[i].gateway) continue;  // gateway always shows "Gateway"
     bool known = false;
     for (uint8_t j = 0; j < _venCount; ++j)
       if (memcmp(_ven[j].mac, _hosts[i].mac, 6) == 0) { known = true; break; }
@@ -233,7 +233,7 @@ void NetworkHostMonitorScreen::_pumpVendors() {
     Ven& v = _ven[_venCount++];
     memcpy(v.mac, _hosts[i].mac, 6);
     if (_hosts[i].mac[0] & 0x02) {   // locally-administered (randomized)
-      strncpy(v.name, "Random Address", sizeof(v.name) - 1);
+      strncpy(v.name, "Random MAC", sizeof(v.name) - 1);
       v.done = true;
     } else {
       v.name[0] = '\0';
@@ -248,11 +248,10 @@ void NetworkHostMonitorScreen::_pumpVendors() {
     if (!resolver.poll(_ven[i].mac, result)) return;
     _venPending = -1;
     _ven[i].done = true;
-    if (result.found && result.name[0]) {
-      strncpy(_ven[i].name, result.name, sizeof(_ven[i].name) - 1);
-      _ven[i].name[sizeof(_ven[i].name) - 1] = '\0';
-      _drawList();
-    }
+    const char* name = (result.found && result.name[0]) ? result.name : "Unknown";
+    strncpy(_ven[i].name, name, sizeof(_ven[i].name) - 1);
+    _ven[i].name[sizeof(_ven[i].name) - 1] = '\0';
+    _drawList();
   }
   for (uint8_t i = 0; i < _venCount; ++i) {
     if (_ven[i].done) continue;
@@ -310,12 +309,10 @@ void NetworkHostMonitorScreen::_drawList() {
 
       char ip[16], right[18];
       fmtIp(host.ip, ip, sizeof(ip));
-      // Vendor in place of "last seen"; keep "gw" until the gateway's resolves,
-      // and leave the rest blank when the vendor is unknown.
-      const char* ven = host.hasMac ? _vendorFor(host.mac) : "";
-      if (ven[0])            snprintf(right, sizeof(right), "%s", ven);
-      else if (host.gateway) snprintf(right, sizeof(right), "gw");
-      else                   right[0] = '\0';
+      // Vendor in place of "last seen"; the gateway always reads "Gateway". While a
+      // vendor is still resolving the cell is blank; a failed lookup is "Unknown".
+      const char* ven = host.gateway ? "Gateway" : (host.hasMac ? _vendorFor(host.mac) : "Unknown");
+      snprintf(right, sizeof(right), "%s", ven);
 
       lcd.setTextColor(TFT_WHITE, bg);
       lcd.drawString(ip, x + 3, yy);

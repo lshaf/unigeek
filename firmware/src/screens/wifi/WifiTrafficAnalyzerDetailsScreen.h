@@ -194,7 +194,7 @@ public:
     // instead of looking it up.
     if (_lookupVendor && (_stationMac[0] & 0x02)) {
       _lookupVendor = false;
-      _rows[_vendorRow].value = "Random address";
+      _rows[_vendorRow].value = "Random MAC";
     }
     if (_lookupVendor) {
       if (!VendorResolver::instance().request(_stationMac))

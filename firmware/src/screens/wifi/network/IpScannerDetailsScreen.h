@@ -27,7 +27,7 @@ public:
     // WiFi Details screen: say so instead of looking it up.
     _random = _hasMac && (_macBytes[0] & 0x02);
     _rows[2] = {"MAC Address", _mac};
-    _rows[3] = {"Vendor", !_hasMac ? "Unknown" : _random ? "Random address" : "Looking up..."};
+    _rows[3] = {"Vendor", !_hasMac ? "Unknown" : _random ? "Random MAC" : "Looking up..."};
     _count = 4;
   }
 

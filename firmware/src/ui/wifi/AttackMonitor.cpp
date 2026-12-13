@@ -346,7 +346,7 @@ void AttackMonitor::_enterDetails()
   };
   for (uint8_t i = 0; i < MAX_ROWS; ++i) { _rows[i].label = kLabels[i]; _rows[i].secondary = nullptr; }
 
-  if (_detailMac[0] & 0x02) { _rows[1].value = "Random address"; _lookupVendor = false; }
+  if (_detailMac[0] & 0x02) { _rows[1].value = "Random MAC"; _lookupVendor = false; }
   else { _rows[1].value = "Looking up..."; _lookupVendor = VendorResolver::instance().request(_detailMac); }
 
   _fillDetailRows(c);

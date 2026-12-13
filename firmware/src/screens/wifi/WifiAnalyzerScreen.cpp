@@ -556,7 +556,7 @@ void WifiAnalyzerScreen::_scanStations()
       if (_stations[i].mac[0] & 0x02) {
         // Locally-administered (randomized) MAC: no real OUI to resolve, so
         // label it as such instead of leaving the channel showing.
-        strncpy(_stations[i].sublabel, "Random Address", sizeof(_stations[i].sublabel) - 1);
+        strncpy(_stations[i].sublabel, "Random MAC", sizeof(_stations[i].sublabel) - 1);
         _stations[i].sublabel[sizeof(_stations[i].sublabel) - 1] = '\0';
         _vendorDone[i] = true;
       } else {
@@ -841,11 +841,12 @@ void WifiAnalyzerScreen::_pumpStationVendors()
     if (!resolver.poll(_vendorMacs[i], result)) return;
     _vendorPending = -1;
     _vendorDone[i] = true;
-    if (result.found && result.name[0] && i < _stationCount &&
-        memcmp(_vendorMacs[i], _stations[i].mac, 6) == 0) {
-      // Overwrite the "CHx" sublabel; the ListItem already points at this buffer,
-      // so a redraw shows it without disturbing scroll or selection.
-      strncpy(_stations[i].sublabel, result.name, sizeof(_stations[i].sublabel) - 1);
+    if (i < _stationCount && memcmp(_vendorMacs[i], _stations[i].mac, 6) == 0) {
+      // Overwrite the blank sublabel; the ListItem already points at this buffer,
+      // so a redraw shows it without disturbing scroll or selection. A failed
+      // lookup reads "Unknown".
+      const char* name = (result.found && result.name[0]) ? result.name : "Unknown";
+      strncpy(_stations[i].sublabel, name, sizeof(_stations[i].sublabel) - 1);
       _stations[i].sublabel[sizeof(_stations[i].sublabel) - 1] = '\0';
       render();
     }
