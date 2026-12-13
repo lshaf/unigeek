@@ -94,7 +94,6 @@ public:
     _packets = String(requests);
     uint8_t n = 0;
     _rows[n++] = {"MAC", _mac};
-    _rows[n++] = {"Random MAC", (mac[0] & 0x02) ? "Yes" : "No"};
     _rows[n++] = {"RSSI", _rssi};
     _rows[n++] = {"Channel", _channel};
     _rows[n++] = {"Requests", _packets};
