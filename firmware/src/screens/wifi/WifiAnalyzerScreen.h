@@ -56,6 +56,9 @@ private:
   uint8_t             _vendorCount = 0;
   int                 _vendorPending = -1;
   void _updateClientVendors();
+  // Clients/Stations mode, AP filter active only: resolve each station's vendor
+  // (async) and show it as the row's right-hand sublabel in place of "CHx".
+  void _pumpStationVendors();
   int                 _lastClientCount   = -1;
   uint32_t            _lastClientRefresh = 0;
 

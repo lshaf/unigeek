@@ -224,6 +224,7 @@ void WifiAnalyzerScreen::onInit()
 
 void WifiAnalyzerScreen::onUpdate()
 {
+  _pumpStationVendors();   // no-op unless station mode + AP filter + scan list
   if (_state == STATE_CLIENTS) {
     if (Uni.Nav->wasPressed()) {
       auto dir = Uni.Nav->readDirection();
@@ -544,6 +545,20 @@ void WifiAnalyzerScreen::_scanStations()
   if (!_stationCount)
     ShowStatusAction::show(_filtersActive() && count ? "No stations match the filters"
                                                      : "No stations found");
+
+  // With an AP filter, queue a vendor lookup per station (shown as the sublabel
+  // in place of "CHx"); the pump in onUpdate resolves them one at a time.
+  _vendorPending = -1;
+  if (_apFilterSet) {
+    _vendorCount = (uint8_t)_stationCount;
+    for (int i = 0; i < _stationCount; ++i) {
+      memcpy(_vendorMacs[i], _stations[i].mac, 6);
+      _vendorDone[i] = false;
+    }
+  } else {
+    _vendorCount = 0;
+  }
+
   _showScan();
 }
 
@@ -803,6 +818,32 @@ void WifiAnalyzerScreen::_refreshClients(bool force)
 
   strncpy(_title, "Scanner", sizeof(_title));
   render();
+}
+
+void WifiAnalyzerScreen::_pumpStationVendors()
+{
+  if (!_stationMode || !_apFilterSet || _state != STATE_SCAN) return;
+  auto& resolver = VendorResolver::instance();
+  if (_vendorPending >= 0) {
+    VendorResolver::Result result;
+    const int i = _vendorPending;
+    if (!resolver.poll(_vendorMacs[i], result)) return;
+    _vendorPending = -1;
+    _vendorDone[i] = true;
+    if (result.found && result.name[0] && i < _stationCount &&
+        memcmp(_vendorMacs[i], _stations[i].mac, 6) == 0) {
+      // Overwrite the "CHx" sublabel; the ListItem already points at this buffer,
+      // so a redraw shows it without disturbing scroll or selection.
+      strncpy(_stations[i].sublabel, result.name, sizeof(_stations[i].sublabel) - 1);
+      _stations[i].sublabel[sizeof(_stations[i].sublabel) - 1] = '\0';
+      render();
+    }
+  }
+  for (int i = 0; i < _vendorCount; ++i) {
+    if (_vendorDone[i]) continue;
+    if (resolver.request(_vendorMacs[i])) _vendorPending = i;
+    return;
+  }
 }
 
 void WifiAnalyzerScreen::_updateClientVendors()
