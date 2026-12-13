@@ -38,6 +38,8 @@ static ProfileParams paramsFor(IpScanUtil::Profile profile) {
 static struct raw_pcb*   s_pcb = nullptr;
 static uint8_t           s_subnet[3] = {};        // first three octets of the /24
 static volatile uint8_t  s_replied[32] = {};      // bit per last octet
+static uint8_t           s_mac[256][6] = {};      // host MAC by last octet, captured during the scan
+static uint8_t           s_macSet[32]  = {};      // bit per last octet: s_mac is valid
 
 static inline void markReplied(uint8_t octet) { s_replied[octet >> 3] |= (uint8_t)(1u << (octet & 7)); }
 static inline bool hasReplied(uint8_t octet)  { return s_replied[octet >> 3] & (1u << (octet & 7)); }
@@ -90,6 +92,8 @@ struct BatchCall {
   uint8_t   n;
   uint16_t  seq;
   bool      present[BATCH];  // ARP answer seen (for doArp)
+  uint8_t   mac[BATCH][6];   // host MAC from the ARP cache (for doArp)
+  bool      hasMac[BATCH];
 };
 
 static err_t doSend(struct tcpip_api_call_data* c) {
@@ -116,10 +120,17 @@ static err_t doArp(struct tcpip_api_call_data* c) {
   struct netif* nif = netif_default;
   for (uint8_t i = 0; i < call->n; ++i) {
     call->present[i] = false;
+    call->hasMac[i]  = false;
     if (!nif) continue;
     struct eth_addr*  eth = nullptr;
     const ip4_addr_t* ip  = nullptr;
     call->present[i] = etharp_find_addr(nif, ip_2_ip4(&call->dests[i]), &eth, &ip) >= 0;
+    // Grab the MAC now, while the entry is fresh: the ARP table is tiny, so by
+    // the end of a full scan most entries are evicted (only the gateway stays).
+    if (call->present[i] && eth) {
+      memcpy(call->mac[i], eth->addr, 6);
+      call->hasMac[i] = true;
+    }
   }
   return ERR_OK;
 }
@@ -160,6 +171,7 @@ static bool openProbe(const IPAddress& local) {
   s_subnet[1] = local[1];
   s_subnet[2] = local[2];
   memset((void*)s_replied, 0, sizeof(s_replied));
+  memset(s_macSet, 0, sizeof(s_macSet));
   PcbCall call{};
   call.open = true;
   return tcpip_api_call(doPcb, &call.base) == ERR_OK && s_pcb;
@@ -191,8 +203,13 @@ static void probeBatch(const uint8_t* octets, uint8_t n, bool* found, uint16_t s
   }
 
   tcpip_api_call(doArp, &call.base);
-  for (uint8_t i = 0; i < n; ++i)
+  for (uint8_t i = 0; i < n; ++i) {
     found[i] = hasReplied(octets[i]) || call.present[i];
+    if (call.hasMac[i]) {
+      memcpy(s_mac[octets[i]], call.mac[i], 6);
+      s_macSet[octets[i] >> 3] |= (uint8_t)(1u << (octets[i] & 7));
+    }
+  }
 }
 
 // ── IpScanUtil public methods ────────────────────────────────────────────────
@@ -308,8 +325,16 @@ uint8_t IpScanUtil::scan(uint8_t startOctet, uint8_t endOctet,
     if (!isPresent((uint8_t)i)) continue;
     snprintf(out[foundCount].ip, sizeof(out[foundCount].ip), "%s%d", baseIp, i);
     out[foundCount].hostname[0] = '\0';
-    out[foundCount].hasMac = lookupMac(out[foundCount].ip, out[foundCount].mac);
-    if (!out[foundCount].hasMac) memset(out[foundCount].mac, 0, 6);
+    // MAC captured during the scan (fresh per batch), not re-read here where the
+    // ARP entry may already be gone.
+    const uint8_t o = (uint8_t)i;
+    if (s_macSet[o >> 3] & (1u << (o & 7))) {
+      memcpy(out[foundCount].mac, s_mac[o], 6);
+      out[foundCount].hasMac = true;
+    } else {
+      memset(out[foundCount].mac, 0, 6);
+      out[foundCount].hasMac = false;
+    }
     if (resolveHostnames) resolveName(out[foundCount].ip, out[foundCount].hostname,
                                       sizeof(out[foundCount].hostname));
     ++foundCount;

@@ -112,7 +112,10 @@ void IpScannerScreen::onItemSelected(uint8_t index) {
         HostTarget t;
         t.ip   = (uint32_t)ipAddr;
         t.name = _foundIPs[index].hostname;
-        // IP scan does not retain MACs; the helper resolves from the ARP cache.
+        // Pass the MAC captured during the scan; the ARP entry is likely gone by
+        // now, so re-reading it here would only work for the gateway.
+        t.hasMac = _foundIPs[index].hasMac;
+        if (t.hasMac) memcpy(t.mac, _foundIPs[index].mac, 6);
         if (!NetworkHostActions::openOptions(t)) render();
       } else {
         render();
