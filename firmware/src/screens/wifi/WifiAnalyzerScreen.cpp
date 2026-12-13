@@ -553,7 +553,15 @@ void WifiAnalyzerScreen::_scanStations()
     _vendorCount = (uint8_t)_stationCount;
     for (int i = 0; i < _stationCount; ++i) {
       memcpy(_vendorMacs[i], _stations[i].mac, 6);
-      _vendorDone[i] = false;
+      if (_stations[i].mac[0] & 0x02) {
+        // Locally-administered (randomized) MAC: no real OUI to resolve, so
+        // label it as such instead of leaving the channel showing.
+        strncpy(_stations[i].sublabel, "Random Address", sizeof(_stations[i].sublabel) - 1);
+        _stations[i].sublabel[sizeof(_stations[i].sublabel) - 1] = '\0';
+        _vendorDone[i] = true;
+      } else {
+        _vendorDone[i] = false;
+      }
     }
   } else {
     _vendorCount = 0;
