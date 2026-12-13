@@ -7,6 +7,7 @@
 #include "screens/wifi/WifiTrafficAnalyzerDetailsScreen.h"
 #include "ui/wifi/WifiTargetActions.h"
 #include "ui/actions/ShowStatusAction.h"
+#include "services/VendorResolver.h"
 
 // Security classification from complete Beacon/Probe Response information elements.
 // 0 unknown, 1 open, 2 WEP, 3 WPA, 4 WPA2, 5 WPA3, 6 WPA2/WPA3.
@@ -237,6 +238,8 @@ void WifiTrafficAnalyzerScreen::onInit()
   // were set by configureForApClients.
   if (_entryMode == ENTRY_AP_CLIENTS) {
     _view = CLIENTS;
+    _cliVendorCount = 0;
+    _cliVendorPending = -1;
     _clientCount = 0;
     memset(_clients, 0, sizeof(_clients));
     _clientScroll = 0;
@@ -292,6 +295,9 @@ void WifiTrafficAnalyzerScreen::onInit()
 void WifiTrafficAnalyzerScreen::onUpdate()
 {
   if (_quitting) return;
+  // Client Monitor: resolve vendors in the background for the right-hand column.
+  if (_entryMode == ENTRY_AP_CLIENTS && (_view == CLIENTS || _view == CLIENT_PAUSED))
+    _pumpClientVendors();
   // Trigger while held, rather than waiting for the release event.
   // When Press opens Options (Scanner "Clients"), the client list uses a short
   // Press instead of Hold, so Hold is inert in CLIENT_PAUSED there.
@@ -782,6 +788,57 @@ void WifiTrafficAnalyzerScreen::_freezeApOrder()
   }
 }
 
+// Keep a MAC->vendor cache warm for the Client Monitor. New client MACs are
+// registered as they appear; the shared resolver has one pending slot, so one
+// request is outstanding at a time.
+void WifiTrafficAnalyzerScreen::_pumpClientVendors()
+{
+  uint8_t macs[MAX_CLIENTS][6];
+  uint8_t n;
+  portENTER_CRITICAL(&_apMux);
+  n = _clientCount;
+  for (uint8_t i = 0; i < n; ++i) memcpy(macs[i], _clients[i].mac, 6);
+  portEXIT_CRITICAL(&_apMux);
+
+  for (uint8_t i = 0; i < n && _cliVendorCount < MAX_CLIENTS; ++i) {
+    bool known = false;
+    for (uint8_t j = 0; j < _cliVendorCount; ++j)
+      if (memcmp(_cliVendors[j].mac, macs[i], 6) == 0) { known = true; break; }
+    if (!known) {
+      CliVendor& v = _cliVendors[_cliVendorCount++];
+      memcpy(v.mac, macs[i], 6);
+      v.name[0] = '\0';
+      v.done = false;
+    }
+  }
+
+  auto& resolver = VendorResolver::instance();
+  if (_cliVendorPending >= 0) {
+    VendorResolver::Result result;
+    const int i = _cliVendorPending;
+    if (!resolver.poll(_cliVendors[i].mac, result)) return;
+    _cliVendorPending = -1;
+    _cliVendors[i].done = true;
+    if (result.found && result.name[0]) {
+      strncpy(_cliVendors[i].name, result.name, sizeof(_cliVendors[i].name) - 1);
+      _cliVendors[i].name[sizeof(_cliVendors[i].name) - 1] = '\0';
+    }
+  }
+  for (uint8_t i = 0; i < _cliVendorCount; ++i) {
+    if (_cliVendors[i].done) continue;
+    if (resolver.request(_cliVendors[i].mac)) _cliVendorPending = i;
+    return;
+  }
+}
+
+const char* WifiTrafficAnalyzerScreen::_clientVendor(const uint8_t mac[6]) const
+{
+  for (uint8_t i = 0; i < _cliVendorCount; ++i)
+    if (_cliVendors[i].done && memcmp(_cliVendors[i].mac, mac, 6) == 0)
+      return _cliVendors[i].name;
+  return "";
+}
+
 void WifiTrafficAnalyzerScreen::_renderClients()
 {
   auto& lcd = Uni.Lcd;
@@ -835,7 +892,10 @@ void WifiTrafficAnalyzerScreen::_renderClients()
       lcd.drawString(mac, x + 3, yy);
       lcd.setTextDatum(TR_DATUM);
       lcd.setTextColor(selected ? TFT_WHITE : TFT_DARKGREY, bg);
-      lcd.drawString(String(client.packets) + " pkts", rightEdge - 3, yy);
+      if (_entryMode == ENTRY_AP_CLIENTS)
+        lcd.drawString(_clientVendor(client.mac), rightEdge - 3, yy);  // vendor, not pkts
+      else
+        lcd.drawString(String(client.packets) + " pkts", rightEdge - 3, yy);
       lcd.setTextDatum(TL_DATUM);
     }
   }

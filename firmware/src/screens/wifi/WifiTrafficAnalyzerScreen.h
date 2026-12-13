@@ -81,6 +81,16 @@ private:
   uint8_t _selectedBssid[6] = {};
   char _selectedSsid[33] = {};
 
+  // Client Monitor (ENTRY_AP_CLIENTS) only: a MAC->vendor cache filled
+  // asynchronously by VendorResolver and shown in place of the packet count.
+  // The Traffic Analyzer's own client view (ENTRY_NORMAL) is untouched.
+  struct CliVendor { uint8_t mac[6] = {}; char name[16] = {}; bool done = false; };
+  CliVendor _cliVendors[MAX_CLIENTS] = {};
+  uint8_t   _cliVendorCount = 0;
+  int       _cliVendorPending = -1;
+  void        _pumpClientVendors();
+  const char* _clientVendor(const uint8_t mac[6]) const;
+
   char _headerTitle[24] = {};
   uint8_t _lastPaintedView = 255;
   uint8_t _selected = 0;
