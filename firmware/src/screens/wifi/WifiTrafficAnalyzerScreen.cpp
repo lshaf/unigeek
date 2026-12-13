@@ -807,8 +807,15 @@ void WifiTrafficAnalyzerScreen::_pumpClientVendors()
     if (!known) {
       CliVendor& v = _cliVendors[_cliVendorCount++];
       memcpy(v.mac, macs[i], 6);
-      v.name[0] = '\0';
-      v.done = false;
+      if (macs[i][0] & 0x02) {
+        // Locally-administered (randomized) MAC: no real OUI to resolve.
+        strncpy(v.name, "Random Address", sizeof(v.name) - 1);
+        v.name[sizeof(v.name) - 1] = '\0';
+        v.done = true;
+      } else {
+        v.name[0] = '\0';
+        v.done = false;
+      }
     }
   }
 
