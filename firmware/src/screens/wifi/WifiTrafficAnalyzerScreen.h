@@ -70,7 +70,7 @@ private:
   uint8_t _apOrder[MAX_APS] = {};
   uint8_t _frozenApCount = 0;
   static constexpr uint8_t MAX_CLIENTS = 64;
-  struct ClientEntry { uint8_t mac[6]; uint32_t packets; int8_t rssi; };
+  struct ClientEntry { uint8_t mac[6]; uint32_t packets; int8_t rssi; uint32_t lastSeen; };
   ClientEntry _clients[MAX_CLIENTS] = {};
   ClientEntry _frozenClients[MAX_CLIENTS] = {};
   uint8_t _clientCount = 0;

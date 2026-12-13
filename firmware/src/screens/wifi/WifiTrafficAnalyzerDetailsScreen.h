@@ -47,15 +47,16 @@ public:
     _rssi = rssi ? String(rssi) + " dBm" : String("Unknown");
     _channel = String(channel);
     _packets = String(packets);
-    _rows[0] = {"MAC", _mac};
-    _rows[1] = {"RSSI", _rssi};
-    _rows[2] = {"Channel", _channel};
-    _rows[3] = {countLabel, _packets};
-    _rows[4] = {"AP BSSID", _apMac};
-    _rows[5] = {"AP SSID", _ssid};
-    _rows[6] = {"Vendor", "Looking up..."};
-    _vendorRow = 6;
-    _count = 7;
+    uint8_t n = 0;
+    _rows[n++] = {"MAC", _mac};
+    _rows[n++] = {"RSSI", _rssi};
+    _rows[n++] = {"Channel", _channel};
+    if (countLabel) _rows[n++] = {countLabel, _packets};  // null hides the packet count
+    _rows[n++] = {"AP BSSID", _apMac};
+    _rows[n++] = {"AP SSID", _ssid};
+    _rows[n] = {"Vendor", "Looking up..."};
+    _vendorRow = n;
+    _count = n + 1;
   }
 
   // Analyzer station snapshot: no packet counter; shared vendor lookup.

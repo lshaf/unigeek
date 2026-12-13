@@ -179,6 +179,7 @@ void WifiTrafficAnalyzerScreen::_captureCb(void* buf, wifi_promiscuous_pkt_type_
       // Non-DS and WDS frames are not reliably attributable to a client.
     }
     if (!client || (client[0] & 1) || memcmp(bssid, self->_selectedBssid, 6)) return;
+    const uint32_t nowMs = millis();
     portENTER_CRITICAL(&self->_apMux);
     int ci = -1;
     for (uint8_t i = 0; i < self->_clientCount; ++i)
@@ -186,8 +187,13 @@ void WifiTrafficAnalyzerScreen::_captureCb(void* buf, wifi_promiscuous_pkt_type_
     if (ci < 0 && self->_clientCount < MAX_CLIENTS) {
       ci = self->_clientCount++;
       memcpy(self->_clients[ci].mac, client, 6);
+      self->_clients[ci].packets = 0;  // a slot may be reused after aging
     }
-    if (ci >= 0) { ++self->_clients[ci].packets; self->_clients[ci].rssi = pkt->rx_ctrl.rssi; }
+    if (ci >= 0) {
+      ++self->_clients[ci].packets;
+      self->_clients[ci].rssi = pkt->rx_ctrl.rssi;
+      self->_clients[ci].lastSeen = nowMs;
+    }
     portEXIT_CRITICAL(&self->_apMux);
     return;
   }
@@ -298,6 +304,19 @@ void WifiTrafficAnalyzerScreen::onUpdate()
   // Client Monitor: resolve vendors in the background for the right-hand column.
   if (_entryMode == ENTRY_AP_CLIENTS && (_view == CLIENTS || _view == CLIENT_PAUSED))
     _pumpClientVendors();
+  // Client Monitor: drop clients not seen for a while so the list stays current
+  // (only on the live list, never while paused on a selection).
+  if (_entryMode == ENTRY_AP_CLIENTS && _view == CLIENTS) {
+    constexpr uint32_t kClientTimeoutMs = 90000;  // 90 s
+    const uint32_t now = millis();
+    portENTER_CRITICAL(&_apMux);
+    for (int i = (int)_clientCount - 1; i >= 0; --i)
+      if (now - _clients[i].lastSeen > kClientTimeoutMs) {
+        for (uint8_t j = (uint8_t)i; j + 1 < _clientCount; ++j) _clients[j] = _clients[j + 1];
+        --_clientCount;
+      }
+    portEXIT_CRITICAL(&_apMux);
+  }
   // Trigger while held, rather than waiting for the release event.
   // When Press opens Options (Scanner "Clients"), the client list uses a short
   // Press instead of Hold, so Hold is inert in CLIENT_PAUSED there.
@@ -352,10 +371,12 @@ void WifiTrafficAnalyzerScreen::onUpdate()
           portEXIT_CRITICAL(&_apMux);
           memcpy(_frozenClients, snapshot, _frozenClientCount * sizeof(ClientEntry));
           for (uint8_t i = 0; i < _frozenClientCount; ++i) _clientOrder[i] = i;
+          const bool byMac = _entryMode == ENTRY_AP_CLIENTS;  // Monitor Clients: A->Z by MAC
           for (uint8_t i = 1; i < _frozenClientCount; ++i) {
             const uint8_t item = _clientOrder[i];
             int j = i;
-            while (j > 0 && snapshot[_clientOrder[j-1]].packets < snapshot[item].packets) {
+            while (j > 0 && (byMac ? memcmp(snapshot[_clientOrder[j-1]].mac, snapshot[item].mac, 6) > 0
+                                   : snapshot[_clientOrder[j-1]].packets < snapshot[item].packets)) {
               _clientOrder[j] = _clientOrder[j-1]; --j;
             }
             _clientOrder[j] = item;
@@ -857,10 +878,13 @@ void WifiTrafficAnalyzerScreen::_renderClients()
   memcpy(snapshot, _clients, count * sizeof(ClientEntry));
   portEXIT_CRITICAL(&_apMux);
   if (_view == CLIENTS) {
+    // Monitor Clients: stable A->Z by MAC. Traffic Analyzer: busiest first.
+    const bool byMac = _entryMode == ENTRY_AP_CLIENTS;
     for (uint8_t i = 1; i < count; ++i) {
       ClientEntry current = snapshot[i];
       int j = i;
-      while (j > 0 && snapshot[j-1].packets < current.packets) {
+      while (j > 0 && (byMac ? memcmp(snapshot[j-1].mac, current.mac, 6) > 0
+                             : snapshot[j-1].packets < current.packets)) {
         snapshot[j] = snapshot[j-1]; --j;
       }
       snapshot[j] = current;
@@ -986,7 +1010,8 @@ void WifiTrafficAnalyzerScreen::_openSelectedDetails()
     if (_clientSelected >= _frozenClientCount) { delete details; return; }
     const auto& client = _frozenClients[_clientOrder[_clientSelected]];
     details->configureClient(client.mac, client.rssi, _detailChannel,
-                             client.packets, _selectedBssid, _selectedSsid);
+                             client.packets, _selectedBssid, _selectedSsid,
+                             _entryMode == ENTRY_AP_CLIENTS ? nullptr : "Packets");
   }
   // Preserve the paused monitor and selected row while the details are open.
   _active = nullptr;
