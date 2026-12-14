@@ -77,8 +77,12 @@ bool sameTag(const ST25R3916Backend::ScanResult& a,
 }
 
 static bool st25Begin(ST25R3916Backend& dev, ST25R3916Screen::Interface interface) {
-  if (interface == ST25R3916Screen::Interface::I2C)
-    return dev.beginI2C(Uni.ExI2C, kSt25I2cAddr);
+  if (interface == ST25R3916Screen::Interface::I2C) {
+    // Boards with a single I2C bus (T-Embed QWIIC/Grove) leave ExI2C null and
+    // put that bus on InI2C. The module is on that bus; don't report it missing.
+    TwoWire* bus = Uni.ExI2C ? Uni.ExI2C : Uni.InI2C;
+    return dev.beginI2C(bus, kSt25I2cAddr);
+  }
 #if defined(DEVICE_HAS_ST25R3916)
   return dev.beginSPI(Uni.Spi, ST25R3916_CS_PIN, ST25R3916_IRQ_PIN, ST25R3916_SPI_HZ);
 #else
