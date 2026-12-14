@@ -114,6 +114,14 @@ static St25WaitResult st25WaitForTag(ST25R3916Backend& dev,
     const uint32_t slice = remaining < 200U ? remaining : 200U;
     if (slice && dev.scan(techMask, tag, slice, keepActive))
       return St25WaitResult::FOUND;
+    // A combined mask (TECH_ALL, A|B) fails on the T-Embed's shared I2C bus,
+    // where a single technology succeeds. Try each bit on its own.
+    if (slice && techMask & (techMask - 1)) {
+      for (uint16_t bit = 1; bit <= techMask; bit <<= 1) {
+        if (!(techMask & bit)) continue;
+        if (dev.scan(bit, tag, slice, keepActive)) return St25WaitResult::FOUND;
+      }
+    }
     delay(50);
   }
   dev.deactivate();
@@ -5311,36 +5319,51 @@ void ST25R3916Screen::_readEmv() {
   if (!st25Begin(dev, _interface)) { ShowStatusAction::show("ST25R3916 not detected", 1600); return; }
   _state = STATE_SCANNING; render();
   ST25R3916Backend::ScanResult tag;
-  auto wait = st25WaitForTag(dev, ST25R3916Backend::TECH_A | ST25R3916Backend::TECH_B,
-                             tag, 8000, true);
+  // A|B in one mask crashes the shared-bus path. Try each technology.
+  auto wait = st25WaitForTag(dev, ST25R3916Backend::TECH_A, tag, 4000, true);
+  if (wait != St25WaitResult::FOUND)
+    wait = st25WaitForTag(dev, ST25R3916Backend::TECH_B, tag, 4000, true);
   if (wait != St25WaitResult::FOUND) {
     ShowStatusAction::show(wait == St25WaitResult::CANCELLED ? "Cancelled" : "Tag not detected", 1200);
     _showMenu(); return;
   }
   if (!tag.isoDep) { ShowStatusAction::show("Not an EMV card", 1400); dev.deactivate(); _showMenu(); return; }
 
-  auto xfer = [&](const uint8_t* tx, size_t n, uint8_t* rx, size_t& rn) -> bool {
+  // These used to live on the stack. On the T-Embed that overflowed and reset.
+  uint8_t* rx = new (std::nothrow) uint8_t[256];
+  auto* apps = new (std::nothrow) EmvReader::Application[EmvReader::kMaxApps];
+  if (!rx || !apps) {
+    delete[] rx; delete[] apps;
+    ShowStatusAction::show("Out of memory", 1400); dev.deactivate(); _showMenu(); return;
+  }
+
+  auto xfer = [&](const uint8_t* tx, size_t n, size_t& rn) -> bool {
     rn = 0; return dev.isoDepTransceive(tx, n, rx, 256, rn, 800) && rn >= 2;
   };
 
-  uint8_t apdu[22], rx[256]; size_t rn = 0;
+  uint8_t apdu[22]; size_t rn = 0;
   const size_t ppseLen = EmvReader::buildSelectPpse(apdu);
-  if (!xfer(apdu, ppseLen, rx, rn)) { ShowStatusAction::show("PPSE failed", 1400); dev.deactivate(); _showMenu(); return; }
+  if (!xfer(apdu, ppseLen, rn)) {
+    delete[] rx; delete[] apps;
+    ShowStatusAction::show("PPSE failed", 1400); dev.deactivate(); _showMenu(); return;
+  }
 
-  EmvReader::Application apps[EmvReader::kMaxApps];
   const uint8_t appCount = EmvReader::parsePpse(rx, rn, apps, EmvReader::kMaxApps);
-  if (!appCount) { ShowStatusAction::show("No EMV app", 1400); dev.deactivate(); _showMenu(); return; }
+  if (!appCount) {
+    delete[] rx; delete[] apps;
+    ShowStatusAction::show("No EMV app", 1400); dev.deactivate(); _showMenu(); return;
+  }
 
   String pan, expiry, appName, brand, aidHex;
   EmvReader::CardInfo info;
   for (uint8_t i = 0; i < appCount && !pan.length(); ++i) {
     const size_t selLen = EmvReader::buildSelectAid(apps[i], apdu);
-    if (!selLen || !xfer(apdu, selLen, rx, rn)) continue;
+    if (!selLen || !xfer(apdu, selLen, rn)) continue;
     EmvReader::SelectedApplication sel;
     EmvReader::parseSelectAid(rx, rn, sel);
     uint8_t gpo[160];
     const size_t gpoLen = EmvReader::buildGpo(sel, gpo, sizeof(gpo));
-    if (!gpoLen || !xfer(gpo, gpoLen, rx, rn)) continue;
+    if (!gpoLen || !xfer(gpo, gpoLen, rn)) continue;
     EmvReader::GpoResult gpoRes;
     if (!EmvReader::parseGpo(rx, rn, gpoRes)) continue;
     EmvReader::findCardInfo(rx, rn - 2, info);
@@ -5351,7 +5374,7 @@ void ST25R3916Screen::_readEmv() {
       for (uint8_t rec = first; rec <= last && rec <= first + 8; ++rec) {
         uint8_t rr[5];
         if (!EmvReader::buildReadRecord(rec, sfi, rr)) break;
-        if (!xfer(rr, 5, rx, rn) || rn < 2 || rx[rn - 2] != 0x90) continue;
+        if (!xfer(rr, 5, rn) || rn < 2 || rx[rn - 2] != 0x90) continue;
         EmvReader::findCardInfo(rx, rn - 2, info);
       }
     }
@@ -5367,11 +5390,12 @@ void ST25R3916Screen::_readEmv() {
         else if (aid[4] == 0x65) brand = "JCB";
       }
       uint8_t gd[5] = {0x80, 0xCA, 0x9F, 0x36, 0x00};
-      if (xfer(gd, 5, rx, rn)) EmvReader::findCardInfo(rx, rn - 2, info);
+      if (xfer(gd, 5, rn)) EmvReader::findCardInfo(rx, rn - 2, info);
       gd[3] = 0x17;
-      if (xfer(gd, 5, rx, rn)) EmvReader::findCardInfo(rx, rn - 2, info);
+      if (xfer(gd, 5, rn)) EmvReader::findCardInfo(rx, rn - 2, info);
     }
   }
+  delete[] rx; delete[] apps;
   dev.deactivate();
   if (!pan.length()) { ShowStatusAction::show("No EMV data", 1400); _showMenu(); return; }
 
