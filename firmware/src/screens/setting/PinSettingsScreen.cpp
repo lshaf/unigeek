@@ -9,28 +9,8 @@
 void PinSettingsScreen::onInit() {
   _itemCount = 0;
 
-  _items[_itemCount] = {"GPS TX Pin", ""};
-  _map[_itemCount] = PIN_GPS_TX;
-  _itemCount++;
-
-  _items[_itemCount] = {"GPS RX Pin", ""};
-  _map[_itemCount] = PIN_GPS_RX;
-  _itemCount++;
-
-  _items[_itemCount] = {"GPS Baud Rate", ""};
-  _map[_itemCount] = PIN_GPS_BAUD;
-  _itemCount++;
-
-  if (Uni.ExI2C) {
-    _items[_itemCount] = {"External SDA", ""};
-    _map[_itemCount] = PIN_EXT_SDA;
-    _itemCount++;
-
-    _items[_itemCount] = {"External SCL", ""};
-    _map[_itemCount] = PIN_EXT_SCL;
-    _itemCount++;
-  }
-
+  // Items are listed alphabetically by label. Behavior keys off _map, not the
+  // row position, so _refresh() and onItemSelected() need no matching order.
   _items[_itemCount] = {"CC1101 CS Pin", ""};
   _map[_itemCount] = PIN_CC1101_CS;
   _itemCount++;
@@ -47,6 +27,42 @@ void PinSettingsScreen::onInit() {
   _map[_itemCount] = PIN_CC1101_SW1;
   _itemCount++;
 
+  if (Uni.ExI2C) {
+    _items[_itemCount] = {"External SCL", ""};
+    _map[_itemCount] = PIN_EXT_SCL;
+    _itemCount++;
+
+    _items[_itemCount] = {"External SDA", ""};
+    _map[_itemCount] = PIN_EXT_SDA;
+    _itemCount++;
+  }
+
+  _items[_itemCount] = {"GPS Baud Rate", ""};
+  _map[_itemCount] = PIN_GPS_BAUD;
+  _itemCount++;
+
+  _items[_itemCount] = {"GPS RX Pin", ""};
+  _map[_itemCount] = PIN_GPS_RX;
+  _itemCount++;
+
+  _items[_itemCount] = {"GPS TX Pin", ""};
+  _map[_itemCount] = PIN_GPS_TX;
+  _itemCount++;
+
+#ifdef GROVE_5V_OUTPUT
+  _items[_itemCount] = {"Grove 5V", ""};
+  _map[_itemCount] = PIN_GROVE_5V;
+  _itemCount++;
+#endif
+
+  _items[_itemCount] = {"IR RX Pin", ""};
+  _map[_itemCount] = PIN_IR_RX;
+  _itemCount++;
+
+  _items[_itemCount] = {"IR TX Pin", ""};
+  _map[_itemCount] = PIN_IR_TX;
+  _itemCount++;
+
   _items[_itemCount] = {"NRF24 CE Pin", ""};
   _map[_itemCount] = PIN_NRF24_CE;
   _itemCount++;
@@ -55,31 +71,17 @@ void PinSettingsScreen::onInit() {
   _map[_itemCount] = PIN_NRF24_CSN;
   _itemCount++;
 
-  _items[_itemCount] = {"PN532 TX Pin", ""};
-  _map[_itemCount] = PIN_PN532_TX;
+  _items[_itemCount] = {"PN532 Baud Rate", ""};
+  _map[_itemCount] = PIN_PN532_BAUD;
   _itemCount++;
 
   _items[_itemCount] = {"PN532 RX Pin", ""};
   _map[_itemCount] = PIN_PN532_RX;
   _itemCount++;
 
-  _items[_itemCount] = {"PN532 Baud Rate", ""};
-  _map[_itemCount] = PIN_PN532_BAUD;
+  _items[_itemCount] = {"PN532 TX Pin", ""};
+  _map[_itemCount] = PIN_PN532_TX;
   _itemCount++;
-
-  _items[_itemCount] = {"IR TX Pin", ""};
-  _map[_itemCount] = PIN_IR_TX;
-  _itemCount++;
-
-  _items[_itemCount] = {"IR RX Pin", ""};
-  _map[_itemCount] = PIN_IR_RX;
-  _itemCount++;
-
-#ifdef GROVE_5V_OUTPUT
-  _items[_itemCount] = {"Grove 5V", ""};
-  _map[_itemCount] = PIN_GROVE_5V;
-  _itemCount++;
-#endif
 
   setItems(_items, _itemCount);
   _refresh();
