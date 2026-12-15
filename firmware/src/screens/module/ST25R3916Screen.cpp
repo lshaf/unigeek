@@ -10,6 +10,7 @@
 #include "ui/actions/InputTextAction.h"
 #include "ui/actions/InputNumberAction.h"
 #include "core/ConfigManager.h"
+#include "core/PinConfigManager.h"
 #include "ui/views/ProgressView.h"
 #include "ui/views/DictionaryKeyProgressView.h"
 #include "ui/views/DictionaryDiscoverySummary.h"
@@ -81,6 +82,14 @@ static bool st25Begin(ST25R3916Backend& dev, ST25R3916Screen::Interface interfac
     // Boards with a single I2C bus (T-Embed QWIIC/Grove) leave ExI2C null and
     // put that bus on InI2C. The module is on that bus; don't report it missing.
     TwoWire* bus = Uni.ExI2C ? Uni.ExI2C : Uni.InI2C;
+    // On a board with a separate external bus, honor the Settings > Pin
+    // ext_sda/ext_scl (same as PN532 I2C and MFRC522). The single-bus fallback
+    // (InI2C) has fixed pins shared with on-board devices, so leave it as is.
+    if (bus == Uni.ExI2C) {
+      int sda = PinConfig.getInt(PIN_CONFIG_EXT_SDA, PIN_CONFIG_EXT_SDA_DEFAULT);
+      int scl = PinConfig.getInt(PIN_CONFIG_EXT_SCL, PIN_CONFIG_EXT_SCL_DEFAULT);
+      bus->begin(sda, scl);
+    }
     return dev.beginI2C(bus, kSt25I2cAddr);
   }
 #if defined(DEVICE_HAS_ST25R3916)
