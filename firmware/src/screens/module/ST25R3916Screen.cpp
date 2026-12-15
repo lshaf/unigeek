@@ -5344,12 +5344,22 @@ void ST25R3916Screen::_readEmv() {
   if (!tag.isoDep) { ShowStatusAction::show("Not an EMV card", 1400); dev.deactivate(); _showMenu(); return; }
 
   // These used to live on the stack. On the T-Embed that overflowed and reset.
-  uint8_t* rx = new (std::nothrow) uint8_t[256];
-  auto* apps = new (std::nothrow) EmvReader::Application[EmvReader::kMaxApps];
-  if (!rx || !apps) {
-    delete[] rx; delete[] apps;
+  // Keep every large EMV buffer in one heap block so the stack stays shallow
+  // through the RFAL ISO-DEP calls below.
+  struct EmvScratch {
+    uint8_t rx[256];
+    uint8_t gpo[160];
+    EmvReader::Application apps[EmvReader::kMaxApps];
+    EmvReader::SelectedApplication sel;
+    EmvReader::GpoResult gpoRes;
+    EmvReader::CardInfo info;
+  };
+  auto* s = new (std::nothrow) EmvScratch();
+  if (!s) {
     ShowStatusAction::show("Out of memory", 1400); dev.deactivate(); _showMenu(); return;
   }
+  uint8_t* rx = s->rx;
+  auto* apps = s->apps;
 
   auto xfer = [&](const uint8_t* tx, size_t n, size_t& rn) -> bool {
     rn = 0; return dev.isoDepTransceive(tx, n, rx, 256, rn, 800) && rn >= 2;
@@ -5358,27 +5368,27 @@ void ST25R3916Screen::_readEmv() {
   uint8_t apdu[22]; size_t rn = 0;
   const size_t ppseLen = EmvReader::buildSelectPpse(apdu);
   if (!xfer(apdu, ppseLen, rn)) {
-    delete[] rx; delete[] apps;
+    delete s;
     ShowStatusAction::show("PPSE failed", 1400); dev.deactivate(); _showMenu(); return;
   }
 
   const uint8_t appCount = EmvReader::parsePpse(rx, rn, apps, EmvReader::kMaxApps);
   if (!appCount) {
-    delete[] rx; delete[] apps;
+    delete s;
     ShowStatusAction::show("No EMV app", 1400); dev.deactivate(); _showMenu(); return;
   }
 
   String pan, expiry, appName, brand, aidHex;
-  EmvReader::CardInfo info;
+  EmvReader::CardInfo& info = s->info;
   for (uint8_t i = 0; i < appCount && !pan.length(); ++i) {
     const size_t selLen = EmvReader::buildSelectAid(apps[i], apdu);
     if (!selLen || !xfer(apdu, selLen, rn)) continue;
-    EmvReader::SelectedApplication sel;
+    EmvReader::SelectedApplication& sel = (s->sel = EmvReader::SelectedApplication{});
     EmvReader::parseSelectAid(rx, rn, sel);
-    uint8_t gpo[160];
+    uint8_t (&gpo)[160] = s->gpo;
     const size_t gpoLen = EmvReader::buildGpo(sel, gpo, sizeof(gpo));
     if (!gpoLen || !xfer(gpo, gpoLen, rn)) continue;
-    EmvReader::GpoResult gpoRes;
+    EmvReader::GpoResult& gpoRes = (s->gpoRes = EmvReader::GpoResult{});
     if (!EmvReader::parseGpo(rx, rn, gpoRes)) continue;
     EmvReader::findCardInfo(rx, rn - 2, info);
     for (uint8_t a = 0; a + 3 < gpoRes.aflLen && !info.pan.length(); a += 4) {
@@ -5409,7 +5419,7 @@ void ST25R3916Screen::_readEmv() {
       if (xfer(gd, 5, rn)) EmvReader::findCardInfo(rx, rn - 2, info);
     }
   }
-  delete[] rx; delete[] apps;
+  delete s;
   dev.deactivate();
   if (!pan.length()) { ShowStatusAction::show("No EMV data", 1400); _showMenu(); return; }
 
