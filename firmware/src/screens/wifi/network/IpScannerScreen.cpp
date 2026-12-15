@@ -182,13 +182,19 @@ void IpScannerScreen::_scanIP() {
   int nh = Achievement.inc("wifi_ip_host_found");
   if (nh == 1) Achievement.unlock("wifi_ip_host_found");
 
-  // Right-aligned secondary text: the hostname when resolved, otherwise the
-  // vendor (filled in asynchronously by _pumpVendors, left blank until then).
+  // Right-aligned secondary text: "Gateway" for the default gateway, else the
+  // hostname when resolved, else the vendor (filled in by _pumpVendors).
+  char gwStr[16] = {};
+  { IPAddress gw = WiFi.gatewayIP(); if (gw) strncpy(gwStr, gw.toString().c_str(), sizeof(gwStr) - 1); }
   _vendorPending = -1;
   for (uint8_t i = 0; i < _foundCount; i++) {
     _vendorText[i][0] = '\0';
+    const bool isGw = gwStr[0] && strcmp(_foundIPs[i].ip, gwStr) == 0;
     const bool hasHost = _foundIPs[i].hostname[0] != '\0';
-    if (hasHost) {
+    if (isGw) {
+      strncpy(_vendorText[i], "Gateway", sizeof(_vendorText[i]) - 1);  // like Monitor Hosts
+      _vendorDone[i] = true;
+    } else if (hasHost) {
       _vendorDone[i] = true;  // hostname shown; no vendor needed
     } else if (!_foundIPs[i].hasMac) {
       strncpy(_vendorText[i], "Unknown", sizeof(_vendorText[i]) - 1);  // no MAC to resolve
@@ -200,7 +206,7 @@ void IpScannerScreen::_scanIP() {
     } else {
       _vendorDone[i] = false;  // resolve asynchronously; blank until then
     }
-    const char* sub = hasHost ? _foundIPs[i].hostname : _vendorText[i];
+    const char* sub = (hasHost && !isGw) ? _foundIPs[i].hostname : _vendorText[i];
     _foundItems[i] = {_foundIPs[i].ip, sub};
   }
 
