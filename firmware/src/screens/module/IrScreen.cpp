@@ -282,6 +282,7 @@ void IrScreen::onItemSelected(uint8_t index) {
 
       String content = IrUtil::saveToString(_captured, _capturedCount);
       String path = String(kRootPath) + "/" + filename + ".ir";
+      render();  // the name popup blanked the screen; restore the frame behind the status box
       Uni.Storage->makeDir(kRootPath);
       if (Uni.Storage->writeFile(path.c_str(), content.c_str())) {
         ShowStatusAction::show("Saved");
