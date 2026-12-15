@@ -18,6 +18,10 @@ void PowerMenuScreen::onInit()
   _count++;
 #endif
 
+  _items[_count]   = {"Reboot"};
+  _actions[_count] = ACTION_REBOOT;
+  _count++;
+
 #ifdef DEVICE_HAS_POWER_OFF
   _items[_count]   = {"Power Off"};
   _actions[_count] = ACTION_POWER_OFF;
@@ -51,6 +55,10 @@ void PowerMenuScreen::onItemSelected(uint8_t index)
 
     case ACTION_POWER_OFF:
       Uni.Power.powerOff();
+      break;
+
+    case ACTION_REBOOT:
+      ESP.restart();
       break;
   }
 }
