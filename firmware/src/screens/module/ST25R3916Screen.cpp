@@ -4841,6 +4841,11 @@ void ST25R3916Screen::_runDetectMagic() {
   _magicUiPhase = MAGIC_SCANNING;
   ProgressView::init();
   ProgressView::progress("Scanning...", 0);
+  // st25WaitForTag left the tag activated; _detectMagicType runs its own
+  // discovery, which RFAL rejects while still activated, so it would find
+  // nothing and report "Magic not detected". Deactivate first for a clean
+  // re-discovery — the same thing the MFC info path does before this call.
+  dev.deactivate();
   const MagicCardType mt = _detectMagicType(dev, [](uint8_t p) { ProgressView::progress("Scanning...", p); });
   ProgressView::finish();
   _magicResult = mt == MagicCardType::GEN1A ? "Gen1A" :
