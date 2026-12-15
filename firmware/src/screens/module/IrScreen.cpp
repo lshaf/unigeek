@@ -141,6 +141,16 @@ void IrScreen::onUpdate() {
 
 void IrScreen::onRender() {
   ListScreen::onRender();
+  // While receiving with nothing captured yet the list is empty, so show a
+  // prompt (like the NFC "Waiting for tag..."). Once a signal is captured the
+  // list takes over and keeps growing as more arrive.
+  if (_state == STATE_RECEIVING && _capturedCount == 0) {
+    auto& lcd = Uni.Lcd;
+    lcd.setTextColor(TFT_WHITE, TFT_BLACK);
+    lcd.setTextDatum(MC_DATUM);
+    lcd.drawString("Waiting for signal...", bodyX() + bodyW() / 2, bodyY() + bodyH() / 2);
+    lcd.setTextDatum(TL_DATUM);
+  }
 }
 
 void IrScreen::onBack() {
