@@ -180,6 +180,35 @@ public:
     _data[key] = value;
   }
 
+  // Fill in any key not already present with its compile-time default. Returns
+  // true if anything was added, so the caller can persist it. This recreates
+  // /unigeek/pin_config when it is missing (e.g. deleted) and backfills keys
+  // added in newer firmware, without touching values the user has changed.
+  bool seedMissingDefaults() {
+    bool added = false;
+    auto def = [&](const char* k, const String& v) {
+      if (_data.find(k) == _data.end()) { _data[k] = v; added = true; }
+    };
+    def(PIN_CONFIG_EXT_SDA,     PIN_CONFIG_EXT_SDA_DEFAULT);
+    def(PIN_CONFIG_EXT_SCL,     PIN_CONFIG_EXT_SCL_DEFAULT);
+    def(PIN_CONFIG_IR_TX,       PIN_CONFIG_IR_TX_DEFAULT);
+    def(PIN_CONFIG_IR_RX,       PIN_CONFIG_IR_RX_DEFAULT);
+    def(PIN_CONFIG_CC1101_CS,   PIN_CONFIG_CC1101_CS_DEFAULT);
+    def(PIN_CONFIG_CC1101_GDO0, PIN_CONFIG_CC1101_GDO0_DEFAULT);
+    def(PIN_CONFIG_CC1101_SW0,  PIN_CONFIG_CC1101_SW0_DEFAULT);
+    def(PIN_CONFIG_CC1101_SW1,  PIN_CONFIG_CC1101_SW1_DEFAULT);
+    def(PIN_CONFIG_NRF24_CE,    PIN_CONFIG_NRF24_CE_DEFAULT);
+    def(PIN_CONFIG_NRF24_CSN,   PIN_CONFIG_NRF24_CSN_DEFAULT);
+    def(PIN_CONFIG_GPS_TX,      PIN_CONFIG_GPS_TX_DEFAULT);
+    def(PIN_CONFIG_GPS_RX,      PIN_CONFIG_GPS_RX_DEFAULT);
+    def(PIN_CONFIG_GPS_BAUD,    PIN_CONFIG_GPS_BAUD_DEFAULT);
+    def(PIN_CONFIG_PN532_TX,    PIN_CONFIG_PN532_TX_DEFAULT);
+    def(PIN_CONFIG_PN532_RX,    PIN_CONFIG_PN532_RX_DEFAULT);
+    def(PIN_CONFIG_PN532_BAUD,  PIN_CONFIG_PN532_BAUD_DEFAULT);
+    def(PIN_CONFIG_GROVE_5V,    PIN_CONFIG_GROVE_5V_DEFAULT);
+    return added;
+  }
+
   PinConfigManager(const PinConfigManager&)            = delete;
   PinConfigManager& operator=(const PinConfigManager&) = delete;
 
