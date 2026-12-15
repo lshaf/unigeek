@@ -49,7 +49,7 @@ static uint32_t s_gatewayIp = 0;      // which target, if any, is the gateway ->
 // prepare phase (resolving targets, poisoning). Cleared once packets flow, so
 // they scroll away on their own. One small ring, text only.
 static constexpr uint8_t STATUS_LINES = 8;
-static char    s_status[STATUS_LINES][40];
+static char    s_status[STATUS_LINES][48];  // fits "Tn <ip> <mac> (gateway)"
 static uint8_t s_statusCount = 0;
 static bool    s_prepDone = false;    // targets resolved and poisoning started
 static void statusLog(const char* line) {
@@ -586,8 +586,11 @@ void NetworkMitmScreen::_stop(const char* reason) {
   _state      = STATE_MENU;
 
   char buf[64];
-  snprintf(buf, sizeof(buf), "%s - %lu frames",
-           reason ? reason : "Stopped", (unsigned long)_pcap.frames());
+  if (_cut)  // NetCut does not capture, so a frame count is meaningless here
+    snprintf(buf, sizeof(buf), "%s", reason ? reason : "Stopped");
+  else
+    snprintf(buf, sizeof(buf), "%s - %lu frames",
+             reason ? reason : "Stopped", (unsigned long)_pcap.frames());
   ShowStatusAction::show(buf, 2000);
 }
 
@@ -606,11 +609,11 @@ void NetworkMitmScreen::_pollPrepare() {
     const bool isGw = _arp.gatewayKnown() && _targets[i] == _arp.gatewayIp();
     if (isGw && _arp.gatewayKnown()) {
       char mac[18]; _fmtMac(_arp.gatewayMac(), mac, sizeof(mac));
-      char l[40]; snprintf(l, sizeof(l), "T%u %s (gateway)", i + 1, mac);
+      char l[48]; snprintf(l, sizeof(l), "T%u %s %s (gateway)", i + 1, _targetText[i], mac);
       statusLog(l); _prepLogged[i] = true;
     } else if (t) {
       char mac[18]; _fmtMac(t->mac, mac, sizeof(mac));
-      char l[40]; snprintf(l, sizeof(l), "T%u %s", i + 1, mac);
+      char l[48]; snprintf(l, sizeof(l), "T%u %s %s", i + 1, _targetText[i], mac);
       statusLog(l); _prepLogged[i] = true;
     }
   }
