@@ -362,6 +362,10 @@ void NetworkHostMonitorScreen::_openOptions() {
   t.ip     = h.ip;
   t.hasMac = h.hasMac;
   if (h.hasMac) memcpy(t.mac, h.mac, 6);
+  // How long this host has been seen since the monitor opened (see IpScanner
+  // Details "Active for"). Meaningful here because firstSeen is stable, unlike
+  // the poller-driven lastSeen.
+  t.activeForMs = (long)(millis() - h.firstSeen);
   // Monitor Hosts runs an active (STA) discovery, so there is no capture to
   // pause before launching a child action.
   if (!NetworkHostActions::openOptions(t)) _drawList();

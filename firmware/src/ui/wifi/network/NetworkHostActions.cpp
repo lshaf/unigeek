@@ -119,7 +119,8 @@ bool NetworkHostActions::openOptions(const HostTarget& t,
   if (strcmp(choice, "details") == 0) {
     leave();
     auto* d = new IpScannerDetailsScreen();
-    d->configure(ip, t.name, macKnown ? mac : nullptr);
+    d->configure(ip, t.name, macKnown ? mac : nullptr,
+                 t.activeForMs < 0 ? -1 : t.activeForMs / 1000);
     Screen.push(d);
     return true;
   }

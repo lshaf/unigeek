@@ -10,7 +10,11 @@ class IpScannerDetailsScreen : public BaseScreen {
 public:
   const char* title() override { return "Device Details"; }
 
-  void configure(const char* ip, const char* hostname, const uint8_t* mac) {
+  // activeForSecs >= 0 adds an "Active for" row (how long the host has been seen
+  // this session); pass < 0 to hide it. Only the live Monitor Hosts passes it —
+  // a one-shot IP scan has no first-seen time, so it leaves the row off.
+  void configure(const char* ip, const char* hostname, const uint8_t* mac,
+                 long activeForSecs = -1) {
     _ip = ip ? ip : "Unknown";
     _hostname = hostname && hostname[0] ? hostname : "Unknown";
     _hasMac = mac != nullptr;
@@ -27,15 +31,21 @@ public:
     // WiFi Details screen: say so instead of looking it up.
     _random = _hasMac && (_macBytes[0] & 0x02);
     _rows[2] = {"MAC Address", _mac};
-    _rows[3] = {"Vendor", !_hasMac ? "Unknown" : _random ? "Random MAC" : "Looking up..."};
-    _count = 4;
+    uint8_t n = 3;
+    if (activeForSecs >= 0) {
+      _activeFor = _durStr((unsigned long)activeForSecs);
+      _rows[n++] = {"Active for", _activeFor};
+    }
+    _vendorRow = n;
+    _rows[n] = {"Vendor", !_hasMac ? "Unknown" : _random ? "Random MAC" : "Looking up..."};
+    _count = n + 1;
   }
 
   void onInit() override {
     _list.setRows(_rows, _count);
     _list.resetScroll();
     if (_hasMac && !_random && !VendorResolver::instance().request(_macBytes))
-      _rows[3].value = "Unknown";
+      _rows[_vendorRow].value = "Unknown";
   }
   void onRender() override { _list.render(bodyX(), bodyY(), bodyW(), bodyH()); }
   void onUpdate() override {
@@ -57,8 +67,8 @@ public:
 private:
   // Vendor is the last field. Extra rows show the rest of long names.
   void _setVendorName(const String& name) {
-    _count = 4;
-    _rows[3].value = name;
+    _count = _vendorRow + 1;
+    _rows[_vendorRow].value = name;
     if (name == "Unknown" || name == "Looking up..." || name.isEmpty()) {
       _list.setRows(_rows, _count);
       return;
@@ -75,7 +85,7 @@ private:
 
     String remaining = name;
     int width = firstWidth;
-    uint8_t row = 3;
+    uint8_t row = _vendorRow;
     while (remaining.length() && row < MAX_ROWS) {
       int end = 0;
       int lastSpace = -1;
@@ -102,12 +112,22 @@ private:
     _list.setRows(_rows, _count);
   }
 
+  // Compact duration label: "45s" / "12m" / "1h03m".
+  static String _durStr(unsigned long s) {
+    char b[16];
+    if (s < 60)        snprintf(b, sizeof(b), "%lus", s);
+    else if (s < 3600) snprintf(b, sizeof(b), "%lum", s / 60);
+    else               snprintf(b, sizeof(b), "%luh%02lum", s / 3600, (s % 3600) / 60);
+    return String(b);
+  }
+
   bool _hasMac = false;
   bool _random = false;
   uint8_t _macBytes[6] = {};
-  String _ip, _hostname, _mac;
+  String _ip, _hostname, _mac, _activeFor;
   static constexpr uint8_t MAX_ROWS = 16;
   uint8_t _count = 4;
+  uint8_t _vendorRow = 3;
   ScrollListView::Row _rows[MAX_ROWS] = {};
   ScrollListView _list;
 };

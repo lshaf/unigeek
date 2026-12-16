@@ -16,6 +16,8 @@ struct HostTarget {
   bool        hasMac = false;
   uint8_t     mac[6] = {};
   const char* name = nullptr;   // hostname/label, optional (shown in Details)
+  long        activeForMs = -1; // ms since first seen this session; <0 = unknown
+                                // (set by the live Monitor Hosts; IP scan omits it)
 };
 
 namespace NetworkHostActions {
