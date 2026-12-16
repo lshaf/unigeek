@@ -1009,9 +1009,14 @@ void WifiTrafficAnalyzerScreen::_openSelectedDetails()
   } else {
     if (_clientSelected >= _frozenClientCount) { delete details; return; }
     const auto& client = _frozenClients[_clientOrder[_clientSelected]];
+    // Last seen is only honest when locked to the AP's channel (client monitor);
+    // under the hopping Traffic Analyzer the age tracks hop timing, so hide it.
+    const long ageS = _entryMode == ENTRY_AP_CLIENTS
+                        ? (long)((millis() - client.lastSeen) / 1000UL) : -1;
     details->configureClient(client.mac, client.rssi, _detailChannel,
                              client.packets, _selectedBssid, _selectedSsid,
-                             _entryMode == ENTRY_AP_CLIENTS ? nullptr : "Packets");
+                             _entryMode == ENTRY_AP_CLIENTS ? nullptr : "Packets",
+                             ageS);
   }
   // Preserve the paused monitor and selected row while the details are open.
   _active = nullptr;

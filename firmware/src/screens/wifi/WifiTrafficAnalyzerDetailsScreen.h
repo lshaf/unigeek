@@ -35,9 +35,12 @@ public:
 
   // apSsid: nullptr = not known (shown "Unknown"), "" = hidden network.
   // countLabel names what packets counts (Watchcat counts "Frames").
+  // secondsAgo >= 0 adds a "Last seen" row; pass < 0 to hide it. Only meaningful
+  // when the radio is locked to one channel (AP client monitor); under channel
+  // hopping the age reflects hop timing, so the caller passes < 0 there.
   void configureClient(const uint8_t* mac, int rssi, uint8_t channel,
                        uint32_t packets, const uint8_t* apBssid, const char* apSsid,
-                       const char* countLabel = "Packets") {
+                       const char* countLabel = "Packets", long secondsAgo = -1) {
     _client = true;
     _lookupVendor = true;
     memcpy(_stationMac, mac, 6);
@@ -52,6 +55,10 @@ public:
     _rows[n++] = {"RSSI", _rssi};
     _rows[n++] = {"Channel", _channel};
     if (countLabel) _rows[n++] = {countLabel, _packets};  // null hides the packet count
+    if (secondsAgo >= 0) {
+      _lastSeen = secondsAgo == 0 ? String("just now") : _agoStr((unsigned long)secondsAgo);
+      _rows[n++] = {"Last seen", _lastSeen};
+    }
     _rows[n++] = {"AP BSSID", _apMac};
     _rows[n++] = {"AP SSID", _ssid};
     _rows[n] = {"Vendor", "Looking up..."};
@@ -270,6 +277,14 @@ private:
     _list.setRows(_rows, _count);
   }
 
+  // Compact "time since" label: "42s ago" / "7m ago" / "2h ago".
+  static String _agoStr(unsigned long s) {
+    char b[16];
+    if (s < 60)        snprintf(b, sizeof(b), "%lus ago", s);
+    else if (s < 3600) snprintf(b, sizeof(b), "%lum ago", s / 60);
+    else               snprintf(b, sizeof(b), "%luh ago", s / 3600);
+    return String(b);
+  }
   static void _setMac(String& out, const uint8_t* mac) {
     char buf[18];
     snprintf(buf, sizeof(buf), "%02X:%02X:%02X:%02X:%02X:%02X",
