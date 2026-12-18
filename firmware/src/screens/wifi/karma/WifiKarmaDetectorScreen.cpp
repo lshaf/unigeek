@@ -161,9 +161,11 @@ void WifiKarmaDetectorScreen::_openOptions()
   memcpy(target.bssid, _hitBssid, 6);
   strncpy(target.ssid, _fakeSSID, sizeof(target.ssid) - 1);
 
+  // The Karma responder is addressed as an AP, so offer the full AP attack set.
   const auto action = WifiTargetActions::choose(
-      WifiTargetActions::DETAILS | WifiTargetActions::MONITOR |
-      WifiTargetActions::SNIFFER | WifiTargetActions::FOX_HUNT);
+      WifiTargetActions::DETAILS | WifiTargetActions::MONITOR | WifiTargetActions::SNIFFER |
+      WifiTargetActions::FOX_HUNT | WifiTargetActions::DEAUTH | WifiTargetActions::CSA |
+      WifiTargetActions::QUIET_DOS);
   if (action == WifiTargetActions::NONE) { render(); return; }
 
   _stopScan();  // hand the radio over; onRestore() takes it back
