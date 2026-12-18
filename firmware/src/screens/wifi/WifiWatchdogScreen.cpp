@@ -1174,9 +1174,12 @@ void WifiWatchdogScreen::_openOptions()
 
   WifiTarget target;
   if (!_selectedTarget(target)) return;
+  // Watchdog targets are APs (deauth victim, flood BSSID, evil-twin AP), so
+  // offer the full AP attack set, matching the Scanner.
   const auto action = WifiTargetActions::choose(
-      WifiTargetActions::DETAILS | WifiTargetActions::MONITOR |
-      WifiTargetActions::SNIFFER | WifiTargetActions::FOX_HUNT | WifiTargetActions::CSA);
+      WifiTargetActions::DETAILS | WifiTargetActions::MONITOR | WifiTargetActions::SNIFFER |
+      WifiTargetActions::FOX_HUNT | WifiTargetActions::DEAUTH | WifiTargetActions::CSA |
+      WifiTargetActions::QUIET_DOS);
   if (action == WifiTargetActions::NONE) { render(); return; }
   if (action == WifiTargetActions::DETAILS) { _openSelectedDetails(); return; }
   _actionOpen = true;
