@@ -857,10 +857,11 @@ void WifiWatchcatScreen::_openOptions()
 {
   WifiTarget target;
   if (!_selectedTarget(target)) return;
-  uint8_t allowed = WifiTargetActions::DETAILS | WifiTargetActions::FOX_HUNT;
+  uint16_t allowed = WifiTargetActions::DETAILS | WifiTargetActions::FOX_HUNT;
   if (_view != VIEW_PROBES)
     allowed |= WifiTargetActions::MONITOR | WifiTargetActions::SNIFFER |
-               WifiTargetActions::FOX_HUNT_AP | WifiTargetActions::CSA;
+               WifiTargetActions::FOX_HUNT_AP | WifiTargetActions::DEAUTH |
+               WifiTargetActions::CSA;
 
   const auto action = WifiTargetActions::choose(allowed);
   if (action == WifiTargetActions::NONE) { render(); return; }

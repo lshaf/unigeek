@@ -169,16 +169,23 @@ void WifiTrafficAnalyzerScreen::_captureCb(void* buf, wifi_promiscuous_pkt_type_
     return;
   }
   _pktCounter.fetch_add(1, std::memory_order_relaxed);
-  // In client view, only count frames with an unambiguous AP/client pair.
+  // Client view: register the selected AP's stations the same way the Scanner's
+  // client view does -- from data AND management frames (association/auth/action),
+  // in either direction -- so an associated but idle station shows up (with 0 data
+  // packets) instead of being invisible. Beacons/probe responses are AP
+  // announcements; probe requests carry a broadcast BSSID (already dropped above),
+  // so only frames tied to this AP reach here.
   if (self->_view == CLIENTS || self->_view == CLIENT_PAUSED) {
+    if (memcmp(bssid, self->_selectedBssid, 6)) return;
+    if (type == WIFI_PKT_MGMT && (subtype == 8 || subtype == 5)) return;
+    const bool toDS = (f[1] & 1) != 0, fromDS = (f[1] & 2) != 0;
     const uint8_t* client = nullptr;
-    if (type == WIFI_PKT_DATA) {
-      const bool toDS = (f[1] & 1) != 0, fromDS = (f[1] & 2) != 0;
-      if (toDS && !fromDS) client = f + 10;       // transmitter station
-      else if (!toDS && fromDS) client = f + 4;  // receiver station
-      // Non-DS and WDS frames are not reliably attributable to a client.
-    }
-    if (!client || (client[0] & 1) || memcmp(bssid, self->_selectedBssid, 6)) return;
+    if (toDS && !fromDS)       client = f + 10;   // STA -> AP (transmitter)
+    else if (!toDS && fromDS)  client = f + 4;    // AP -> STA (receiver)
+    else if (!toDS && !fromDS) client = f + 10;   // mgmt / IBSS: source address
+    // WDS (toDS && fromDS) uses a 4-address header and is left unattributed.
+    if (!client || (client[0] & 1) || !memcmp(client, self->_selectedBssid, 6)) return;
+    const bool isData = (type == WIFI_PKT_DATA);
     const uint32_t nowMs = millis();
     portENTER_CRITICAL(&self->_apMux);
     int ci = -1;
@@ -190,7 +197,7 @@ void WifiTrafficAnalyzerScreen::_captureCb(void* buf, wifi_promiscuous_pkt_type_
       self->_clients[ci].packets = 0;  // a slot may be reused after aging
     }
     if (ci >= 0) {
-      ++self->_clients[ci].packets;
+      if (isData) ++self->_clients[ci].packets;  // "pkts" stays a data-traffic count
       self->_clients[ci].rssi = pkt->rx_ctrl.rssi;
       self->_clients[ci].lastSeen = nowMs;
     }
@@ -953,9 +960,13 @@ void WifiTrafficAnalyzerScreen::_openOptions()
 
   WifiTarget target;
   if (!_selectedTarget(target)) return;
-  const auto action = WifiTargetActions::choose(
-      WifiTargetActions::DETAILS | WifiTargetActions::MONITOR | WifiTargetActions::SNIFFER |
-      WifiTargetActions::FOX_HUNT | WifiTargetActions::DEAUTH | WifiTargetActions::CSA);
+  uint16_t allowed = WifiTargetActions::DETAILS | WifiTargetActions::MONITOR |
+                     WifiTargetActions::SNIFFER | WifiTargetActions::FOX_HUNT |
+                     WifiTargetActions::DEAUTH | WifiTargetActions::CSA;
+  // AP target: add the AP-only Quiet DoS. Connect and Monitor Clients are left
+  // out on purpose -- the Traffic Analyzer is already on this AP's client list.
+  if (!target.client) allowed |= WifiTargetActions::QUIET_DOS;
+  const auto action = WifiTargetActions::choose(allowed);
   if (action == WifiTargetActions::NONE) { render(); return; }
   if (action == WifiTargetActions::DETAILS) { _openSelectedDetails(); return; }
   _releaseRadio();
