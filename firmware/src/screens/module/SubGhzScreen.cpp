@@ -817,7 +817,7 @@ bool SubGhzScreen::_onRenderExtra() {
   // ── Status + RSSI value ─────────────────────────────────────────────────
   char line[24];
   uint16_t statCol;
-  if (!held)      { strcpy(line, "scanning...");                         statCol = TFT_DARKGREY; }
+  if (!held)      { strcpy(line, "Scanning...");                         statCol = TFT_DARKGREY; }
   else if (live)  { snprintf(line, sizeof(line), "LIVE  %d dBm", rssi);  statCol = TFT_GREEN;     }
   else            { snprintf(line, sizeof(line), "hold  %d dBm", rssi);  statCol = TFT_ORANGE;    }
   sp.setTextColor(statCol, TFT_BLACK);
