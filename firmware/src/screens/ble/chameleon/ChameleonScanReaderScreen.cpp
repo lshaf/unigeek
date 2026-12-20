@@ -1,4 +1,4 @@
-#include "ChameleonScanReaderScreen.h"
+#include "screens/ble/chameleon/ChameleonScanReaderScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "ui/actions/ShowStatusAction.h"

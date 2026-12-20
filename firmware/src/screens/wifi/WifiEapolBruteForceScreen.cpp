@@ -1,10 +1,10 @@
-#include "WifiEapolBruteForceScreen.h"
+#include "screens/wifi/WifiEapolBruteForceScreen.h"
 #include "core/Device.h"
 #include "ui/views/BrowseFileView.h"
 #include "core/ScreenManager.h"
 #include "screens/wifi/WifiMenuScreen.h"
 #include "ui/actions/ShowStatusAction.h"
-#include "utils/network/FastWpaCrack.h"
+#include "utils/wifi/FastWpaCrack.h"
 
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>

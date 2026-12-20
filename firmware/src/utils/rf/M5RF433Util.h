@@ -12,8 +12,8 @@
 
 #pragma once
 #include <Arduino.h>
-#include "CC1101Util.h"
-#include "RCSwitchUtil.h"
+#include "utils/rf/CC1101Util.h"
+#include "utils/rf/RCSwitchUtil.h"
 
 class M5RF433Util {
 public:

@@ -1,11 +1,11 @@
-#include "Ctaphid.h"
+#include "utils/webauthn/Ctaphid.h"
 
 #include <Arduino.h>
 
 #ifdef DEVICE_HAS_WEBAUTHN
 
-#include "USBFidoUtil.h"
-#include "WebAuthnLog.h"
+#include "utils/webauthn/UsbFidoUtil.h"
+#include "utils/webauthn/WebAuthnLog.h"
 
 #include <string.h>
 

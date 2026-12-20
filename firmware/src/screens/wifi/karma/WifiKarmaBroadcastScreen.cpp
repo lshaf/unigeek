@@ -1,4 +1,4 @@
-#include "WifiKarmaBroadcastScreen.h"
+#include "screens/wifi/karma/WifiKarmaBroadcastScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "ui/actions/ShowStatusAction.h"

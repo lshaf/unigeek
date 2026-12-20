@@ -1,6 +1,6 @@
 #pragma once
-#include "AchievementStorage.h"
-#include "Device.h"
+#include "core/AchievementStorage.h"
+#include "core/Device.h"
 
 // ── AchievementManager ────────────────────────────────────────────────────────
 // Singleton. Owns the full achievement catalog + all runtime state.

@@ -1,9 +1,9 @@
 #pragma once
 
 #include "ui/templates/ListScreen.h"
-#include "utils/cctv/CctvScanUtil.h"
-#include "utils/cctv/CctvStreamUtil.h"
-#include "utils/network/IpScanUtil.h"
+#include "utils/wifi/network/cctv/CctvScanUtil.h"
+#include "utils/wifi/network/cctv/CctvStreamUtil.h"
+#include "utils/wifi/network/IpScanUtil.h"
 
 class CctvSnifferScreen : public ListScreen {
 public:

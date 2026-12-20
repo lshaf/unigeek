@@ -1,7 +1,7 @@
+#include "screens/ble/chameleon/ChameleonMfuPagesScreen.h"
 #include <new>
-#include "ChameleonMfuAuthUtils.h"
-#include "ChameleonMfuPagesScreen.h"
-#include "screens/utility/NfcMemoryViewScreen.h"
+#include "ui/ble/chameleon/ChameleonMfuAuthUtil.h"
+#include "screens/utility/nfc/NfcMemoryViewScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "ui/actions/ShowStatusAction.h"
@@ -77,7 +77,7 @@ void ChameleonMfuPagesScreen::_read() {
   }
 
   uint8_t pwd[4] = {}; bool usePwd = false;
-  if (!ChameleonMfuAuthUtils::ensureForRange(c, _info, 0, _info.pages - 1, true, pwd, usePwd)) {
+  if (!ChameleonMfuAuthUtil::ensureForRange(c, _info, 0, _info.pages - 1, true, pwd, usePwd)) {
     free(_dump); _dump = nullptr;
     if (restoreMode) c.setMode(previousMode);
     _busy = false;

@@ -24,7 +24,7 @@
 #ifndef _M5PM1_H_
 #define _M5PM1_H_
 
-#include "M5PM1_i2c_compat.h"
+#include "lib/M5PM1_i2c_compat.h"
 #include <stdint.h>
 #include <stdbool.h>
 

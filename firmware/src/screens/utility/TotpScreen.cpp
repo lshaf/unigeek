@@ -1,5 +1,5 @@
+#include "screens/utility/TotpScreen.h"
 #include "ui/actions/ConfirmAction.h"
-#include "TotpScreen.h"
 #include "core/Device.h"
 #include "core/INavigation.h"
 #include "core/IStorage.h"

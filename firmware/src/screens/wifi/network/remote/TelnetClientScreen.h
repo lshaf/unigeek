@@ -1,7 +1,7 @@
 #pragma once
 
 #include "ui/templates/TerminalScreen.h"
-#include "screens/wifi/network/remote/SavedHostRows.h"
+#include "ui/wifi/network/remote/SavedHostRows.h"
 
 // Telnet Client: Telnet session to host:port (default 23). Terminal view and
 // keys come from TerminalScreen; the setup keeps only Host, Port and Connect.

@@ -1,6 +1,6 @@
+#include "screens/module/ST25R3916Screen.h"
 #include "ui/views/ScrollbarRenderer.h"
 #include "ui/components/TagPrompt.h"
-#include "ST25R3916Screen.h"
 
 #include "core/Device.h"
 #include "core/ScreenManager.h"
@@ -24,10 +24,10 @@
 #include "utils/nfc/MagicCard.h"
 #include "utils/nfc/MfcKeyStore.h"
 #include "utils/IdentityFile.h"
-#include "screens/utility/NfcMemoryViewScreen.h"
+#include "screens/utility/nfc/NfcMemoryViewScreen.h"
 #include <mbedtls/md.h>
 
-#include "utils/nfc/NFCUtility.h"
+#include "utils/nfc/NfcUtil.h"
 #include "utils/nfc/ST25R3916Backend.h"
 #include "utils/nfc/ST25R3916Experimental.h"
 
@@ -1413,7 +1413,7 @@ void ST25R3916Screen::_readMfcTag() {
   _mfcAtqa[0] = tag.atqa[0];
   _mfcAtqa[1] = tag.atqa[1];
 
-  const auto defaults = NFCUtility::getDefaultKeys();
+  const auto defaults = NfcUtil::getDefaultKeys();
   bool blockSeen[256] = {};
   uint8_t sectorKnownKey[40][6] = {};
   bool sectorKnownKeyB[40] = {};
@@ -2107,7 +2107,7 @@ bool ST25R3916Screen::_writeMfcDumpToTag() {
     ShowStatusAction::show("Tag size mismatch"); _showMfcTagMenu(); return false;
   }
 
-  const auto defaults = NFCUtility::getDefaultKeys();
+  const auto defaults = NfcUtil::getDefaultKeys();
   uint8_t keysA[40][6] = {}, keysB[40][6] = {};
   bool foundA[40] = {}, foundB[40] = {};
 
@@ -2272,7 +2272,7 @@ void ST25R3916Screen::_eraseMfcTag() {
     return;
   }
 
-  const auto defaults = NFCUtility::getDefaultKeys();
+  const auto defaults = NfcUtil::getDefaultKeys();
   uint8_t keysA[40][6] = {}, keysB[40][6] = {};
   bool foundA[40] = {}, foundB[40] = {};
 
@@ -2911,7 +2911,7 @@ bool ST25R3916Screen::_formatMfc1kNdef() {
            isMifareClassic(current.sak) && sameTag(tag, current);
   };
 
-  const auto defaults = NFCUtility::getDefaultKeys();
+  const auto defaults = NfcUtil::getDefaultKeys();
   uint8_t sectorKey[3][2][6] = {};
   bool sectorKeyValid[3][2] = {};
   uint8_t rollingKey[2][6] = {};
@@ -4977,7 +4977,7 @@ void ST25R3916Screen::_editMfcMemory() {
 
   const uint8_t sector = block < 128 ? (uint8_t)(block / 4) : (uint8_t)(32 + (block - 128) / 16);
   const uint8_t trailer = (uint8_t)(sectorFirstBlock(sector) + sectorBlockCount(sector) - 1U);
-  const auto defaults = NFCUtility::getDefaultKeys();
+  const auto defaults = NfcUtil::getDefaultKeys();
 
   auto reactivate = [&]() -> bool {
     dev.deactivate();

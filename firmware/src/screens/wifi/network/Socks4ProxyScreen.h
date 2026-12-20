@@ -2,7 +2,7 @@
 
 #include "ui/templates/BaseScreen.h"
 #include "ui/views/LogView.h"
-#include "utils/network/Socks4Proxy.h"
+#include "utils/wifi/network/Socks4Proxy.h"
 
 // SOCKS4 proxy server screen — start a tunnel on <device-ip>:1080 and watch
 // connections. Lives under WiFi → Network (requires an active STA connection).

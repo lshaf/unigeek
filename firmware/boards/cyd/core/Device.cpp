@@ -13,9 +13,9 @@
 //
 
 #include "core/Device.h"
-#include "Display.h"
-#include "Power.h"
-#include "Navigation.h"
+#include "core/Display.h"
+#include "core/Power.h"
+#include "core/Navigation.h"
 
 static DisplayImpl    display;
 static NavigationImpl navigation;

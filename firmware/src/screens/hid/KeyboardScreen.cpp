@@ -1,5 +1,5 @@
+#include "screens/hid/KeyboardScreen.h"
 #include "ui/actions/ConfirmAction.h"
-#include "KeyboardScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "core/AchievementManager.h"
@@ -9,9 +9,9 @@
 #include "ui/actions/InputTextAction.h"
 #include "ui/components/StatusBar.h"
 #ifdef DEVICE_HAS_USB_HID
-#include "utils/keyboard/USBKeyboardUtil.h"  // must come before BLEKeyboardUtil — TinyUSB hid.h enum must be processed before NimBLE HIDTypes.h macro
+#include "utils/keyboard/UsbKeyboardUtil.h"  // must come before BleKeyboardUtil — TinyUSB hid.h enum must be processed before NimBLE HIDTypes.h macro
 #endif
-#include "utils/keyboard/BLEKeyboardUtil.h"
+#include "utils/keyboard/BleKeyboardUtil.h"
 #ifdef DEVICE_HAS_USB_HID
 #include "utils/usb/UsbProfile.h"
 #endif
@@ -51,7 +51,7 @@ uint8_t fnLayerKey(char c)
 // and kAsciiMap re-adds it on the HID side, so Ctrl+Shift+C works as is.
 // Keys whose legend doesn't change with Shift (Tab, Enter, Backspace, Space,
 // and everything from the Fn layer) get Shift sent explicitly instead.
-void sendCardputerKey(HIDKeyboardUtil* kb, char c, uint8_t mods)
+void sendCardputerKey(HidKeyboardUtil* kb, char c, uint8_t mods)
 {
   uint8_t key     = (uint8_t)c;
   bool    special = false;
@@ -84,12 +84,12 @@ KeyboardScreen::KeyboardScreen(int mode) : _mode(mode)
 {
 #ifdef DEVICE_HAS_USB_HID
   if (mode == MODE_USB) {
-    _keyboard = new USBKeyboardUtil();
+    _keyboard = new UsbKeyboardUtil();
   } else {
-    _keyboard = new BLEKeyboardUtil();
+    _keyboard = new BleKeyboardUtil();
   }
 #else
-  _keyboard = new BLEKeyboardUtil();
+  _keyboard = new BleKeyboardUtil();
 #endif
 }
 
@@ -510,7 +510,7 @@ void KeyboardScreen::_handleKeyboardRelay()
     const uint8_t mods = Uni.Keyboard->keyModifiers();
 #endif
     const char c = Uni.Keyboard->getKey();
-    // HIDKeyboardUtil::press() reads bytes >= 0x80 as modifier / raw HID codes,
+    // HidKeyboardUtil::press() reads bytes >= 0x80 as modifier / raw HID codes,
     // so non-ASCII input (e.g. UTF-8 injected by the web remote) would reach the
     // host as stray Ctrl/GUI/F-key presses. Drop it.
     if ((uint8_t)c >= 0x80) continue;

@@ -1,5 +1,5 @@
+#include "screens/utility/FileHexViewerScreen.h"
 #include "ui/views/ScrollbarRenderer.h"
-#include "FileHexViewerScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "core/AchievementManager.h"

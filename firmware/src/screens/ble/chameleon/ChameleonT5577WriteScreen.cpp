@@ -1,4 +1,4 @@
-#include "ChameleonT5577WriteScreen.h"
+#include "screens/ble/chameleon/ChameleonT5577WriteScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "ui/actions/InputSelectAction.h"
@@ -6,7 +6,7 @@
 #include "ui/actions/ShowStatusAction.h"
 #include "ui/components/TagPrompt.h"
 #include "utils/ble/ChameleonClient.h"
-#include "utils/rfid/LFCodec.h"
+#include "utils/rfid/LfCodec.h"
 #include "utils/rfid/T5577Dictionary.h"
 
 void ChameleonT5577WriteScreen::onInit() {
@@ -62,14 +62,14 @@ void ChameleonT5577WriteScreen::_addRow(const char* label, const String& value) 
 
 void ChameleonT5577WriteScreen::_buildPreview() {
   _rowCount = 0;
-  const LFCodec::FormatInfo* info = LFCodec::fromChameleonType(_sourceType);
+  const LfCodec::FormatInfo* info = LfCodec::fromChameleonType(_sourceType);
   if (!info) return;
-  LFCodec::DecodedData decoded;
-  if (!LFCodec::decode(info->protocol, _sourceData, _sourceLen, decoded)) return;
+  LfCodec::DecodedData decoded;
+  if (!LfCodec::decode(info->protocol, _sourceData, _sourceLen, decoded)) return;
   _addRow("Source", _sourceLabel);
   _addRow("Type", info->name);
-  LFCodec::Field fields[3];
-  const size_t fieldCount = LFCodec::fields(decoded, fields, 3);
+  LfCodec::Field fields[3];
+  const size_t fieldCount = LfCodec::fields(decoded, fields, 3);
   for (size_t i = 0; i < fieldCount; ++i) _addRow(fields[i].label, fields[i].value);
   _addRow("Frequency", "125 kHz");
   _addRow("[Press]", "Write to Tag");
@@ -80,17 +80,17 @@ void ChameleonT5577WriteScreen::_buildPreview() {
 bool ChameleonT5577WriteScreen::_writeData(uint16_t type, const uint8_t* data, uint8_t len,
                                                 const uint8_t* currentKey, uint8_t keyCount) {
   if (!data) return false;
-  const LFCodec::FormatInfo* info = LFCodec::fromChameleonType(type);
-  if (!info || !LFCodec::isSupportedT5577(type) || !LFCodec::validate(info->protocol, len)) return false;
+  const LfCodec::FormatInfo* info = LfCodec::fromChameleonType(type);
+  if (!info || !LfCodec::isSupportedT5577(type) || !LfCodec::validate(info->protocol, len)) return false;
   auto& c = ChameleonClient::get();
   if (!c.setMode(1)) return false;
   switch (info->protocol) {
-    case LFCodec::Protocol::EM410X:     return c.writeEM410XToT5577(data, nullptr, currentKey, keyCount);
-    case LFCodec::Protocol::HIDProx:    return c.writeHIDProxToT5577(data, len, nullptr, currentKey, keyCount);
-    case LFCodec::Protocol::IoProx:     return c.writeIoProxToT5577(data, nullptr, currentKey, keyCount);
-    case LFCodec::Protocol::Viking:     return c.writeVikingToT5577(data, nullptr, currentKey, keyCount);
-    case LFCodec::Protocol::PACStanley: return c.writePACToT5577(data, nullptr, currentKey, keyCount);
-    case LFCodec::Protocol::Jablotron:  return c.writeJablotronToT5577(data, nullptr, currentKey, keyCount);
+    case LfCodec::Protocol::EM410X:     return c.writeEM410XToT5577(data, nullptr, currentKey, keyCount);
+    case LfCodec::Protocol::HIDProx:    return c.writeHIDProxToT5577(data, len, nullptr, currentKey, keyCount);
+    case LfCodec::Protocol::IoProx:     return c.writeIoProxToT5577(data, nullptr, currentKey, keyCount);
+    case LfCodec::Protocol::Viking:     return c.writeVikingToT5577(data, nullptr, currentKey, keyCount);
+    case LfCodec::Protocol::PACStanley: return c.writePACToT5577(data, nullptr, currentKey, keyCount);
+    case LfCodec::Protocol::Jablotron:  return c.writeJablotronToT5577(data, nullptr, currentKey, keyCount);
     default: return false;
   }
 }
@@ -199,7 +199,7 @@ void ChameleonT5577WriteScreen::_showTryingPasswordsPrompt() {
 }
 
 bool ChameleonT5577WriteScreen::_loadFile(const String& path) {
-  const LFCodec::FormatInfo* info = LFCodec::fromFilename(path);
+  const LfCodec::FormatInfo* info = LfCodec::fromFilename(path);
   if (!info || !Uni.Storage) return false;
   fs::File f = Uni.Storage->open(path.c_str(), "r");
   if (!f || f.size() != info->dataSize) { if (f) f.close(); return false; }
@@ -233,24 +233,24 @@ void ChameleonT5577WriteScreen::_fromFile() {
 }
 
 bool ChameleonT5577WriteScreen::_loadSlot(uint8_t slot, uint16_t type) {
-  const LFCodec::FormatInfo* info = LFCodec::fromChameleonType(type);
-  if (!info || !LFCodec::isSupportedT5577(type)) return false;
+  const LfCodec::FormatInfo* info = LfCodec::fromChameleonType(type);
+  if (!info || !LfCodec::isSupportedT5577(type)) return false;
   auto& c = ChameleonClient::get();
   uint8_t previousSlot = 0;
   const bool restoreSlot = c.getActiveSlot(&previousSlot) && previousSlot != slot;
   if (!c.setActiveSlot(slot)) return false;
   uint8_t len = 0; bool ok = false;
   switch (info->protocol) {
-    case LFCodec::Protocol::EM410X: len = 5; ok = c.getEM410XSlot(_sourceData); break;
-    case LFCodec::Protocol::HIDProx: ok = c.getHIDProxSlot(_sourceData, &len); break;
-    case LFCodec::Protocol::IoProx: ok = c.getIoProxSlot(_sourceData, &len); break;
-    case LFCodec::Protocol::Viking: ok = c.getVikingSlot(_sourceData, &len); break;
-    case LFCodec::Protocol::PACStanley: ok = c.getPACSlot(_sourceData, &len); break;
-    case LFCodec::Protocol::Jablotron: ok = c.getJablotronSlot(_sourceData, &len); break;
+    case LfCodec::Protocol::EM410X: len = 5; ok = c.getEM410XSlot(_sourceData); break;
+    case LfCodec::Protocol::HIDProx: ok = c.getHIDProxSlot(_sourceData, &len); break;
+    case LfCodec::Protocol::IoProx: ok = c.getIoProxSlot(_sourceData, &len); break;
+    case LfCodec::Protocol::Viking: ok = c.getVikingSlot(_sourceData, &len); break;
+    case LfCodec::Protocol::PACStanley: ok = c.getPACSlot(_sourceData, &len); break;
+    case LfCodec::Protocol::Jablotron: ok = c.getJablotronSlot(_sourceData, &len); break;
     default: break;
   }
   if (restoreSlot) c.setActiveSlot(previousSlot);
-  if (!ok || !LFCodec::validate(info->protocol, len)) return false;
+  if (!ok || !LfCodec::validate(info->protocol, len)) return false;
   _sourceType = type; _sourceLen = len;
   return true;
 }
@@ -261,7 +261,7 @@ void ChameleonT5577WriteScreen::_fromSlot() {
   if (!c.getSlotTypes(types)) { render(); ShowStatusAction::show("Failed", 1600); render(); return; }
   InputSelectAction::Option opts[8]; String labels[8], vals[8]; uint8_t slots[8] = {}, count = 0;
   for (uint8_t i = 0; i < 8; ++i) {
-    if (!LFCodec::isSupportedT5577(types[i].lfType)) continue;
+    if (!LfCodec::isSupportedT5577(types[i].lfType)) continue;
     labels[count] = String("Slot ") + String(i + 1) + " - " + ChameleonClient::tagTypeName(types[i].lfType);
     vals[count] = String(count); slots[count] = i; opts[count] = {labels[count].c_str(), vals[count].c_str()}; ++count;
   }

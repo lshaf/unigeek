@@ -1,6 +1,6 @@
-#include "ui/actions/ConfirmAction.h"
 #ifdef HAS_NET_TOOLS
-#include "Socks4ProxyScreen.h"
+#include "screens/wifi/network/Socks4ProxyScreen.h"
+#include "ui/actions/ConfirmAction.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "ui/actions/ShowStatusAction.h"

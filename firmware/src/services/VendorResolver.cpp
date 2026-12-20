@@ -77,7 +77,7 @@ void VendorResolver::worker(void* arg) {
   for (;;) {
     if (xQueueReceive(self->_requests, &m, portMAX_DELAY) != pdTRUE) continue;
     const uint32_t started = millis();
-    auto result = VendorDatabase::lookup(Uni.StorageSD, m.mac, started + 5000);
+    auto result = VendorDatabase::lookup(Uni.StorageSd, m.mac, started + 5000);
     m.result.found = result.found;
     m.result.status = static_cast<uint8_t>(result.status);
     memcpy(m.result.name, result.name, sizeof(m.result.name));

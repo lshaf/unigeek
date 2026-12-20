@@ -2,7 +2,7 @@
 
 #include "ui/templates/ListScreen.h"
 #include "ui/views/BrowseFileView.h"
-#include "utils/keyboard/HIDKeyboardUtil.h"
+#include "utils/keyboard/HidKeyboardUtil.h"
 
 class KeyboardScreen : public ListScreen {
 public:
@@ -34,7 +34,7 @@ private:
   } _state = STATE_MENU;
 
   int               _mode;
-  HIDKeyboardUtil*  _keyboard    = nullptr;
+  HidKeyboardUtil*  _keyboard    = nullptr;
   uint32_t          _lastBatMs   = 0;
   bool              _profileMismatch = false;  // USB taken by WebAuthn this boot
 

@@ -1,13 +1,13 @@
+#include "screens/utility/FileManagerScreen.h"
 #include "ui/actions/ConfirmAction.h"
-#include "FileManagerScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "core/AchievementManager.h"
 #include "screens/utility/UtilityMenuScreen.h"
 #include "screens/utility/FileViewerScreen.h"
 #include "screens/utility/FileHexViewerScreen.h"
-#include "screens/module/IRScreen.h"
-#include "screens/module/SubGHzScreen.h"
+#include "screens/module/IrScreen.h"
+#include "screens/module/SubGhzScreen.h"
 #include "ui/actions/InputTextAction.h"
 #include "ui/actions/ShowStatusAction.h"
 #include <string.h>
@@ -194,11 +194,11 @@ void FileManagerScreen::_handleMenuAction(uint8_t index)
       return;
 
     case ACT_IR_SEND:
-      Screen.push(new IRScreen(targetPath));
+      Screen.push(new IrScreen(targetPath));
       return;
 
     case ACT_SUB_REPLAY:
-      Screen.push(new SubGHzScreen(targetPath));
+      Screen.push(new SubGhzScreen(targetPath));
       return;
 
     case ACT_NEW_FOLDER: {

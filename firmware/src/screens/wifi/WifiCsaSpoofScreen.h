@@ -2,7 +2,7 @@
 
 #include <esp_wifi.h>
 #include "ui/templates/ListScreen.h"
-#include "AttackMonitor.h"
+#include "ui/wifi/AttackMonitor.h"
 
 // ── CSA Spoof (802.11h Channel Switch Announcement DoS) ─────────────────────
 // Tells clients their AP is moving to another channel, so those honouring

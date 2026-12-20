@@ -1,5 +1,5 @@
 #include "utils/ble/ChameleonClient.h"
-#include "utils/rfid/LFCodec.h"
+#include "utils/rfid/LfCodec.h"
 #include <Arduino.h>
 #include <string.h>
 extern "C" {
@@ -615,7 +615,7 @@ bool ChameleonClient::setEM410XSlot(const uint8_t uid[5]) {
 }
 
 const char* ChameleonClient::tagTypeName(uint16_t type) {
-  if (const LFCodec::FormatInfo* lf = LFCodec::fromChameleonType(type)) return lf->name;
+  if (const LfCodec::FormatInfo* lf = LfCodec::fromChameleonType(type)) return lf->name;
   switch (type) {
     case 101:  return "EM410Xx2";
     case 1000: return "MF-Mini";

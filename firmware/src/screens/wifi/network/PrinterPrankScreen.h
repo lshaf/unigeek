@@ -1,6 +1,6 @@
 #pragma once
 #include "ui/templates/ListScreen.h"
-#include "utils/network/PrinterPrankUtil.h"
+#include "utils/wifi/network/PrinterPrankUtil.h"
 
 class PrinterPrankScreen : public ListScreen
 {

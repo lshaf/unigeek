@@ -1,6 +1,6 @@
-#include "WifiCaptureMenuScreen.h"
+#include "screens/wifi/WifiCaptureMenuScreen.h"
 #include "core/ScreenManager.h"
-#include "WifiEapolScreen.h"
+#include "screens/wifi/WifiEapolScreen.h"
 void WifiCaptureMenuScreen::onInit() { setItems(_items); }
 void WifiCaptureMenuScreen::onItemSelected(uint8_t index) {
   switch (index) {

@@ -7,9 +7,9 @@
 #include <esp_wifi.h>
 
 #include "ui/templates/BaseScreen.h"
-#include "utils/network/WifiAttackUtil.h"
-#include "utils/MoodFace.h"   // MoodFace::Mood enum + MoodMsg phrases
-#include "utils/MoodArt.h"    // rasterized SVG face bitmaps
+#include "utils/wifi/WifiAttackUtil.h"
+#include "ui/mascot/MoodFace.h"   // MoodFace::Mood enum + MoodMsg phrases
+#include "ui/mascot/MoodArt.h"    // rasterized SVG face bitmaps
 
 // ── Unigotchi ───────────────────────────────────────────────────────────────
 // Pwnagotchi-style handshake hunter. Standard unigeek left StatusBar, plus a

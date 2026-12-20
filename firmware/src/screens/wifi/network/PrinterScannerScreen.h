@@ -1,7 +1,7 @@
 #pragma once
 #include "ui/templates/ListScreen.h"
-#include "utils/network/SsdpScanUtil.h"
-#include "utils/network/MdnsScanUtil.h"
+#include "utils/wifi/network/SsdpScanUtil.h"
+#include "utils/wifi/network/MdnsScanUtil.h"
 
 class PrinterScannerScreen : public ListScreen
 {

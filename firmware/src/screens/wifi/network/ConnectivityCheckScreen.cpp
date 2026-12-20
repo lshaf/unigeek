@@ -1,4 +1,4 @@
-#include "ConnectivityCheckScreen.h"
+#include "screens/wifi/network/ConnectivityCheckScreen.h"
 
 #include <HTTPClient.h>
 #include <WiFi.h>

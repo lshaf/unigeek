@@ -5,7 +5,7 @@
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "screens/MainMenuScreen.h"
-#include "utils/Mascot.h"       // mascot registry (head art) + hackerGetRank / RankInfo
+#include "ui/mascot/Mascot.h"       // mascot registry (head art) + hackerGetRank / RankInfo
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 namespace {

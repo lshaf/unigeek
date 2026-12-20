@@ -1,5 +1,5 @@
+#include "screens/wifi/WifiPacketMonitorScreen.h"
 #include "ui/views/ScrollbarRenderer.h"
-#include "WifiPacketMonitorScreen.h"
 
 #include <cstdlib>
 #include <cstring>

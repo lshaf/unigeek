@@ -14,7 +14,7 @@
 // draw on top of all screen content and are never overwritten mid-frame.
 //
 
-#include "Navigation.h"
+#include "core/Navigation.h"
 #include "pins_arduino.h"
 #include "core/Device.h"
 #include "core/ConfigManager.h"

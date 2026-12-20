@@ -1,9 +1,9 @@
-#include "MdnsScannerScreen.h"
+#include "screens/wifi/network/MdnsScannerScreen.h"
 #include <WiFi.h>
 #include "core/ScreenManager.h"
 #include "ui/actions/ShowStatusAction.h"
 #include "ui/views/ProgressView.h"
-#include "utils/network/ScanCancelUtil.h"
+#include "utils/wifi/network/ScanCancelUtil.h"
 
 const char* MdnsScannerScreen::SERVICE_TYPES[SERVICE_COUNT] = {
   "_services._dns-sd._udp.local",

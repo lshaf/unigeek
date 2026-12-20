@@ -1,5 +1,5 @@
+#include "screens/wifi/network/remote/SftpClientScreen.h"
 #include "ui/actions/ConfirmAction.h"
-#include "SftpClientScreen.h"
 
 #include "core/Device.h"
 #include "core/INavigation.h"

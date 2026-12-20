@@ -1,11 +1,11 @@
-#include "WifiAnalyzerScreen.h"
+#include "screens/wifi/WifiAnalyzerScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "core/ConfigManager.h"
 #include "core/AchievementManager.h"
 #include "screens/wifi/WifiMenuScreen.h"
-#include "screens/wifi/WifiChannelMonitorDetailsScreen.h"
-#include "screens/wifi/WifiTargetActions.h"
+#include "screens/wifi/WifiTrafficAnalyzerDetailsScreen.h"
+#include "ui/wifi/WifiTargetActions.h"
 #include "ui/actions/ShowStatusAction.h"
 #include "services/VendorResolver.h"
 
@@ -470,7 +470,7 @@ void WifiAnalyzerScreen::_scanStations()
 void WifiAnalyzerScreen::_showStationDetails(int index)
 {
   const auto& sta = _stations[index];
-  auto* details = new WifiChannelMonitorDetailsScreen();
+  auto* details = new WifiTrafficAnalyzerDetailsScreen();
   const char* apSsid = nullptr;
   if (sta.hasAp) {
     for (uint8_t i = 0; i < _anApNameCount; ++i) {

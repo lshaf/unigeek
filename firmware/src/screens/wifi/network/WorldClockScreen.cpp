@@ -2,7 +2,7 @@
 // Created by L Shaf on 2026-03-01.
 //
 
-#include "WorldClockScreen.h"
+#include "screens/wifi/network/WorldClockScreen.h"
 #include "screens/wifi/network/NetworkMenuScreen.h"
 #include "core/AchievementManager.h"
 #include "core/RtcManager.h"

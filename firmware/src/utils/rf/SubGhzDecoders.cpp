@@ -1,4 +1,4 @@
-#include "SubGhzDecoders.h"
+#include "utils/rf/SubGhzDecoders.h"
 
 // abs difference of two unsigned durations (Flipper's DURATION_DIFF macro)
 #define DDIFF(x, y) (((x) < (y)) ? ((y) - (x)) : ((x) - (y)))

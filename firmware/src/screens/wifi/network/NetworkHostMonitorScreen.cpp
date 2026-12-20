@@ -1,10 +1,10 @@
-#include "NetworkHostMonitorScreen.h"
+#include "screens/wifi/network/NetworkHostMonitorScreen.h"
 
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "core/ConfigManager.h"
 #include "ui/actions/ShowStatusAction.h"
-#include "screens/wifi/network/NetworkHostActions.h"
+#include "ui/wifi/network/NetworkHostActions.h"
 
 #include <WiFi.h>
 #include <lwip/etharp.h>

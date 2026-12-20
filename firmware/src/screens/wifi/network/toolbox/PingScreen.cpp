@@ -1,4 +1,4 @@
-#include "PingScreen.h"
+#include "screens/wifi/network/toolbox/PingScreen.h"
 #include "ui/actions/InputNumberAction.h"
 
 void PingScreen::_buildRows() {

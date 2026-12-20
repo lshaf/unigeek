@@ -1,7 +1,7 @@
-#include "WifiCsaSpoofScreen.h"
+#include "screens/wifi/WifiCsaSpoofScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
-#include "utils/network/WifiAttackUtil.h"
+#include "utils/wifi/WifiAttackUtil.h"
 #include "ui/actions/ShowStatusAction.h"
 
 #include <WiFi.h>

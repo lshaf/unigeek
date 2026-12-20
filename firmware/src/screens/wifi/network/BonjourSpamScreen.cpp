@@ -1,4 +1,4 @@
-#include "BonjourSpamScreen.h"
+#include "screens/wifi/network/BonjourSpamScreen.h"
 #include <WiFi.h>
 #include <stdio.h>
 #include "core/Device.h"

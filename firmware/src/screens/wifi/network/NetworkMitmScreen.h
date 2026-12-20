@@ -18,7 +18,7 @@
 // drove free heap to 1 KB — the WiFi driver takes its TX buffers from the same
 // heap, so it stopped transmitting, the ARP poison stopped being refreshed and
 // the victim was back on the real gateway within seconds. Use the AP-mode DNS
-// spoof in WifiAPScreen instead: no relay, so no competition for the heap.
+// spoof in WifiApScreen instead: no relay, so no competition for the heap.
 //
 // The relay does the forwarding itself because CONFIG_LWIP_IP_FORWARD is
 // compiled out of the Arduino lwIP — without it the ARP spoof would just cut
@@ -31,9 +31,9 @@
 #pragma once
 
 #include "ui/templates/ListScreen.h"
-#include "utils/network/ArpSpoofer.h"
-#include "utils/network/MitmRelay.h"
-#include "utils/network/PcapWriter.h"
+#include "utils/wifi/network/ArpSpoofer.h"
+#include "utils/wifi/network/MitmRelay.h"
+#include "utils/wifi/PcapWriter.h"
 
 class NetworkMitmScreen : public ListScreen {
 public:

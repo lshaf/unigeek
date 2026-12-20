@@ -5,7 +5,7 @@
 #pragma once
 
 #include <stdint.h>
-#include "IScreen.h"
+#include "core/IScreen.h"
 
 class ScreenManager
 {

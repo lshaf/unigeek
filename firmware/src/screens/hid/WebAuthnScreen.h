@@ -5,7 +5,7 @@
 #ifdef DEVICE_HAS_WEBAUTHN
 
 #include "ui/templates/BaseScreen.h"
-#include "utils/webauthn/USBFidoUtil.h"
+#include "utils/webauthn/UsbFidoUtil.h"
 #include "utils/webauthn/Ctaphid.h"
 
 class WebAuthnScreen : public BaseScreen {

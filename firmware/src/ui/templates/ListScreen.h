@@ -1,5 +1,5 @@
 #pragma once
-#include "BaseScreen.h"
+#include "ui/templates/BaseScreen.h"
 #include "core/ScreenManager.h"
 
 class ListScreen : public BaseScreen

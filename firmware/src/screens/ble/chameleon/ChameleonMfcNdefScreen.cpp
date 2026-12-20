@@ -1,5 +1,5 @@
+#include "screens/ble/chameleon/ChameleonMfcNdefScreen.h"
 #include "ui/actions/ConfirmAction.h"
-#include "ChameleonMfcNdefScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "ui/actions/InputSelectAction.h"

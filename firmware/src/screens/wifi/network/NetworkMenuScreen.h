@@ -6,7 +6,7 @@
 
 #include "ui/templates/ListScreen.h"
 #include "ui/views/ScrollListView.h"
-#include "utils/network/WifiUtility.h"
+#include "utils/wifi/WifiUtil.h"
 
 class NetworkMenuScreen : public ListScreen
 {
@@ -30,10 +30,10 @@ private:
   State      _state       = STATE_SELECT_WIFI;
   bool       _scanning    = false;
 
-  WifiUtility::ScannedWifi _scanned[WifiUtility::MAX_WIFI];
+  WifiUtil::ScannedWifi _scanned[WifiUtil::MAX_WIFI];
   uint8_t     _scannedCount = 0;
-  ListItem    _scannedItems[WifiUtility::MAX_WIFI + 1];
-  char _scanBssidChannel[WifiUtility::MAX_WIFI][25] = {};
+  ListItem    _scannedItems[WifiUtil::MAX_WIFI + 1];
+  char _scanBssidChannel[WifiUtil::MAX_WIFI][25] = {};
 
   // Observation lives under Monitoring & Detection (Scanners, Watchdog,
   // Watchcat), matching Wi-Fi and BLE. Attacks and Pranks follow it. Services

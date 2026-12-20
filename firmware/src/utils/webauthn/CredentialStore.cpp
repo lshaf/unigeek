@@ -1,12 +1,12 @@
-#include "CredentialStore.h"
+#include "utils/webauthn/CredentialStore.h"
 
 #include <Arduino.h>
 
 #ifdef DEVICE_HAS_WEBAUTHN
 
-#include "WebAuthnConfig.h"
-#include "WebAuthnCrypto.h"
-#include "WebAuthnLog.h"
+#include "utils/webauthn/WebAuthnConfig.h"
+#include "utils/webauthn/WebAuthnCrypto.h"
+#include "utils/webauthn/WebAuthnLog.h"
 
 #include "core/Device.h"
 
@@ -43,7 +43,7 @@ size_t   g_devCertLen = 0;
 bool     g_devCertLoaded = false;
 
 // Use the primary storage (SD if present, else LFS) — `Uni.Storage` is set
-// by `Device::initStorage()`. Direct StorageLFS sometimes isn't populated
+// by `Device::initStorage()`. Direct StorageLfs sometimes isn't populated
 // on boards that mount SD as primary.
 IStorage* storage() { return Uni.Storage; }
 

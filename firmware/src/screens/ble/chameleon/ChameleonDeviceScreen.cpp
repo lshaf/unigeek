@@ -1,5 +1,5 @@
-#include "ChameleonDeviceScreen.h"
-#include "ChameleonMenuScreen.h"
+#include "screens/ble/chameleon/ChameleonDeviceScreen.h"
+#include "screens/ble/chameleon/ChameleonMenuScreen.h"
 #include "core/AchievementManager.h"
 #include "core/ConfigManager.h"
 #include "core/Device.h"

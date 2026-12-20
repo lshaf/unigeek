@@ -1,9 +1,9 @@
+#include "screens/ble/chameleon/ChameleonMfuScreen.h"
 #include <new>
-#include "ChameleonMfuAuthUtils.h"
-#include "ChameleonMfuPagesScreen.h"
-#include "ChameleonMfuScreen.h"
-#include "screens/utility/NfcMemoryViewScreen.h"
-#include "ChameleonMfuWriteScreen.h"
+#include "ui/ble/chameleon/ChameleonMfuAuthUtil.h"
+#include "screens/ble/chameleon/ChameleonMfuPagesScreen.h"
+#include "screens/utility/nfc/NfcMemoryViewScreen.h"
+#include "screens/ble/chameleon/ChameleonMfuWriteScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "ui/actions/InputSelectAction.h"
@@ -133,7 +133,7 @@ void ChameleonMfuScreen::_buildResult() {
   addRow("Pages", String(_info.pages));
   addRow("Dump", String(_dumpLen) + " bytes");
 
-  const uint16_t cfg = ChameleonMfuAuthUtils::config0(_info.type);
+  const uint16_t cfg = ChameleonMfuAuthUtil::config0(_info.type);
   if (cfg != 0xFFFF && (size_t)(cfg + 1) * 4u + 3u < _dumpLen) {
     const uint8_t auth0 = _dump[(size_t)cfg * 4u + 3u];
     const uint8_t access = _dump[(size_t)(cfg + 1) * 4u];
@@ -147,7 +147,7 @@ void ChameleonMfuScreen::_buildResult() {
 
   bool locked = false;
   if (_dumpLen >= 12) locked = (_dump[10] != 0 || _dump[11] != 0);
-  const uint16_t dyn = ChameleonMfuAuthUtils::dynamicLockPage(_info.type);
+  const uint16_t dyn = ChameleonMfuAuthUtil::dynamicLockPage(_info.type);
   if (dyn != 0xFFFF && (size_t)dyn * 4u + 2u < _dumpLen) {
     locked = locked || _dump[(size_t)dyn * 4u] ||
              _dump[(size_t)dyn * 4u + 1u] || _dump[(size_t)dyn * 4u + 2u];
@@ -254,7 +254,7 @@ void ChameleonMfuScreen::_read() {
   }
 
   uint8_t pwd[4] = {}; bool usePwd = false;
-  if (!ChameleonMfuAuthUtils::prepare(c, _info, true, pwd, usePwd)) {
+  if (!ChameleonMfuAuthUtil::prepare(c, _info, true, pwd, usePwd)) {
     free(_dump); _dump = nullptr; _dumpLen = 0;
     c.setMode(0);
     _busy = false; _state = STATE_IDLE; _needsDraw = true;

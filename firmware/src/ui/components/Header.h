@@ -1,7 +1,7 @@
 #pragma once
 #include "core/Device.h"
 #include "core/ConfigManager.h"
-#include "./StatusBar.h"
+#include "ui/components/StatusBar.h"
 
 class Header
 {

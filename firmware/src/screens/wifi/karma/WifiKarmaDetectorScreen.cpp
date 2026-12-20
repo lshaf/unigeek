@@ -1,10 +1,10 @@
-#include "WifiKarmaDetectorScreen.h"
+#include "screens/wifi/karma/WifiKarmaDetectorScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "core/AchievementManager.h"
 #include "screens/wifi/WifiMenuScreen.h"
-#include "screens/wifi/WifiChannelMonitorDetailsScreen.h"
-#include "screens/wifi/WifiTargetActions.h"
+#include "screens/wifi/WifiTrafficAnalyzerDetailsScreen.h"
+#include "ui/wifi/WifiTargetActions.h"
 
 #include <WiFi.h>
 #include <esp_random.h>
@@ -169,7 +169,7 @@ void WifiKarmaDetectorScreen::_openOptions()
   _stopScan();  // hand the radio over; onRestore() takes it back
   if (action == WifiTargetActions::DETAILS) {
     // SSID: the fake network the AP claimed to be.
-    auto* details = new WifiChannelMonitorDetailsScreen();
+    auto* details = new WifiTrafficAnalyzerDetailsScreen();
     details->configureBssid(_fakeSSID, _hitBssid, _hitRssi, _hitChannel);
     Screen.push(details);
     return;

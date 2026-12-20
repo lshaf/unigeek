@@ -6,13 +6,13 @@
 
 #include "core/Device.h"
 #include "core/ConfigManager.h"
-#include "core/StorageLFS.h"
-#include "core/StorageSD.h"
+#include "core/StorageLfs.h"
+#include "core/StorageSd.h"
 #include <SPI.h>
 
-static StorageLFS _lfs;
+static StorageLfs _lfs;
 #ifdef SD_CS
-static StorageSD  _sd;
+static StorageSd  _sd;
 #endif
 
 // initStorage()
@@ -21,7 +21,7 @@ static StorageSD  _sd;
 // Storage objects are owned here — boards no longer pass them via the constructor.
 //
 // DC/MISO conflict: on CoreS3 both boards share GPIO35 between TFT_DC and
-// SPI_MISO. StorageSD::begin() accepts dcPin and switches the direction around
+// SPI_MISO. StorageSd::begin() accepts dcPin and switches the direction around
 // every SD operation. The pin is passed via Device::StorageDcPin, set by the
 // board's createInstance() before initStorage() is called.
 //
@@ -45,12 +45,12 @@ void Device::initStorage() {
 
   // StorageDcPin: set by board (e.g. CoreS3) when DC and MISO share the same GPIO.
   _sd.begin(SD_CS, Spi ? *Spi : SPI, 20000000, StorageDcPin);
-  StorageSD = &_sd;
-  if (_sd.isAvailable()) { Storage = StorageSD; return; }
+  StorageSd = &_sd;
+  if (_sd.isAvailable()) { Storage = StorageSd; return; }
 #endif
 
   // ── LittleFS (only when SD not available or not present) ─────────────────
   _lfs.begin();
-  StorageLFS = &_lfs;
-  Storage = StorageLFS;
+  StorageLfs = &_lfs;
+  Storage = StorageLfs;
 }

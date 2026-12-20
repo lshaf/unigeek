@@ -1,5 +1,5 @@
-#include "ChameleonMfcKeysScreen.h"
-#include "ChameleonMfcScreen.h"
+#include "screens/ble/chameleon/ChameleonMfcKeysScreen.h"
+#include "screens/ble/chameleon/ChameleonMfcScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "ui/actions/ShowStatusAction.h"

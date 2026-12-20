@@ -55,14 +55,14 @@ bool loadNfcUid(const String& path, uint8_t* uid, size_t capacity, size_t& uidLe
   return uidLen==4 || uidLen==7 || uidLen==10;
 }
 
-bool loadLfId(const String& path, LFCodec::DecodedData& out) {
+bool loadLfId(const String& path, LfCodec::DecodedData& out) {
   String t; if(!readTextFile(path,t))return false;
   if(valueFor(t,"Filetype")!="UniGeek RFID ID" || valueFor(t,"Version")!="1")return false;
-  String proto=valueFor(t,"Protocol"); LFCodec::Protocol p=LFCodec::Protocol::Unknown;
-  for(size_t i=0;i<LFCodec::formatCount();++i){auto f=LFCodec::formatAt(i);if(f&&proto==f->name){p=f->protocol;break;}}
-  auto info=LFCodec::format(p); if(!info)return false;
-  uint8_t raw[LFCodec::kMaxDataSize]={}; size_t n=0; if(!hexBytes(valueFor(t,"Data"),raw,sizeof(raw),n)||n!=info->dataSize)return false;
-  return LFCodec::decode(p,raw,n,out);
+  String proto=valueFor(t,"Protocol"); LfCodec::Protocol p=LfCodec::Protocol::Unknown;
+  for(size_t i=0;i<LfCodec::formatCount();++i){auto f=LfCodec::formatAt(i);if(f&&proto==f->name){p=f->protocol;break;}}
+  auto info=LfCodec::format(p); if(!info)return false;
+  uint8_t raw[LfCodec::kMaxDataSize]={}; size_t n=0; if(!hexBytes(valueFor(t,"Data"),raw,sizeof(raw),n)||n!=info->dataSize)return false;
+  return LfCodec::decode(p,raw,n,out);
 }
 
 bool writeTextFile(const String& path, const String& content) {
@@ -88,12 +88,12 @@ bool saveNfcUid(const String& path, const uint8_t* uid, size_t uidLen) {
   return writeTextFile(path, content);
 }
 
-bool saveLfId(const String& path, LFCodec::Protocol protocol,
+bool saveLfId(const String& path, LfCodec::Protocol protocol,
               const uint8_t* data, size_t dataLen) {
   if (!data || !dataLen || !Uni.Storage || !Uni.Storage->isAvailable()) return false;
-  LFCodec::DecodedData decoded;
-  if (!LFCodec::decode(protocol, data, dataLen, decoded)) return false;
-  const LFCodec::FormatInfo* info = LFCodec::format(protocol);
+  LfCodec::DecodedData decoded;
+  if (!LfCodec::decode(protocol, data, dataLen, decoded)) return false;
+  const LfCodec::FormatInfo* info = LfCodec::format(protocol);
   if (!info) return false;
 
   String content;
@@ -104,8 +104,8 @@ bool saveLfId(const String& path, LFCodec::Protocol protocol,
   content += info->name;
   content += '\n';
 
-  LFCodec::Field fields[4];
-  const size_t count = LFCodec::fields(decoded, fields, 4);
+  LfCodec::Field fields[4];
+  const size_t count = LfCodec::fields(decoded, fields, 4);
   for (size_t i = 0; i < count; ++i) {
     if (strcmp(fields[i].label, "Data") == 0) continue;
     content += fields[i].label;

@@ -1,16 +1,16 @@
 #include "core/Device.h"
-#include "Navigation.h"
-#include "Display.h"
-#include "Power.h"
-#include "Keyboard.h"
-#include "core/SpeakerI2S.h"
+#include "core/Navigation.h"
+#include "core/Display.h"
+#include "core/Power.h"
+#include "core/Keyboard.h"
+#include "core/SpeakerI2s.h"
 
 static DisplayImpl    display;
 static KeyboardImpl   keyboard;
 static NavigationImpl navigation(&keyboard);
 static PowerImpl      power;
 static ExtSpiClass    sdSpi(FSPI);
-static SpeakerI2S     speaker;
+static SpeakerI2s     speaker;
 
 void Device::boardHook() {}
 

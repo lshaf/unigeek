@@ -1,4 +1,4 @@
-#include "GameNumberGuessScreen.h"
+#include "screens/game/GameNumberGuessScreen.h"
 #include "core/Device.h"
 #include "core/ConfigManager.h"
 #include "core/ScreenManager.h"

@@ -1,4 +1,4 @@
-#include "WifiFoxHuntScreen.h"
+#include "screens/wifi/WifiFoxHuntScreen.h"
 
 #include "core/Device.h"
 #include "core/ScreenManager.h"

@@ -5,7 +5,7 @@
 #pragma once
 #include <Arduino.h>
 #include <map>
-#include "IStorage.h"
+#include "core/IStorage.h"
 
 // ─── Pin config keys & defaults ──────────────────────────────────────────────
 #define PIN_CONFIG_EXT_SDA          "ext_sda"

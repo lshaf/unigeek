@@ -3,14 +3,14 @@
 //
 
 #pragma once
-#include "core/SpeakerI2S.h"
+#include "core/SpeakerI2s.h"
 #include <Wire.h>
 #include <driver/i2s.h>
 
-class SpeakerLoRa : public SpeakerI2S {
+class SpeakerLoRa : public SpeakerI2s {
 public:
   void begin() override {
-    SpeakerI2S::begin();
+    SpeakerI2s::begin();
 
     // Re-apply pin config with MCLK (T-Lora has dedicated MCLK output on GPIO 10)
     i2s_pin_config_t pins = {};

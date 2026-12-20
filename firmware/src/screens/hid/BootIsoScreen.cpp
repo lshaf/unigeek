@@ -1,4 +1,4 @@
-#include "BootIsoScreen.h"
+#include "screens/hid/BootIsoScreen.h"
 #if defined(DEVICE_HAS_USB_HID) && defined(DEVICE_SUPPORTS_BOOT_ISO) && !defined(BOARD_4MB)
 #include "core/Device.h"
 #include "core/ScreenManager.h"
@@ -6,11 +6,11 @@
 #include "ui/actions/ShowStatusAction.h"
 #include "ui/actions/InputTextAction.h"
 #include "ui/actions/ConfirmAction.h"
-#include "utils/keyboard/USBKeyboardUtil.h"
+#include "utils/keyboard/UsbKeyboardUtil.h"
 
 // Persistent: TinyUSB retains the HID device registration for the entire boot.
-static USBKeyboardUtil& bootKeyboard() {
-  static USBKeyboardUtil keyboard(true);
+static UsbKeyboardUtil& bootKeyboard() {
+  static UsbKeyboardUtil keyboard(true);
   return keyboard;
 }
 
@@ -48,7 +48,7 @@ uint8_t fnLayerKey(char c)
 // and kAsciiMap re-adds it on the HID side, so Ctrl+Shift+C works as is.
 // Keys whose legend doesn't change with Shift (Tab, Enter, Backspace, Space,
 // and everything from the Fn layer) get Shift sent explicitly instead.
-void sendCardputerKey(USBKeyboardUtil* kb, char c, uint8_t mods)
+void sendCardputerKey(UsbKeyboardUtil* kb, char c, uint8_t mods)
 {
   uint8_t key     = (uint8_t)c;
   bool    special = false;
@@ -119,7 +119,7 @@ void BootIsoScreen::onItemSelected(uint8_t index) {
   _selected = _names[index];
   String path = String(_imgMode ? "/unigeek/usb/imgs/" : "/unigeek/usb/isos/") + _selected;
   // Register HID before beginIso() calls USB.begin().
-  USBKeyboardUtil& keyboard = bootKeyboard();
+  UsbKeyboardUtil& keyboard = bootKeyboard();
   if (!(_imgMode ? UsbMscUtil::instance().beginImg(Uni.Storage, path.c_str())
                   : UsbMscUtil::instance().beginIso(Uni.Storage, path.c_str()))) {
     ShowStatusAction::show(UsbMscUtil::instance().failReason() == UsbMscUtil::FAIL_USB_BUSY
@@ -156,7 +156,7 @@ void BootIsoScreen::onUpdate() {
       const uint8_t mods = Uni.Keyboard->keyModifiers();
 #endif
       const char c = Uni.Keyboard->getKey();
-      // HIDKeyboardUtil::press() reads bytes >= 0x80 as modifier / raw HID codes,
+      // HidKeyboardUtil::press() reads bytes >= 0x80 as modifier / raw HID codes,
       // so non-ASCII input (e.g. UTF-8 injected by the web remote) would reach the
       // host as stray Ctrl/GUI/F-key presses. Drop it.
       if ((uint8_t)c >= 0x80) continue;

@@ -1,7 +1,7 @@
 #pragma once
 #include <vector>
 #include "ui/templates/ListScreen.h"
-#include "utils/network/SavedHosts.h"
+#include "utils/wifi/network/SavedHosts.h"
 
 // Wake-on-LAN front screen: New or one of the saved targets (name + MAC).
 // Picking a saved one opens the WoL screen filled in.

@@ -77,7 +77,7 @@ public:
     // ─── Storage (always) ────────────────────────────
     uint16_t ySt = _slotY(slot++);
     _drawBox(sprite, ySt);
-    bool isSD = (Uni.StorageSD != nullptr && Uni.Storage == Uni.StorageSD);
+    bool isSD = (Uni.StorageSd != nullptr && Uni.Storage == Uni.StorageSd);
     _renderText(sprite, ySt, isSD ? "SD" : "FS", TFT_WHITE);
 
     // ─── WiFi (only when active) ─────────────────────

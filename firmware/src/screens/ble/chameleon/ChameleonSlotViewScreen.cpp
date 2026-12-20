@@ -1,11 +1,11 @@
-#include "ChameleonSlotEditScreen.h"
-#include "ChameleonSlotViewScreen.h"
+#include "screens/ble/chameleon/ChameleonSlotViewScreen.h"
+#include "screens/ble/chameleon/ChameleonSlotEditScreen.h"
 #include "core/AchievementManager.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "ui/actions/ShowStatusAction.h"
 #include "utils/ble/ChameleonClient.h"
-#include "utils/rfid/LFCodec.h"
+#include "utils/rfid/LfCodec.h"
 
 void ChameleonSlotViewScreen::_addRow(const char* label, const String& value) {
   if (_rowCount >= MAX_ROWS) return;
@@ -132,26 +132,26 @@ void ChameleonSlotViewScreen::_runLF() {
   _addRow("Type", ChameleonClient::tagTypeName(t));
   if (t == 0) { _addRow("Data", "(empty)"); return; }
 
-  const LFCodec::FormatInfo* info = LFCodec::fromChameleonType(t);
+  const LfCodec::FormatInfo* info = LfCodec::fromChameleonType(t);
   if (!info) { _addRow("Data", "Unsupported"); return; }
 
-  uint8_t data[LFCodec::kMaxDataSize] = {}, len = 0;
+  uint8_t data[LfCodec::kMaxDataSize] = {}, len = 0;
   bool ok = false;
   switch (info->protocol) {
-    case LFCodec::Protocol::EM410X:     len = 5; ok = c.getEM410XSlot(data); break;
-    case LFCodec::Protocol::HIDProx:    ok = c.getHIDProxSlot(data, &len); break;
-    case LFCodec::Protocol::IoProx:     ok = c.getIoProxSlot(data, &len); break;
-    case LFCodec::Protocol::Viking:     ok = c.getVikingSlot(data, &len); break;
-    case LFCodec::Protocol::PACStanley: ok = c.getPACSlot(data, &len); break;
-    case LFCodec::Protocol::Jablotron:  ok = c.getJablotronSlot(data, &len); break;
+    case LfCodec::Protocol::EM410X:     len = 5; ok = c.getEM410XSlot(data); break;
+    case LfCodec::Protocol::HIDProx:    ok = c.getHIDProxSlot(data, &len); break;
+    case LfCodec::Protocol::IoProx:     ok = c.getIoProxSlot(data, &len); break;
+    case LfCodec::Protocol::Viking:     ok = c.getVikingSlot(data, &len); break;
+    case LfCodec::Protocol::PACStanley: ok = c.getPACSlot(data, &len); break;
+    case LfCodec::Protocol::Jablotron:  ok = c.getJablotronSlot(data, &len); break;
     default: break;
   }
 
-  if (!ok || !LFCodec::validate(info->protocol, len)) {
+  if (!ok || !LfCodec::validate(info->protocol, len)) {
     _addRow("Data", "(unavailable)");
     return;
   }
-  _addRow("Data", LFCodec::hex(data, len, true));
+  _addRow("Data", LfCodec::hex(data, len, true));
 }
 
 void ChameleonSlotViewScreen::onInit() {

@@ -2,8 +2,8 @@
 // LilyGO T-Embed CC1101 navigation implementation
 //
 
-#include "Navigation.h"
-#include "LedRing.h"
+#include "core/Navigation.h"
+#include "core/LedRing.h"
 
 static RotaryEncoder* _encoderPtr = nullptr;
 

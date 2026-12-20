@@ -1,10 +1,10 @@
-#include "WifiPmkidCaptureScreen.h"
+#include "screens/wifi/WifiPmkidCaptureScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
-#include "utils/network/WifiAttackUtil.h"
-#include "utils/network/PmkidUtil.h"
-#include "utils/network/EapolUtil.h"
-#include "utils/network/PcapWriter.h"
+#include "utils/wifi/WifiAttackUtil.h"
+#include "utils/wifi/PmkidUtil.h"
+#include "utils/wifi/EapolUtil.h"
+#include "utils/wifi/PcapWriter.h"
 #include "ui/actions/ShowStatusAction.h"
 
 #include <WiFi.h>

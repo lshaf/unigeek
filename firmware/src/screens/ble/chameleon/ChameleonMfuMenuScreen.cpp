@@ -1,6 +1,6 @@
-#include "ChameleonMfuMenuScreen.h"
-#include "ChameleonMfuNdefScreen.h"
-#include "ChameleonMfuToolsScreen.h"
+#include "screens/ble/chameleon/ChameleonMfuMenuScreen.h"
+#include "screens/ble/chameleon/ChameleonMfuNdefScreen.h"
+#include "screens/ble/chameleon/ChameleonMfuToolsScreen.h"
 #include "core/ScreenManager.h"
 
 void ChameleonMfuMenuScreen::onInit() {

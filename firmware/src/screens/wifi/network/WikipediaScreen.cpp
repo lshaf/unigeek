@@ -2,7 +2,7 @@
 // Created by L Shaf on 2026-06-08.
 //
 
-#include "WikipediaScreen.h"
+#include "screens/wifi/network/WikipediaScreen.h"
 #include "core/ScreenManager.h"
 #include "core/Device.h"
 #include "core/ConfigManager.h"
@@ -11,7 +11,7 @@
 #include "ui/actions/ShowStatusAction.h"
 #include "ui/actions/InputTextAction.h"
 #include "ui/actions/InputSelectAction.h"
-#include "ui/actions/ShowQRCodeAction.h"
+#include "ui/actions/ShowQrCodeAction.h"
 #include <WiFi.h>
 #include <HTTPClient.h>
 #include <WiFiClientSecure.h>
@@ -602,7 +602,7 @@ void WikipediaScreen::_shareQr(const String& titleForUrl, const String& lang, co
   String t = titleForUrl;
   t.replace(" ", "_");
   String url = "https://" + lang + ".wikipedia.org/wiki/" + _urlEncode(t);
-  ShowQRCodeAction::show(label.c_str(), url.c_str());
+  ShowQrCodeAction::show(label.c_str(), url.c_str());
   int n = Achievement.inc("wiki_share_qr"); if (n == 1) Achievement.unlock("wiki_share_qr");
 }
 

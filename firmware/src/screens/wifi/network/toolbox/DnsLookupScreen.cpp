@@ -1,4 +1,4 @@
-#include "DnsLookupScreen.h"
+#include "screens/wifi/network/toolbox/DnsLookupScreen.h"
 
 #include <WiFi.h>
 #include "ui/actions/InputSelectAction.h"

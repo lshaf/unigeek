@@ -1,4 +1,4 @@
-#include "GameMemoryScreen.h"
+#include "screens/game/GameMemoryScreen.h"
 #include "core/Device.h"
 #include "core/ConfigManager.h"
 #include "core/ScreenManager.h"

@@ -1,10 +1,10 @@
-#include "WifiWatchcatScreen.h"
+#include "screens/wifi/WifiWatchcatScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "core/AchievementManager.h"
 #include "core/ConfigManager.h"
-#include "screens/wifi/WifiChannelMonitorDetailsScreen.h"
-#include "screens/wifi/WifiTargetActions.h"
+#include "screens/wifi/WifiTrafficAnalyzerDetailsScreen.h"
+#include "ui/wifi/WifiTargetActions.h"
 
 #include <algorithm>
 #include <cstring>
@@ -831,7 +831,7 @@ bool WifiWatchcatScreen::_selectedTarget(WifiTarget& target) const
 void WifiWatchcatScreen::_openSelectedDetails()
 {
   const int index = _scroll.selected();
-  auto* details = new WifiChannelMonitorDetailsScreen();
+  auto* details = new WifiTrafficAnalyzerDetailsScreen();
   if (_view == VIEW_PROBES) {
     if (index < 0 || index >= (int)_probeSnap.size()) { delete details; return; }
     const auto& item = _probeSnap[index];

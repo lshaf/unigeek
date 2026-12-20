@@ -1,4 +1,4 @@
-#include "PN532.h"
+#include "utils/nfc/pn532/PN532.h"
 
 using R = IPN532Transport::Result;
 
@@ -82,7 +82,7 @@ bool PN532::listPassiveTarget15(Target15& out, uint32_t timeoutMs) {
   return true;
 }
 
-bool PN532::listPassiveTargetEM4100(TargetLF& out, uint32_t timeoutMs) {
+bool PN532::listPassiveTargetEM4100(TargetLf& out, uint32_t timeoutMs) {
   uint8_t param[2] = { 0x01, BR_EM4100 };
   uint8_t resp[16];
   size_t  respLen = 0;

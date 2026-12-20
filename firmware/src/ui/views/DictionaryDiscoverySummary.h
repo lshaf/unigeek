@@ -1,7 +1,7 @@
 #pragma once
 #include <Arduino.h>
 #include <cstring>
-#include "LogView.h"
+#include "ui/views/LogView.h"
 
 class DictionaryDiscoverySummary {
  public:

@@ -55,7 +55,7 @@ Under **Utilities > Manage WebAuthn** you get four actions:
 | ChromeOS | Untested | Should work since it's a Linux derivative; not yet verified |
 
 > [!note]
-> On Windows, expect the device to automatically restart its USB bus connection **about 4 times** during initial enumeration / driver attach (and again whenever a process opens the FIDO HID handle). The WebAuthn screen briefly flips between **Active** and **Standby** while this happens — it's the firmware's stuck-mount watchdog (`USBFidoUtil::poll()`) issuing `tud_disconnect/connect` to recover from arduino-esp32's misbehaviour around Windows selective suspend. No action needed; the device settles into **Active** within a second or two.
+> On Windows, expect the device to automatically restart its USB bus connection **about 4 times** during initial enumeration / driver attach (and again whenever a process opens the FIDO HID handle). The WebAuthn screen briefly flips between **Active** and **Standby** while this happens — it's the firmware's stuck-mount watchdog (`UsbFidoUtil::poll()`) issuing `tud_disconnect/connect` to recover from arduino-esp32's misbehaviour around Windows selective suspend. No action needed; the device settles into **Active** within a second or two.
 
 ### Browsers
 

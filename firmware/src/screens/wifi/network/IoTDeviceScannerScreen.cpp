@@ -1,5 +1,5 @@
-#include "IoTDeviceScannerScreen.h"
-#include "utils/network/TargetResolveUtil.h"
+#include "screens/wifi/network/IoTDeviceScannerScreen.h"
+#include "utils/wifi/network/TargetResolveUtil.h"
 #include <WiFi.h>
 #include <WiFiClient.h>
 #include <stdio.h>
@@ -9,10 +9,10 @@
 #include "ui/actions/InputTextAction.h"
 #include "ui/actions/ShowStatusAction.h"
 #include "ui/views/ProgressView.h"
-#include "utils/network/ScanCancelUtil.h"
-#include "utils/network/MdnsScanUtil.h"
-#include "utils/network/SsdpScanUtil.h"
-#include "utils/network/WebScanUtil.h"
+#include "utils/wifi/network/ScanCancelUtil.h"
+#include "utils/wifi/network/MdnsScanUtil.h"
+#include "utils/wifi/network/SsdpScanUtil.h"
+#include "utils/wifi/network/WebScanUtil.h"
 #include <stdlib.h>
 
 namespace {

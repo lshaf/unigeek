@@ -1,14 +1,14 @@
-#include "WifiEapolScreen.h"
+#include "screens/wifi/WifiEapolScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "core/AchievementManager.h"
 #include "screens/wifi/WifiMenuScreen.h"
 #include "ui/actions/InputNumberAction.h"
 #include "ui/actions/ShowStatusAction.h"
-#include "utils/StorageUtil.h"
+#include "utils/storage/StorageUtil.h"
 
-#include "utils/network/WifiAttackUtil.h"
-#include "utils/network/EapolUtil.h"
+#include "utils/wifi/WifiAttackUtil.h"
+#include "utils/wifi/EapolUtil.h"
 #include <WiFi.h>
 #include <cstring>
 

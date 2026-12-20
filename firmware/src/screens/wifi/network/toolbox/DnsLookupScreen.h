@@ -1,6 +1,6 @@
 #pragma once
-#include "ToolScreen.h"
-#include "utils/network/DnsQuery.h"
+#include "screens/wifi/network/toolbox/ToolScreen.h"
+#include "utils/wifi/network/DnsQuery.h"
 
 class DnsLookupScreen : public ToolScreen {
 public:

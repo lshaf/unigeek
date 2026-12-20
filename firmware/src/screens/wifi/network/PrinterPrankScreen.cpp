@@ -1,4 +1,4 @@
-#include "PrinterPrankScreen.h"
+#include "screens/wifi/network/PrinterPrankScreen.h"
 #include <WiFi.h>
 #include "core/ScreenManager.h"
 #include "core/AchievementManager.h"

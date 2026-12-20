@@ -10,7 +10,7 @@
 //   Right 3/4 (x >= 80), bottom 1/3:     DOWN
 //
 
-#include "Navigation.h"
+#include "core/Navigation.h"
 #include "core/Device.h"
 #include "core/ConfigManager.h"
 #include <M5Unified.h>

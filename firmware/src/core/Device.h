@@ -4,14 +4,14 @@
 
 #pragma once
 
-#include "INavigation.h"
-#include "IDisplay.h"
-#include "IPower.h"
-#include "IKeyboard.h"
-#include "IStorage.h"
-#include "ISpeaker.h"
-#include "ExtSpiClass.h"
-#include "utils/network/SharedWebServer.h"
+#include "core/INavigation.h"
+#include "core/IDisplay.h"
+#include "core/IPower.h"
+#include "core/IKeyboard.h"
+#include "core/IStorage.h"
+#include "core/ISpeaker.h"
+#include "core/ExtSpiClass.h"
+#include "utils/wifi/network/SharedWebServer.h"
 #include <Wire.h>
 
 #ifndef TFT_DEFAULT_ORIENTATION
@@ -74,8 +74,8 @@ public:
   INavigation* Nav;
   SharedWebServer& Server;
   IStorage*   Storage    = nullptr;  // primary — set by initStorage()
-  IStorage*   StorageSD  = nullptr;  // direct SD access — set by initStorage()
-  IStorage*   StorageLFS = nullptr;  // direct LFS access — set by initStorage()
+  IStorage*   StorageSd  = nullptr;  // direct SD access — set by initStorage()
+  IStorage*   StorageLfs = nullptr;  // direct LFS access — set by initStorage()
   IKeyboard*  Keyboard   = nullptr;
   ISpeaker*   Speaker    = nullptr;
   ExtSpiClass* Spi        = nullptr;  // shared SPI bus (nullable, board-specific)

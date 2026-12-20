@@ -1,12 +1,12 @@
-#include "CctvSnifferScreen.h"
-#include "utils/network/TargetResolveUtil.h"
+#include "screens/wifi/network/CctvSnifferScreen.h"
+#include "utils/wifi/network/TargetResolveUtil.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "ui/actions/InputTextAction.h"
 #include "ui/actions/InputNumberAction.h"
 #include "ui/actions/ShowStatusAction.h"
 #include "ui/views/ProgressView.h"
-#include "utils/network/ScanCancelUtil.h"
+#include "utils/wifi/network/ScanCancelUtil.h"
 #include <WiFi.h>
 #include <TJpg_Decoder.h>
 

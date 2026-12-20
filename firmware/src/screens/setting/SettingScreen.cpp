@@ -12,7 +12,7 @@
 #include "ui/actions/InputNumberAction.h"
 #include "ui/actions/InputSelectAction.h"
 #include "ui/actions/ShowStatusAction.h"
-#include "utils/Mascot.h"
+#include "ui/mascot/Mascot.h"
 #include "screens/setting/PinSettingsScreen.h"
 #include "screens/setting/ShowHideModulesScreen.h"
 #include "screens/setting/DeviceStatusScreen.h"
@@ -21,7 +21,7 @@
 #include "screens/setting/TouchGuideScreen.h"
 #endif
 #ifdef DEVICE_CYD
-#include "screens/setting/CYDTouchCalScreen.h"
+#include "screens/setting/CydTouchCalScreen.h"
 #endif
 #ifdef DEVICE_HAS_SOUND
 #include "screens/setting/SpeakerTestScreen.h"
@@ -303,7 +303,7 @@ void SettingScreen::onItemSelected(uint8_t index) {
 
 #ifdef DEVICE_CYD
     case SETT_TOUCH_CAL: {
-      Screen.push(new CYDTouchCalScreen(true));
+      Screen.push(new CydTouchCalScreen(true));
       break;
     }
 #endif
