@@ -436,14 +436,29 @@ void NetworkWatchdogScreen::onUpdate() {
         }
       }
 #else
-      if (dir == INavigation::DIR_UP || dir == INavigation::DIR_DOWN) _gridSel ^= 2;
-      else if (dir == INavigation::DIR_LEFT || dir == INavigation::DIR_RIGHT) _gridSel ^= 1;
-      else if (dir == INavigation::DIR_PRESS) {
+      if (dir == INavigation::DIR_BACK) { onBack(); return; }
+
+      // 4-way: up/down changes row, left/right changes column. 2-way stick
+      // (up/down only): walk the four cells in order, so the right column
+      // is reachable. Same pattern as the Wi-Fi Watchdog.
+      const bool nav4 = Uni.Nav->is4Way();
+      if (nav4 && (dir == INavigation::DIR_UP || dir == INavigation::DIR_DOWN)) {
+        _gridSel ^= 2;
+      } else if (nav4 && (dir == INavigation::DIR_LEFT || dir == INavigation::DIR_RIGHT)) {
+        _gridSel ^= 1;
+      } else if (dir == INavigation::DIR_LEFT || dir == INavigation::DIR_UP) {
+        _gridSel = (_gridSel + 3) % 4;
+      } else if (dir == INavigation::DIR_RIGHT || dir == INavigation::DIR_DOWN) {
+        _gridSel = (_gridSel + 1) % 4;
+      } else if (dir == INavigation::DIR_PRESS) {
         static const View map[] = {VIEW_ARP, VIEW_DHCP, VIEW_GW, VIEW_DNS};
         _enter(map[_gridSel]);
         return;
-      } else if (dir == INavigation::DIR_BACK) { onBack(); return; }
+      } else {
+        return;
+      }
       _renderOverall();
+      if (Uni.Speaker) Uni.Speaker->beep();
 #endif
     }
   } else {
