@@ -1,4 +1,4 @@
-#include "screens/setting/ShowHideModulesScreen.h"
+#include "screens/module/ShowHideModulesScreen.h"
 #include "core/Device.h"
 #include "core/ConfigManager.h"
 #include "core/ScreenManager.h"
@@ -8,6 +8,7 @@ void ShowHideModulesScreen::onInit() {
   for (uint8_t i = 0; i < ModuleRegistry::MOD_COUNT; i++) {
     const uint8_t id = ModuleRegistry::DISPLAY_ORDER[i];
     if (!ModuleRegistry::isAvailable(id)) continue;
+    if (id == ModuleRegistry::MOD_PIN_SETTING) continue;  // always visible
     _ids[_count] = id;
     _items[_count].label    = ModuleRegistry::LABELS[id];
     _items[_count].sublabel = nullptr;

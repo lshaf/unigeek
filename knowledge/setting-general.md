@@ -16,7 +16,6 @@ These rows show on every board.
 | Web Password | Login password for the WiFi **Web File Manager** (text input) | `admin` |
 | Serial File Manager | Enable/disable the USB-serial file manager — see below | Off |
 | Screen Mirror | Enable/disable the USB-serial screen mirror + remote control — see below | Off |
-| Pin Setting | Opens GPIO pin configuration for external modules — see [Pin Settings](setting-pin.md) | — |
 | Device Status | Read-only hardware view: CPU frequency, free RAM, PSRAM, storage | — |
 | About | Firmware version, build date, credits | — |
 
@@ -64,6 +63,6 @@ Enables or disables the **USB-serial screen mirror** that powers the `https://un
 ## Related
 
 - [Remote Access](remote-access.md) — mirror and control the device screen in a browser over USB serial
-- [Pin Settings](setting-pin.md) — per-module GPIO pin configuration (also reachable from the Modules menu)
+- [Pin Settings](setting-pin.md) — per-module GPIO pin configuration (Modules menu)
 - [BLE File Manager](ble-file-manager.md) — the browser file manager over BLE and USB serial
 - [Web File Manager](web-file-manager.md) — the WiFi-based file manager that uses the **Web Password** above

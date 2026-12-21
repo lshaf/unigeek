@@ -15,7 +15,9 @@ public:
 private:
   // Built fresh on each entry: only the modules not hidden in config are
   // listed, with _ids mapping each visible row back to its ModuleRegistry id.
-  ListItem _items[ModuleRegistry::MOD_COUNT];
-  uint8_t  _ids[ModuleRegistry::MOD_COUNT];
+  // The last two rows are always Pin Settings and Show/Hide Modules.
+  static constexpr uint8_t kShowHide = 0xFF;  // sentinel, not a registry id
+  ListItem _items[ModuleRegistry::MOD_COUNT + 1];
+  uint8_t  _ids[ModuleRegistry::MOD_COUNT + 1];
   uint8_t  _visibleCount = 0;
 };

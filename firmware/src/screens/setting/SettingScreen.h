@@ -55,8 +55,6 @@ private:
 #ifdef DEVICE_HAS_NAV_MODE_SWITCH
     SETT_NAV_MODE,
 #endif
-    SETT_PIN_SETTING,
-    SETT_HIDE_MODULE,
     SETT_DEVICE_STATUS,
     SETT_ABOUT,
     SETT_COUNT
@@ -131,8 +129,6 @@ private:
 #ifdef DEVICE_HAS_NAV_MODE_SWITCH
     {"Navigation Mode",  ""},
 #endif
-    {"Pin Settings"},
-    {"Show/Hide Modules"},
     {"Device Status"},
     {"About"},
   };

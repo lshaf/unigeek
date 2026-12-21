@@ -1,4 +1,4 @@
-#include "screens/setting/PinSettingsScreen.h"
+#include "screens/module/PinSettingsScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "core/PinConfigManager.h"

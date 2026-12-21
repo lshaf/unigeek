@@ -13,8 +13,6 @@
 #include "ui/actions/InputSelectAction.h"
 #include "ui/actions/ShowStatusAction.h"
 #include "ui/mascot/Mascot.h"
-#include "screens/setting/PinSettingsScreen.h"
-#include "screens/setting/ShowHideModulesScreen.h"
 #include "screens/setting/DeviceStatusScreen.h"
 #include "screens/setting/AboutScreen.h"
 #ifdef DEVICE_HAS_TOUCH_NAV
@@ -316,16 +314,6 @@ void SettingScreen::onItemSelected(uint8_t index) {
         Config.save(Uni.Storage);
       }
       _refresh();
-      break;
-    }
-
-    case SETT_PIN_SETTING: {
-      Screen.push(new PinSettingsScreen());
-      break;
-    }
-
-    case SETT_HIDE_MODULE: {
-      Screen.push(new ShowHideModulesScreen());
       break;
     }
 
