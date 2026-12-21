@@ -72,11 +72,11 @@ void NavigationImpl::update() {
   } else if (selDown) {
     updateState(DIR_PRESS);
   } else if (acc >= STEPS_PER_DETENT) {
-    updateState(DIR_UP);
-    LedRing::addEncoderDelta(+1);
-  } else if (acc <= -STEPS_PER_DETENT) {
     updateState(DIR_DOWN);
     LedRing::addEncoderDelta(-1);
+  } else if (acc <= -STEPS_PER_DETENT) {
+    updateState(DIR_UP);
+    LedRing::addEncoderDelta(+1);
   } else {
     updateState(DIR_NONE);
   }
