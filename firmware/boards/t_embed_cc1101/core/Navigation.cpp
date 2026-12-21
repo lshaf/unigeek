@@ -5,56 +5,78 @@
 #include "core/Navigation.h"
 #include "core/LedRing.h"
 
-static RotaryEncoder* _encoderPtr = nullptr;
+// Quadrature transition table: index = (old_AB << 2) | new_AB.
+// 0 = invalid (bounce), +1 = CW quarter-step, -1 = CCW quarter-step.
+static const int8_t kEncTable[16] = {
+  /*          new: 00  01  10  11 */
+  /* old 00 */  0, -1, +1,  0,
+  /* old 01 */ +1,  0,  0, -1,
+  /* old 10 */ -1,  0,  0, +1,
+  /* old 11 */  0, +1, -1,  0,
+};
+
+static NavigationImpl* _nav = nullptr;
 
 void IRAM_ATTR checkPosition() {
-  if (_encoderPtr) _encoderPtr->tick();
+  if (!_nav) return;
+  uint8_t a = digitalRead(ENCODER_A) ? 1 : 0;
+  uint8_t b = digitalRead(ENCODER_B) ? 1 : 0;
+  uint8_t newAb = (a << 1) | b;
+
+  portENTER_CRITICAL_ISR(&_nav->_mux);
+  uint8_t oldAb = _nav->_abState;
+  if (newAb == oldAb) { portEXIT_CRITICAL_ISR(&_nav->_mux); return; }
+  int8_t delta = kEncTable[(oldAb << 2) | newAb];
+  _nav->_abState = newAb;
+  if (delta != 0) {
+    _nav->_accum = (int8_t)(_nav->_accum + delta);
+    _nav->_lastStepMs = millis();
+  }
+  portEXIT_CRITICAL_ISR(&_nav->_mux);
 }
 
 void NavigationImpl::begin() {
   _sel.begin(ENCODER_BTN, "SELECT");
   _bk.begin(ENCODER_BK,   "BACK");
 
-  // TWO03 (2 latch points per cycle) is more tolerant of a dropped quadrature
-  // edge than FOUR3 (single latch on state 3): a bounced final edge delays the
-  // step by half a detent instead of losing the whole click.
-  _encoder    = new RotaryEncoder(ENCODER_A, ENCODER_B, RotaryEncoder::LatchMode::TWO03);
-  _encoderPtr = _encoder;
+  pinMode(ENCODER_A, INPUT_PULLUP);
+  pinMode(ENCODER_B, INPUT_PULLUP);
+  uint8_t a = digitalRead(ENCODER_A) ? 1 : 0;
+  uint8_t b = digitalRead(ENCODER_B) ? 1 : 0;
+  _abState = (a << 1) | b;
+  _accum = 0;
+  _lastStepMs = 0;
+  _nav = this;
 
   attachInterrupt(digitalPinToInterrupt(ENCODER_A), checkPosition, CHANGE);
   attachInterrupt(digitalPinToInterrupt(ENCODER_B), checkPosition, CHANGE);
-
-  _lastPos = 0;
-  _posDiff = 0;
 }
 
 void NavigationImpl::update() {
   unsigned long now = millis();
 
-  // ── Encoder position ────────────────────────────────────────────────────
-  int newPos = _encoder->getPosition();
-  if (newPos != _lastPos) {
-    _posDiff += (newPos - _lastPos);
-    _lastPos  = newPos;
-  }
+  // Decay leftover quarter-steps so a half-finished detent cannot be
+  // completed by a later wobble.
+  portENTER_CRITICAL(&_mux);
+  if (_accum != 0 && (now - _lastStepMs) >= ACCUM_DECAY_MS) _accum = 0;
+  int8_t acc = _accum;
+  if (acc >= STEPS_PER_DETENT)       _accum = 0;
+  else if (acc <= -STEPS_PER_DETENT) _accum = 0;
+  portEXIT_CRITICAL(&_mux);
 
-  // ── Buttons (active LOW, see core/DebouncedButton.h) ─────────────────────
   bool bkDown  = _bk.update(now);
   bool selDown = _sel.update(now);
 
-  // ── Emit direction ───────────────────────────────────────────────────────
   if (bkDown) {
     updateState(DIR_BACK);
   } else if (selDown) {
     updateState(DIR_PRESS);
-  } else if (_posDiff <= -DETENT_COUNTS) {
-    updateState(DIR_DOWN);
-    LedRing::addEncoderDelta(-1);
-    _posDiff += DETENT_COUNTS;   // carry remainder, don't discard
-  } else if (_posDiff >= DETENT_COUNTS) {
+  } else if (acc >= STEPS_PER_DETENT) {
     updateState(DIR_UP);
     LedRing::addEncoderDelta(+1);
-    _posDiff -= DETENT_COUNTS;   // carry remainder, don't discard
+  } else if (acc <= -STEPS_PER_DETENT) {
+    updateState(DIR_DOWN);
+    LedRing::addEncoderDelta(-1);
   } else {
     updateState(DIR_NONE);
   }
