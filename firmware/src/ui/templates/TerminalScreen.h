@@ -44,6 +44,11 @@ public:
 protected:
   explicit TerminalScreen(LineEnding defaultLineEnding) : _lineEnding(defaultLineEnding) {}
 
+  // Frameless once the terminal view is open (STATE_RUNNING): every terminal
+  // shares this -- the Header and left StatusBar are dropped so the scrollback
+  // and input line get the full screen. The setup list keeps its chrome.
+  bool isFullScreen() override { return _running(); }
+
   // ── Subclass interface ────────────────────────────────────────────────────
   virtual const char* _setupTitle() const    = 0;  // e.g. "UART Terminal"
   virtual const char* _terminalTitle() const = 0;  // e.g. "UART Terminal"
