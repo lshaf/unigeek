@@ -18,6 +18,8 @@
 #define APP_CONFIG_INTERVAL_DISPLAY_OFF_DEFAULT "10"
 #define APP_CONFIG_INTERVAL_POWER_OFF           "interval_power_off"
 #define APP_CONFIG_INTERVAL_POWER_OFF_DEFAULT   "60"
+#define APP_CONFIG_TERMINAL_WRAP                "terminal_wrap"
+#define APP_CONFIG_TERMINAL_WRAP_DEFAULT        "0"
 #define APP_CONFIG_BRIGHTNESS                   "brightness"
 #define APP_CONFIG_BRIGHTNESS_DEFAULT           "70"
 #define APP_CONFIG_VOLUME                       "volume"

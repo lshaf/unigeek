@@ -13,12 +13,14 @@ public:
   enum WrapMode : uint8_t {
     WRAP_WORD,
     WRAP_CHARACTER,
+    WRAP_NONE,       // keep full lines; pan horizontally with Left/Right
   };
 
   void setWrapMode(WrapMode mode)
   {
     if (_wrapMode == mode) return;
     _wrapMode = mode;
+    _offsetX = 0;
     _wrapped = false;
   }
 
@@ -91,6 +93,18 @@ public:
       _draw();
       return true;
     }
+    // No-wrap: Left/Right pan horizontally instead of paging.
+    if (_wrapMode == WRAP_NONE && (dir == INavigation::DIR_LEFT || dir == INavigation::DIR_RIGHT)) {
+      const int step = max(1, _visibleCols() / 2);
+      const int maxX = _maxOffsetX();
+      int nx = _offsetX + (dir == INavigation::DIR_LEFT ? -step : step);
+      if (nx < 0) nx = 0;
+      if (nx > maxX) nx = maxX;
+      if (nx == _offsetX) return false;
+      _offsetX = nx;
+      _draw();
+      return true;
+    }
     if (dir == INavigation::DIR_LEFT && _scrollOffset > 0) {
       _scrollOffset = (_scrollOffset > visible) ? _scrollOffset - visible : 0;
       _draw();
@@ -120,11 +134,28 @@ private:
   bool   _scrollToBottomPending = false;
   int    _discardedRows = 0;
   int    _wrapDiscarded = 0;
+  int    _offsetX       = 0;     // horizontal pan, in characters (WRAP_NONE)
+  int    _maxLineChars  = 0;     // longest wrapped line, for the pan bound
+
+  int _charW() const { return 6; }        // fixed 6x8 font
+  int _lineH() const { return kLineH; }
 
   int _visibleLines() const
   {
-    int visible = (_h > 0) ? _h / kLineH : 1;
+    int visible = (_h > 0) ? _h / _lineH() : 1;
     return max(1, visible);
+  }
+
+  // Columns that fit, and the max horizontal offset (WRAP_NONE only).
+  int _visibleCols() const
+  {
+    int cols = (_w - kScrollW - 8) / _charW();
+    return max(1, cols);
+  }
+  int _maxOffsetX() const
+  {
+    int over = _maxLineChars - _visibleCols();
+    return over > 0 ? over : 0;
   }
 
   int _maxOffset() const
@@ -135,6 +166,7 @@ private:
 
   void _pushWrappedLine(const String& line)
   {
+    if ((int)line.length() > _maxLineChars) _maxLineChars = (int)line.length();
     if (_lineCount < kMaxLines) {
       _lines[_lineCount++] = line;
       return;
@@ -152,7 +184,8 @@ private:
     int oldDiscarded = _discardedRows;
     _wrapDiscarded = 0;
     _lineCount = 0;
-    int maxChars = (_w - kScrollW - 8) / 6;
+    _maxLineChars = 0;
+    int maxChars = (_w - kScrollW - 8) / _charW();
     if (maxChars < 8) maxChars = 8;
 
     int pos = 0;
@@ -163,6 +196,9 @@ private:
 
       if (pos == segEnd) {
         _pushWrappedLine("");
+      } else if (_wrapMode == WRAP_NONE) {
+        _pushWrappedLine(_content.substring(pos, segEnd));   // full line, pan horizontally
+        pos = segEnd;
       } else {
         while (pos < segEnd) {
           int remain = segEnd - pos;
@@ -216,6 +252,7 @@ private:
       if (_scrollOffset > maxOffset) _scrollOffset = maxOffset;
     }
     _discardedRows = _wrapDiscarded;
+    if (_offsetX > _maxOffsetX()) _offsetX = _maxOffsetX();
   }
 
   void _draw()
@@ -225,24 +262,26 @@ private:
     bool hasScrollbar = _lineCount > visible;
     int textColW = _w - (hasScrollbar ? kScrollW : 0);
 
+    const int lineH = _lineH();
+    const int textX = 4 - _offsetX * _charW();   // horizontal pan (WRAP_NONE)
     int rendered = 0;
     for (int i = 0; i < visible; i++) {
       int idx = i + _scrollOffset;
       if (idx >= _lineCount) break;
 
       Sprite sp(&lcd);
-      sp.createSprite(textColW, kLineH);
+      sp.createSprite(textColW, lineH);
       sp.fillSprite(TFT_BLACK);
       sp.setTextSize(1);
       sp.setTextDatum(TL_DATUM);
       sp.setTextColor(TFT_WHITE, TFT_BLACK);
-      sp.drawString(_lines[idx].c_str(), 4, 1);
-      sp.pushSprite(_x, _y + i * kLineH);
+      sp.drawString(_lines[idx].c_str(), textX, 1);
+      sp.pushSprite(_x, _y + i * lineH);
       sp.deleteSprite();
       rendered++;
     }
 
-    int usedH = rendered * kLineH;
+    int usedH = rendered * lineH;
     if (usedH < _h) {
       lcd.fillRect(_x, _y + usedH, _w, _h - usedH, TFT_BLACK);
     }
@@ -257,6 +296,19 @@ private:
       if (sbY < 0)              sbY = 0;
       if (sbY > _h - sbH)       sbY = _h - sbH;
       lcd.fillRect(sbX, _y + sbY, kScrollW, sbH, Config.getThemeColor());
+    }
+
+    // Horizontal scroll indicator (no-wrap): a thin bar along the bottom.
+    if (_wrapMode == WRAP_NONE && _maxOffsetX() > 0) {
+      const int track = textColW;
+      const int barY  = _y + _h - kScrollW;
+      lcd.fillRect(_x, barY, track, kScrollW, 0x2104);
+      int thumbW = max(8, track * _visibleCols() / max(1, _maxLineChars));
+      if (thumbW > track) thumbW = track;
+      int thumbX = (track - thumbW) * _offsetX / max(1, _maxOffsetX());
+      if (thumbX < 0)              thumbX = 0;
+      if (thumbX > track - thumbW) thumbX = track - thumbW;
+      lcd.fillRect(_x + thumbX, barY, thumbW, kScrollW, Config.getThemeColor());
     }
   }
 };

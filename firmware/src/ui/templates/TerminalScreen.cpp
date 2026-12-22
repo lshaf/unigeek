@@ -47,8 +47,13 @@ const char* TerminalScreen::title() {
 }
 
 void TerminalScreen::onInit() {
-  _outputView.setWrapMode(_characterWrap() ? TextScrollView::WRAP_CHARACTER
-                                           : TextScrollView::WRAP_WORD);
+  // Column-preserving no-wrap (horizontal scroll) needs Left/Right to pan, so it
+  // only applies on 4-way / keyboard boards (is4Way); elsewhere the terminal wraps.
+  const bool noWrap = Config.get(APP_CONFIG_TERMINAL_WRAP, APP_CONFIG_TERMINAL_WRAP_DEFAULT).toInt() != 0;
+  const bool pan    = noWrap && Uni.Nav && Uni.Nav->is4Way();
+  _outputView.setWrapMode(pan ? TextScrollView::WRAP_NONE
+                              : (_characterWrap() ? TextScrollView::WRAP_CHARACTER
+                                                  : TextScrollView::WRAP_WORD));
   if (_apName.length() == 0) _apName = _defaultApName();
   _refreshItems();
 }
@@ -133,6 +138,7 @@ void TerminalScreen::onItemSelected(uint8_t index) {
     case ROW_LOG_TARGET:  _configLogTarget();      break;
     case ROW_LINE_ENDING: _configLineEnding();     break;
     case ROW_DISPLAY:     _configDisplay();        break;
+    case ROW_WRAP:        _configWrap();           break;
     case ROW_START:       _startSession();         break;
     case ROW_SAVED: {
       SavedHostRows* saved = _savedHosts();
@@ -193,6 +199,11 @@ void TerminalScreen::_refreshItems() {
   if (_offersDisplay()) {
     _items[n] = {"Display", _displayLabel};
     _rows[n++] = ROW_DISPLAY;
+  }
+  if (_offersWrap() && Uni.Nav && Uni.Nav->is4Way()) {
+    const bool nw = Config.get(APP_CONFIG_TERMINAL_WRAP, APP_CONFIG_TERMINAL_WRAP_DEFAULT).toInt() != 0;
+    _items[n] = {"Wrap", nw ? "No-wrap" : "Wrap"};
+    _rows[n++] = ROW_WRAP;
   }
   uint8_t sel = _selectedIndex;
   if (SavedHostRows* saved = _savedHosts()) {
@@ -309,6 +320,17 @@ void TerminalScreen::_configDisplay() {
   };
   const char* v = InputSelectAction::popup("Display", modes, 2, _hex ? "hex" : "text");
   if (v) _hex = strcmp(v, "hex") == 0;
+  _refreshItems();
+}
+
+void TerminalScreen::_configWrap() {
+  const bool next = Config.get(APP_CONFIG_TERMINAL_WRAP, APP_CONFIG_TERMINAL_WRAP_DEFAULT).toInt() == 0;
+  Config.set(APP_CONFIG_TERMINAL_WRAP, next ? "1" : "0");
+  Config.save(Uni.Storage);
+  const bool pan = next && Uni.Nav && Uni.Nav->is4Way();
+  _outputView.setWrapMode(pan ? TextScrollView::WRAP_NONE
+                              : (_characterWrap() ? TextScrollView::WRAP_CHARACTER
+                                                  : TextScrollView::WRAP_WORD));
   _refreshItems();
 }
 
