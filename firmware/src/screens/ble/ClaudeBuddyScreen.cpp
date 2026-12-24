@@ -1,6 +1,6 @@
-#include "ClaudeBuddyScreen.h"
+#include "screens/ble/ClaudeBuddyScreen.h"
 #include "utils/ble/BuddyNus.h"
-#include "utils/Mascot.h"       // mascot registry (head art) + hackerGetRank
+#include "ui/mascot/Mascot.h"       // mascot registry (head art) + hackerGetRank
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "core/AchievementManager.h"

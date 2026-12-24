@@ -6,7 +6,7 @@
 #include "ui/templates/ListScreen.h"
 #include "ui/views/BrowseFileView.h"
 #include "ui/views/ScrollListView.h"
-#include "utils/nfc/NFCUtility.h"
+#include "utils/nfc/NfcUtil.h"
 #include "utils/nfc/MagicCard.h"
 
 class PN532I2cScreen : public ListScreen
@@ -146,7 +146,11 @@ private:
   uint8_t _selFelica = 0, _selFelicaTag = 0, _selFelicaSystems = 0, _selFelicaServices = 0, _selFelicaAdvanced = 0, _selFelicaNdef = 0;
   uint8_t _selType1 = 0, _selType1Tag = 0, _selType1Ndef = 0;
   uint8_t _selNdefWrite = 0;
-  std::array<std::pair<NFCUtility::MIFARE_Key, NFCUtility::MIFARE_Key>, 40> _mfKeys;
+  // Zeroes the remembered highlight of a menu state. Called when leaving a menu
+  // upward (Back) so re-entering it later starts at the first item, while a
+  // parent still restores its own row on the way back up.
+  void _resetSelForState(State_e s);
+  std::array<std::pair<NfcUtil::MIFARE_Key, NfcUtil::MIFARE_Key>, 40> _mfKeys;
 
   uint8_t _fwIc = 0, _fwVer = 0, _fwRev = 0, _fwSup = 0;
 

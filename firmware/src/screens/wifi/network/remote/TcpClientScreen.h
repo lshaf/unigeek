@@ -1,7 +1,7 @@
 #pragma once
 
 #include "ui/templates/TerminalScreen.h"
-#include "screens/wifi/network/remote/SavedHostRows.h"
+#include "ui/wifi/network/remote/SavedHostRows.h"
 
 // TCP Client: raw TCP session to host:port. Terminal view and keys come from
 // TerminalScreen; the setup keeps only Host, Port and Connect (no log modes:

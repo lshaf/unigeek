@@ -1,11 +1,11 @@
-#include "WifiWatchdogScreen.h"
-#include "screens/wifi/WifiChannelMonitorDetailsScreen.h"
-#include "screens/wifi/WifiTargetActions.h"
+#include "screens/wifi/WifiWatchdogScreen.h"
+#include "screens/wifi/WifiTrafficAnalyzerDetailsScreen.h"
+#include "ui/wifi/WifiTargetActions.h"
 #include "screens/wifi/WifiFoxHuntScreen.h"
 
 #include <algorithm>
 #include <cctype>
-#include "karma/WifiKarmaDetectorScreen.h"
+#include "screens/wifi/karma/WifiKarmaDetectorScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "core/AchievementManager.h"
@@ -1112,7 +1112,7 @@ void WifiWatchdogScreen::_openSelectedDetails()
 {
   const int index = _scroll.selected();
   if (index < 0) return;
-  auto* details = new WifiChannelMonitorDetailsScreen();
+  auto* details = new WifiTrafficAnalyzerDetailsScreen();
   if (_view == VIEW_DEAUTH && index < (int)_deauthSnap.size()) {
     const auto& item = _deauthSnap[index];
     const DeauthEntry& e = item.second;
@@ -1174,9 +1174,12 @@ void WifiWatchdogScreen::_openOptions()
 
   WifiTarget target;
   if (!_selectedTarget(target)) return;
+  // Watchdog targets are APs (deauth victim, flood BSSID, evil-twin AP), so
+  // offer the full AP attack set, matching the Scanner.
   const auto action = WifiTargetActions::choose(
-      WifiTargetActions::DETAILS | WifiTargetActions::MONITOR |
-      WifiTargetActions::SNIFFER | WifiTargetActions::FOX_HUNT | WifiTargetActions::CSA);
+      WifiTargetActions::DETAILS | WifiTargetActions::MONITOR | WifiTargetActions::SNIFFER |
+      WifiTargetActions::FOX_HUNT | WifiTargetActions::DEAUTH | WifiTargetActions::CSA |
+      WifiTargetActions::QUIET_DOS);
   if (action == WifiTargetActions::NONE) { render(); return; }
   if (action == WifiTargetActions::DETAILS) { _openSelectedDetails(); return; }
   _actionOpen = true;

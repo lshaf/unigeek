@@ -1,4 +1,4 @@
-#include "NRF24Util.h"
+#include "utils/nrf24/NRF24Util.h"
 
 bool NRF24Util::begin(ExtSpiClass* spi, int8_t cePin, int8_t csnPin) {
   if (!spi || cePin < 0 || csnPin < 0) return false;

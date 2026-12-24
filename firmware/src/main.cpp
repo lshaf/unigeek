@@ -22,13 +22,16 @@ extern "C" {
 #include "screens/setting/TouchGuideScreen.h"
 #endif
 #ifdef DEVICE_CYD
-#include "screens/setting/CYDTouchCalScreen.h"
+#include "screens/setting/CydTouchCalScreen.h"
 #endif
 
 void _bootSplash() {
   // ── Pre-draw init (config needed for theme colour) ────────────────────────
   Config.load(Uni.Storage);
   PinConfig.load(Uni.Storage);
+  // Recreate /unigeek/pin_config with defaults if it is missing (e.g. deleted)
+  // or backfill newly added keys, so the file always exists after boot.
+  if (PinConfig.seedMissingDefaults()) PinConfig.save(Uni.Storage);
   Uni.onPinConfigApply();
 #ifdef DEVICE_CYD
   if (Uni.Nav)
@@ -221,7 +224,7 @@ void setup() {
   _bootSplash();
 #ifdef DEVICE_CYD
   if (Config.get(APP_CONFIG_TOUCH_CALIBRATED, APP_CONFIG_TOUCH_CALIBRATED_DEFAULT) == "0")
-    Screen.setScreen(new CYDTouchCalScreen());
+    Screen.setScreen(new CydTouchCalScreen());
   else
 #endif
 #ifdef DEVICE_HAS_TOUCH_NAV

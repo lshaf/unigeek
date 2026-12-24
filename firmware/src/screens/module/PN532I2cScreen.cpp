@@ -1,7 +1,7 @@
+#include "screens/module/PN532I2cScreen.h"
 #include "ui/actions/ConfirmAction.h"
 #include <new>
 #include "ui/components/TagPrompt.h"
-#include "PN532I2cScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "core/PinConfigManager.h"
@@ -14,11 +14,11 @@
 #include "ui/views/DictionaryKeyProgressView.h"
 #include "ui/views/DictionaryDiscoverySummary.h"
 #include "ui/views/LogView.h"
-#include "screens/utility/NfcMemoryViewScreen.h"
-#include "../../utils/nfc/NdefBuilder.h"
-#include "../../utils/nfc/NdefParser.h"
-#include "../../utils/nfc/HfDumpBuilder.h"
-#include "../../utils/nfc/HfDumpParser.h"
+#include "screens/utility/nfc/NfcMemoryViewScreen.h"
+#include "utils/nfc/NdefBuilder.h"
+#include "utils/nfc/NdefParser.h"
+#include "utils/nfc/HfDumpBuilder.h"
+#include "utils/nfc/HfDumpParser.h"
 
 #include "utils/nfc/MfcKeyStore.h"
 #include "utils/nfc/EmvReader.h"
@@ -1135,7 +1135,53 @@ void PN532I2cScreen::onItemSelected(uint8_t index) {
   }
 }
 
+// A menu remembers its highlight so returning to it from a child lands on the
+// same row. But once you leave a menu upward, re-entering it later should start
+// at the first item, not the row you last used. So on Back, clear the highlight
+// of the menu being left; the parent keeps its own, restored by its _go* call.
+void PN532I2cScreen::_resetSelForState(State_e s) {
+  switch (s) {
+    case STATE_MAIN_MENU:                _selMain = 0; break;
+    case STATE_FAMILIES_MENU:            _selFamilies = 0; break;
+    case STATE_MIFARE_MENU:              _selMifare = 0; break;
+    case STATE_MIFARE_TAG_MENU:          _selMifareTag = 0; break;
+    case STATE_MIFARE_ADVANCED_MENU:     _selMifareAdvanced = 0; break;
+    case STATE_MIFARE_NDEF_MENU:         _selMifareNdef = 0; break;
+    case STATE_MIFARE_ATTACKS_MENU:      _selMifareAttacks = 0; break;
+    case STATE_MIFARE_KEYS_MENU:         _selMifareKeys = 0; break;
+    case STATE_ULTRALIGHT_MENU:          _selUltralight = 0; break;
+    case STATE_ULTRALIGHT_TAG_MENU:      _selUltralightTag = 0; break;
+    case STATE_ULTRALIGHT_ADVANCED_MENU: _selUltralightAdvanced = 0; break;
+    case STATE_ULTRALIGHT_NDEF_MENU:     _selUltralightNdef = 0; break;
+    case STATE_TYPEB_MENU:               _selTypeB = 0; break;
+    case STATE_TYPEB_TAG_MENU:           _selTypeBTag = 0; break;
+    case STATE_TYPEB_ADVANCED_MENU:      _selTypeBAdvanced = 0; break;
+    case STATE_TYPEB_NDEF_MENU:          _selTypeBNdef = 0; break;
+    case STATE_TYPE4A_MENU:              _selType4A = 0; break;
+    case STATE_TYPE4A_TAG_MENU:          _selType4ATag = 0; break;
+    case STATE_TYPE4A_ADVANCED_MENU:     _selType4AAdvanced = 0; break;
+    case STATE_TYPE4A_NDEF_MENU:         _selType4ANdef = 0; break;
+    case STATE_DESFIRE_MENU:             _selDesfire = 0; break;
+    case STATE_DESFIRE_APPS_MENU:        _selDesfireApps = 0; break;
+    case STATE_DESFIRE_FILES_MENU:       _selDesfireFiles = 0; break;
+    case STATE_DESFIRE_ADVANCED_MENU:    _selDesfireAdvanced = 0; break;
+    case STATE_FELICA_MENU:              _selFelica = 0; break;
+    case STATE_FELICA_TAG_MENU:          _selFelicaTag = 0; break;
+    case STATE_FELICA_SYSTEMS_MENU:      _selFelicaSystems = 0; break;
+    case STATE_FELICA_SERVICES_MENU:     _selFelicaServices = 0; break;
+    case STATE_FELICA_ADVANCED_MENU:     _selFelicaAdvanced = 0; break;
+    case STATE_FELICA_NDEF_MENU:         _selFelicaNdef = 0; break;
+    case STATE_TYPE1_MENU:               _selType1 = 0; break;
+    case STATE_TYPE1_TAG_MENU:           _selType1Tag = 0; break;
+    case STATE_TYPE1_NDEF_MENU:          _selType1Ndef = 0; break;
+    case STATE_NDEF_WRITE_MENU:          _selNdefWrite = 0; break;
+    default: break;  // non-menu states carry no remembered highlight
+  }
+}
+
 void PN532I2cScreen::onBack() {
+  // Clear the highlight of the menu we are leaving (no-op for non-menu states).
+  _resetSelForState(_state);
   if (_genericReadActive) {
     switch (_state) {
       case STATE_MIFARE_DUMP:
@@ -3270,7 +3316,7 @@ void PN532I2cScreen::_loadSavedKeys() {
         sector >= 0 && sector < (int)dims.first) {
       uint8_t raw[6];
       if (_parseHexKeyI2c(String(hex), raw)) {
-        NFCUtility::MIFARE_Key key(raw[0], raw[1], raw[2], raw[3], raw[4], raw[5]);
+        NfcUtil::MIFARE_Key key(raw[0], raw[1], raw[2], raw[3], raw[4], raw[5]);
         if (keyType == 'A' || keyType == 'a') _mfKeys[sector].first = key;
         else if (keyType == 'B' || keyType == 'b') _mfKeys[sector].second = key;
       }
@@ -3367,7 +3413,7 @@ bool PN532I2cScreen::_discoverDefaultKeys(bool checkingProgress) {
         _nfc->readPassiveTargetID(PN532_MIFARE_ISO14443A, rUid, &rLen, 200);
       }
 
-      for (const auto& key : NFCUtility::getDefaultKeys()) {
+      for (const auto& key : NfcUtil::getDefaultKeys()) {
         if (!checkingProgress) {
           const auto quick = key.value();
           static const uint8_t quickKeys[5][6] = {
@@ -3915,7 +3961,7 @@ void PN532I2cScreen::_doDictionaryAttackWithPath(const String& filePath) {
       char current[40]; snprintf(current,sizeof(current),"S%u %c %02X%02X%02X%02X%02X%02X",(unsigned)s,kt?'B':'A',key[0],key[1],key[2],key[3],key[4],key[5]); ui.attempt=current;
       actionLog.draw(Uni.Lcd,bodyX(),bodyY(),bodyW(),bodyH(),statusCb,&ui);
       if(authenticate(s,kt,key)){
-        slot=NFCUtility::MIFARE_Key(key[0],key[1],key[2],key[3],key[4],key[5]);
+        slot=NfcUtil::MIFARE_Key(key[0],key[1],key[2],key[3],key[4],key[5]);
         ++recovered;
         _recoverySummary.add(key);
         actionLog.addLine(current, TFT_GREEN);
@@ -3977,7 +4023,7 @@ void PN532I2cScreen::_doDictionaryAttackWithPath(const String& filePath) {
       ui.keyIndex=keyIndex+1U; ui.keyTotal=sourceKeyCount;
       DictionaryKeyProgressView::draw(liveStatus,(uint8_t)sector,kt?'B':'A',key,keyIndex+1U,sourceKeyCount,sector*2U+kt+1U,totalSlots,false,true);
       if(!authenticate(sector,kt,key)) return true;
-      slot=NFCUtility::MIFARE_Key(key[0],key[1],key[2],key[3],key[4],key[5]); ++recovered; _recoverySummary.add(key); found=true;
+      slot=NfcUtil::MIFARE_Key(key[0],key[1],key[2],key[3],key[4],key[5]); ++recovered; _recoverySummary.add(key); found=true;
       ui.keyIndex=keyIndex+1U; ui.keyTotal=sourceKeyCount;
       DictionaryKeyProgressView::draw(liveStatus,(uint8_t)sector,kt?'B':'A',key,keyIndex+1U,sourceKeyCount,sector*2U+kt+1U,totalSlots,true,true);
       delay(2000);
@@ -6798,7 +6844,7 @@ bool PN532I2cScreen::_doWriteDumpToTag(const uint8_t* dump, size_t len,
                   (magic == MagicCardType::GEN3 && (sourceUidLen == 4 || sourceUidLen == 7)));
   }
 
-  const auto defaults = NFCUtility::getDefaultKeys();
+  const auto defaults = NfcUtil::getDefaultKeys();
   uint8_t zeroKey[6] = {};
   ProgressView::init();
   size_t written = 0;
@@ -6959,7 +7005,7 @@ void PN532I2cScreen::_doEraseTag() {
       auto& b = _mfKeys[0].second;
       uint8_t data[16] = {};
 
-      auto tryRead = [&](const NFCUtility::mfKey& key, bool useKeyB) -> bool {
+      auto tryRead = [&](const NfcUtil::mfKey& key, bool useKeyB) -> bool {
         uint8_t uid[7] = {};
         uint8_t uidLen = 0;
         if (!_nfc->readPassiveTargetID(PN532_MIFARE_ISO14443A, uid, &uidLen, 300))

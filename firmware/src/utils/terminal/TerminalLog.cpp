@@ -1,4 +1,4 @@
-#include "TerminalLog.h"
+#include "utils/terminal/TerminalLog.h"
 #include "core/Device.h"
 
 bool TerminalLog::begin(Mode mode, const char* dir, const String& name, InfoSink info, void* context) {

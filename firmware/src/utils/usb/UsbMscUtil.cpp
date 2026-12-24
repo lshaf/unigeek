@@ -1,4 +1,4 @@
-#include "UsbMscUtil.h"
+#include "utils/usb/UsbMscUtil.h"
 
 #ifdef DEVICE_HAS_USB_HID
 

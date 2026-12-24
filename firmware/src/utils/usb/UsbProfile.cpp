@@ -1,4 +1,4 @@
-#include "UsbProfile.h"
+#include "utils/usb/UsbProfile.h"
 
 #include <Arduino.h>
 

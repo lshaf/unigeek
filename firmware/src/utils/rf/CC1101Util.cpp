@@ -3,10 +3,10 @@
 // Reference: Bruce firmware (https://github.com/pr3y/Bruce)
 //
 
-#include "CC1101Util.h"
-#include "RCSwitchUtil.h"
-#include "KeeloqUtil.h"
-#include "SubGhzDecoders.h"
+#include "utils/rf/CC1101Util.h"
+#include "utils/rf/RCSwitchUtil.h"
+#include "utils/rf/KeeLoqUtil.h"
+#include "utils/rf/SubGhzDecoders.h"
 #include <ELECHOUSE_CC1101_SRC_DRV.h>
 #include "utils/ScratchBuffer.h"
 #include "core/PinConfigManager.h"
@@ -254,8 +254,8 @@ void CC1101Util::_fillRcSwitch(const RCSwitchUtil::Decoded& d, Signal& out) {
   // into a 64-bit value. Unpack the structured fields, then try the manufacturer
   // keystore (no-op if /unigeek/mfcodes is missing).
   if (d.proto == 23) {
-    KeeloqUtil::unpack(d.value, out.fix, out.encrypted, out.btn, out.serial);
-    KeeloqUtil::identify(out);
+    KeeLoqUtil::unpack(d.value, out.fix, out.encrypted, out.btn, out.serial);
+    KeeLoqUtil::identify(out);
   }
 }
 
@@ -1063,12 +1063,12 @@ bool CC1101Util::_finalizeSub(Signal& out) {
   if (out.protocol == "RcSwitch" && out.preset == "23" && out.key != 0) {
     uint32_t fix, encrypted, serial;
     uint8_t  btn;
-    KeeloqUtil::unpack(out.key, fix, encrypted, btn, serial);
+    KeeLoqUtil::unpack(out.key, fix, encrypted, btn, serial);
     out.fix       = fix;
     out.encrypted = encrypted;
     if (out.btn == 0)    out.btn    = btn;
     if (out.serial == 0) out.serial = serial;
-    if (out.mf_name.length() == 0) KeeloqUtil::identify(out);
+    if (out.mf_name.length() == 0) KeeLoqUtil::identify(out);
   }
 
   if (out.frequency <= 0) return false;

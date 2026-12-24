@@ -4,7 +4,7 @@
 
 #pragma once
 #include <Arduino.h>
-#include "ConfigManager.h"
+#include "core/ConfigManager.h"
 
 class INavigation
 {

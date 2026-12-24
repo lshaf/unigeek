@@ -1,5 +1,5 @@
-#include "ChameleonMfuAuthUtils.h"
-#include "ChameleonMfuNdefScreen.h"
+#include "screens/ble/chameleon/ChameleonMfuNdefScreen.h"
+#include "ui/ble/chameleon/ChameleonMfuAuthUtil.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "ui/actions/ConfirmAction.h"
@@ -153,7 +153,7 @@ bool ChameleonMfuNdefScreen::readImage(uint8_t*& img, size_t& len, uint8_t uid[7
   memcpy(uid, info.uid, 7);
 
   uint8_t pwd[4] = {}; bool usePwd = false;
-  if (!ChameleonMfuAuthUtils::prepare(c, info, true, pwd, usePwd)) {
+  if (!ChameleonMfuAuthUtil::prepare(c, info, true, pwd, usePwd)) {
     free(img); img = nullptr; if (restoreMode) c.setMode(previousMode); return false;
   }
 
@@ -275,7 +275,7 @@ bool ChameleonMfuNdefScreen::writeRecord(const uint8_t* ndef, size_t nl, const c
   }
 
   uint8_t pwd[4] = {}; bool usePwd = false;
-  if (!ChameleonMfuAuthUtils::prepare(c, info, false, pwd, usePwd)) {
+  if (!ChameleonMfuAuthUtil::prepare(c, info, false, pwd, usePwd)) {
     if (restoreMode) c.setMode(previousMode);
     return false;
   }
@@ -392,7 +392,7 @@ void ChameleonMfuNdefScreen::format() {
   }
 
   uint8_t pwd[4] = {}; bool usePwd = false;
-  if (!ChameleonMfuAuthUtils::prepare(c, info, false, pwd, usePwd)) {
+  if (!ChameleonMfuAuthUtil::prepare(c, info, false, pwd, usePwd)) {
     if (restoreMode) c.setMode(previousMode);
     _running = false;
     goMenu();

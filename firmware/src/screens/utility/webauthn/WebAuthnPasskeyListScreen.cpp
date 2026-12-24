@@ -1,4 +1,4 @@
-#include "WebAuthnPasskeyListScreen.h"
+#include "screens/utility/webauthn/WebAuthnPasskeyListScreen.h"
 
 #ifdef DEVICE_HAS_WEBAUTHN
 

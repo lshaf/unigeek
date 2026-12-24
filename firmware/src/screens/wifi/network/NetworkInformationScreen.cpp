@@ -1,11 +1,11 @@
-#include "NetworkInformationScreen.h"
+#include "screens/wifi/network/NetworkInformationScreen.h"
 
 #include <WiFi.h>
 #include "core/AchievementManager.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "ui/actions/InputSelectAction.h"
-#include "ui/actions/ShowQRCodeAction.h"
+#include "ui/actions/ShowQrCodeAction.h"
 #include "screens/wifi/network/ConnectivityCheckScreen.h"  // Network Info Options
 #include "screens/wifi/network/NetworkSettingsScreen.h"
 
@@ -89,7 +89,7 @@ void NetworkInformationScreen::_showQRCode() {
   content += pass;
   content += ";;";
 
-  ShowQRCodeAction::show(ssid.c_str(), content.c_str());
+  ShowQrCodeAction::show(ssid.c_str(), content.c_str());
   int nq = Achievement.inc("wifi_qr_shown");
   if (nq == 1) Achievement.unlock("wifi_qr_shown");
   render();

@@ -1,11 +1,11 @@
-#include "WifiAnalyzerScreen.h"
+#include "screens/wifi/WifiAnalyzerScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "core/ConfigManager.h"
 #include "core/AchievementManager.h"
 #include "screens/wifi/WifiMenuScreen.h"
-#include "screens/wifi/WifiChannelMonitorDetailsScreen.h"
-#include "screens/wifi/WifiTargetActions.h"
+#include "screens/wifi/WifiTrafficAnalyzerDetailsScreen.h"
+#include "ui/wifi/WifiTargetActions.h"
 #include "ui/actions/ShowStatusAction.h"
 #include "services/VendorResolver.h"
 
@@ -224,8 +224,8 @@ void WifiAnalyzerScreen::onInit()
 
 void WifiAnalyzerScreen::onUpdate()
 {
+  _pumpStationVendors();   // no-op unless station mode + AP filter + scan list
   if (_state == STATE_CLIENTS) {
-    _updateClientVendors();
     if (Uni.Nav->wasPressed()) {
       auto dir = Uni.Nav->readDirection();
       if (dir == INavigation::DIR_BACK) { _stopClients(); _showScan((uint8_t)(_selectedAp + 1)); return; }
@@ -257,6 +257,7 @@ void WifiAnalyzerScreen::onItemSelected(uint8_t index)
         _showMenu();  // rows change (Filters only for Access Points)
         break;
       case ROW_FILTERS:  _showFilter();  break;
+      case ROW_AP_FILTER: _showApFilter(); break;
       case ROW_CHANNELS: _showChannels(); break;
       case ROW_MIN_SIGNAL:
         _minSignal = _minSignal == 0 ? -60 : _minSignal == -60 ? -70 : _minSignal == -70 ? -80 : 0;
@@ -276,6 +277,25 @@ void WifiAnalyzerScreen::onItemSelected(uint8_t index)
     if (index == 0) _channelMask = 0;
     else if (index <= 13) _channelMask ^= (uint16_t)(1u << (index - 1));
     _showChannels(true);
+    return;
+  }
+  if (_state == STATE_AP_FILTER) {
+    if (index == 0) {
+      _apFilterSet = false;          // "All" — no AP restriction
+    } else {
+      const int ai = (int)index - 1;
+      if (ai >= 0 && ai < _entryCount) {
+        unsigned v[6] = {0};
+        sscanf(_entries[ai].bssid, "%02x:%02x:%02x:%02x:%02x:%02x",
+               &v[0], &v[1], &v[2], &v[3], &v[4], &v[5]);
+        for (int k = 0; k < 6; ++k) _apFilterBssid[k] = (uint8_t)v[k];
+        strncpy(_apFilterSsid, _entries[ai].ssid, sizeof(_apFilterSsid) - 1);
+        _apFilterSsid[sizeof(_apFilterSsid) - 1] = '\0';
+        _apFilterChannel = (uint8_t)atoi(_entries[ai].channel);
+        _apFilterSet = true;
+      }
+    }
+    _showMenu();
     return;
   }
   if (_state == STATE_SCAN) {
@@ -306,7 +326,8 @@ void WifiAnalyzerScreen::onBack()
     _showScan((uint8_t)(_selectedAp + 1));
   } else {
     WiFi.scanDelete();
-    if (_state == STATE_SCAN || _state == STATE_FILTER || _state == STATE_CHANNEL) _showMenu();
+    if (_state == STATE_SCAN || _state == STATE_FILTER || _state == STATE_CHANNEL ||
+        _state == STATE_AP_FILTER) _showMenu();
     else Screen.goBack();
   }
 }
@@ -342,11 +363,17 @@ void WifiAnalyzerScreen::_showMenu(bool preserveSelection)
   snprintf(_channelSub, sizeof(_channelSub), "%s", _channelMask ? "Custom" : "All");
   if (_minSignal) snprintf(_signalSub, sizeof(_signalSub), "%d dBm", _minSignal);
   else            snprintf(_signalSub, sizeof(_signalSub), "Any");
+  if (!_apFilterSet)       snprintf(_apFilterSub, sizeof(_apFilterSub), "All");
+  else if (_apFilterSsid[0]) snprintf(_apFilterSub, sizeof(_apFilterSub), "%s", _apFilterSsid);
+  else snprintf(_apFilterSub, sizeof(_apFilterSub), "%02X:%02X:%02X",
+                _apFilterBssid[3], _apFilterBssid[4], _apFilterBssid[5]);
 
   uint8_t n = 0;
   _menuRows[n] = ROW_MODE;       _menuItems[n++] = {"Mode", _modeSub};
   if (!_stationMode) {
     _menuRows[n] = ROW_FILTERS;  _menuItems[n++] = {"Filters", _filterSub};
+  } else {
+    _menuRows[n] = ROW_AP_FILTER; _menuItems[n++] = {"Access Points", _apFilterSub};
   }
   _menuRows[n] = ROW_CHANNELS;   _menuItems[n++] = {"Channels", _channelSub};
   _menuRows[n] = ROW_MIN_SIGNAL; _menuItems[n++] = {"Min Signal", _signalSub};
@@ -389,9 +416,61 @@ void WifiAnalyzerScreen::_showChannels(bool preserveSelection)
   else setItems(_selectItems, 14);
 }
 
+// Clients/Stations mode: a one-shot AP scan whose result the user picks from to
+// scope the station scan to a single AP. Reuses _entries for the AP records and
+// _scanItems for the list ("All" on top, then the APs). Channels / Min Signal
+// apply; there is no security filter in this mode.
+void WifiAnalyzerScreen::_showApFilter()
+{
+  _state = STATE_AP_FILTER;
+  strncpy(_title, "Scanner", sizeof(_title));
+  render();
+  ShowStatusAction::show("Scanning...", 0);
+
+  WiFi.mode(WIFI_STA);
+  WiFi.scanDelete();
+  int total = WiFi.scanNetworks();
+  _entryCount = 0;
+  for (int i = 0; i < total && _entryCount < MAX_SCAN; ++i) {
+    const int rssi = (int)WiFi.RSSI(i);
+    if (!_passesFilters((uint8_t)WiFi.encryptionType(i), false, rssi, (uint8_t)WiFi.channel(i)))
+      continue;
+    WifiEntry& e = _entries[_entryCount++];
+    snprintf(e.ssid,    sizeof(e.ssid),    "%s", WiFi.SSID(i).c_str());
+    snprintf(e.bssid,   sizeof(e.bssid),   "%s", WiFi.BSSIDstr(i).c_str());
+    snprintf(e.channel, sizeof(e.channel), "%d", (int)WiFi.channel(i));
+    snprintf(e.bssidDisplay, sizeof(e.bssidDisplay), "%s CH%d", e.bssid, (int)WiFi.channel(i));
+    e.rssiValue = rssi;
+  }
+  WiFi.scanDelete();
+
+  // Build the picker: index 0 = "All" (clear the filter), then one AP per row,
+  // laid out exactly like the main scan list. The highlighted row marks the
+  // current choice (All, or the AP in effect).
+  _scanItems[0] = {"All"};
+  uint8_t sel = 0;
+  for (int i = 0; i < _entryCount; ++i) {
+    _scanItems[i + 1]                 = {_entries[i].ssid, _entries[i].bssidDisplay};
+    _scanItems[i + 1].rssi            = (int16_t)_entries[i].rssiValue;
+    _scanItems[i + 1].hasRssi         = true;
+    _scanItems[i + 1].sublabelMarquee = true;
+    if (_apFilterSet) {
+      unsigned v[6] = {0};
+      sscanf(_entries[i].bssid, "%02x:%02x:%02x:%02x:%02x:%02x",
+             &v[0], &v[1], &v[2], &v[3], &v[4], &v[5]);
+      bool match = true;
+      for (int k = 0; k < 6; ++k) if ((uint8_t)v[k] != _apFilterBssid[k]) { match = false; break; }
+      if (match) sel = (uint8_t)(i + 1);
+    }
+  }
+  if (!_entryCount) ShowStatusAction::show("No networks found");
+  setItems(_scanItems, _entryCount + 1, sel);
+}
+
 bool WifiAnalyzerScreen::_filtersActive() const
 {
-  return (!_stationMode && _filterMask) || _channelMask || _minSignal;
+  return (!_stationMode && _filterMask) || (_stationMode && _apFilterSet) ||
+         _channelMask || _minSignal;
 }
 
 // authmode / wps only matter in Access Points mode.
@@ -441,6 +520,8 @@ void WifiAnalyzerScreen::_scanStations()
   for (uint8_t i = 0; i < count && _stationCount < MAX_STATIONS; ++i) {
     const auto& src = _anStations[i];
     if (!_passesFilters(0, false, src.rssi, src.channel)) continue;
+    // Access Points filter: keep only stations seen associated with that AP.
+    if (_apFilterSet && (!src.hasAp || memcmp(src.bssid, _apFilterBssid, 6) != 0)) continue;
     auto& dst = _stations[_stationCount++];
     memcpy(dst.mac, src.mac, 6);
     memcpy(dst.bssid, src.bssid, 6);
@@ -464,13 +545,38 @@ void WifiAnalyzerScreen::_scanStations()
   if (!_stationCount)
     ShowStatusAction::show(_filtersActive() && count ? "No stations match the filters"
                                                      : "No stations found");
+
+  // With an AP filter, queue a vendor lookup per station (shown as the sublabel
+  // in place of "CHx"); the pump in onUpdate resolves them one at a time.
+  _vendorPending = -1;
+  if (_apFilterSet) {
+    _vendorCount = (uint8_t)_stationCount;
+    for (int i = 0; i < _stationCount; ++i) {
+      memcpy(_vendorMacs[i], _stations[i].mac, 6);
+      if (_stations[i].mac[0] & 0x02) {
+        // Locally-administered (randomized) MAC: no real OUI to resolve, so
+        // label it as such instead of leaving the channel showing.
+        strncpy(_stations[i].sublabel, "Random MAC", sizeof(_stations[i].sublabel) - 1);
+        _stations[i].sublabel[sizeof(_stations[i].sublabel) - 1] = '\0';
+        _vendorDone[i] = true;
+      } else {
+        // Real MAC: leave the sublabel blank (not "CHx") until the vendor
+        // resolves; unknown OUIs simply stay blank.
+        _stations[i].sublabel[0] = '\0';
+        _vendorDone[i] = false;
+      }
+    }
+  } else {
+    _vendorCount = 0;
+  }
+
   _showScan();
 }
 
 void WifiAnalyzerScreen::_showStationDetails(int index)
 {
   const auto& sta = _stations[index];
-  auto* details = new WifiChannelMonitorDetailsScreen();
+  auto* details = new WifiTrafficAnalyzerDetailsScreen();
   const char* apSsid = nullptr;
   if (sta.hasAp) {
     for (uint8_t i = 0; i < _anApNameCount; ++i) {
@@ -489,10 +595,14 @@ void WifiAnalyzerScreen::_showStationDetails(int index)
 // A short press on a result opens the same target actions without a pause step.
 void WifiAnalyzerScreen::_openOptions(int index)
 {
-  uint8_t allowed = WifiTargetActions::DETAILS | WifiTargetActions::MONITOR |
-                    WifiTargetActions::SNIFFER | WifiTargetActions::FOX_HUNT |
-                    WifiTargetActions::DEAUTH | WifiTargetActions::CSA;
-  if (!_stationMode) allowed |= WifiTargetActions::CONNECT;
+  uint16_t allowed = WifiTargetActions::DETAILS | WifiTargetActions::MONITOR |
+                     WifiTargetActions::SNIFFER | WifiTargetActions::FOX_HUNT |
+                     WifiTargetActions::DEAUTH | WifiTargetActions::CSA;
+  // AP-only extras: join the network, open its live client list, and the
+  // AP-targeted Quiet DoS. Clients sits next to Details, Quiet DoS next to CSA.
+  if (!_stationMode)
+    allowed |= WifiTargetActions::CONNECT | WifiTargetActions::CLIENTS |
+               WifiTargetActions::QUIET_DOS;
 
   const auto action = WifiTargetActions::choose(allowed);
   // The popup wipes its area to black and does not restore the list.
@@ -677,13 +787,11 @@ void WifiAnalyzerScreen::_stopClients()
 
 void WifiAnalyzerScreen::_refreshClients(bool force)
 {
-  // Snapshot the shared MAC store under the lock, then format outside it
-  // (String allocation must not happen inside a critical section).
-  uint8_t macs[kMaxClients][6];
+  // Details shows the live client count only, so read it under the lock
+  // without copying the MAC store (String allocation stays outside the lock).
   uint8_t n;
   portENTER_CRITICAL(&_cliMux);
   n = _cliCount;
-  for (uint8_t i = 0; i < n; i++) memcpy(macs[i], _cliMacs[i], 6);
   portEXIT_CRITICAL(&_cliMux);
 
   const int rssi = _apRssi;
@@ -695,15 +803,6 @@ void WifiAnalyzerScreen::_refreshClients(bool force)
   _lastClientCount = n;
   _lastRssiShown   = rssi;
   _lastWpsShown    = wps;
-
-  // Newly discovered clients are appended to the sniffer store.
-  // Keep the per-client vendor state stable across periodic redraws.
-  for (uint8_t i = _vendorCount; i < n; ++i) {
-    memcpy(_vendorMacs[i], macs[i], 6);
-    _vendorNames[i][0] = '\0';
-    _vendorDone[i] = false;
-  }
-  _vendorCount = n;
 
   // Live RSSI from the AP's own frames; falls back to the scan value until the
   // first beacon lands on this channel.
@@ -722,23 +821,41 @@ void WifiAnalyzerScreen::_refreshClients(bool force)
   _rows[5] = {"WPS",        wps > 0 ? String("Yes") :
                             (wps == 0 ? String("No") : String("Detecting..."))};
 
-  // Clients section header, then one row per captured MAC below it.
+  // Connected-client count only. The MAC list lives in the "Clients" action
+  // (the live Traffic Analyzer view); Details stays a summary of the AP.
   _rows[INFO_ROWS] = {"Clients", n > 0 ? String((unsigned)n)
                                        : String("Listening...")};
-  uint8_t r = INFO_ROWS + 1;
-  for (uint8_t i = 0; i < n; i++) {
-    char m[18];
-    snprintf(m, sizeof(m), "%02X:%02X:%02X:%02X:%02X:%02X",
-             macs[i][0], macs[i][1], macs[i][2], macs[i][3], macs[i][4], macs[i][5]);
-    _rows[r].label = "";
-    _rows[r].value = String(m);
-    _rows[r].secondary = _vendorNames[i];
-    r++;
-  }
-  _scrollView.setRows(_rows, r);
+  _scrollView.setRows(_rows, INFO_ROWS + 1);
 
   strncpy(_title, "Scanner", sizeof(_title));
   render();
+}
+
+void WifiAnalyzerScreen::_pumpStationVendors()
+{
+  if (!_stationMode || !_apFilterSet || _state != STATE_SCAN) return;
+  auto& resolver = VendorResolver::instance();
+  if (_vendorPending >= 0) {
+    VendorResolver::Result result;
+    const int i = _vendorPending;
+    if (!resolver.poll(_vendorMacs[i], result)) return;
+    _vendorPending = -1;
+    _vendorDone[i] = true;
+    if (i < _stationCount && memcmp(_vendorMacs[i], _stations[i].mac, 6) == 0) {
+      // Overwrite the blank sublabel; the ListItem already points at this buffer,
+      // so a redraw shows it without disturbing scroll or selection. A failed
+      // lookup reads "Unknown".
+      const char* name = (result.found && result.name[0]) ? result.name : "Unknown";
+      strncpy(_stations[i].sublabel, name, sizeof(_stations[i].sublabel) - 1);
+      _stations[i].sublabel[sizeof(_stations[i].sublabel) - 1] = '\0';
+      render();
+    }
+  }
+  for (int i = 0; i < _vendorCount; ++i) {
+    if (_vendorDone[i]) continue;
+    if (resolver.request(_vendorMacs[i])) _vendorPending = i;
+    return;
+  }
 }
 
 void WifiAnalyzerScreen::_updateClientVendors()

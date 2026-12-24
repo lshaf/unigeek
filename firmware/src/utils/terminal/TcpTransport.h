@@ -1,6 +1,6 @@
 #pragma once
 
-#include "TerminalTransport.h"
+#include "utils/terminal/TerminalTransport.h"
 #include <WiFiClient.h>
 
 // Terminal transport over a raw TCP connection (WiFiClient). Polled on the UI

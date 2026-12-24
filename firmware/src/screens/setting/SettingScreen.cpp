@@ -12,16 +12,14 @@
 #include "ui/actions/InputNumberAction.h"
 #include "ui/actions/InputSelectAction.h"
 #include "ui/actions/ShowStatusAction.h"
-#include "utils/Mascot.h"
-#include "screens/setting/PinSettingsScreen.h"
-#include "screens/setting/ShowHideModulesScreen.h"
+#include "ui/mascot/Mascot.h"
 #include "screens/setting/DeviceStatusScreen.h"
 #include "screens/setting/AboutScreen.h"
 #ifdef DEVICE_HAS_TOUCH_NAV
 #include "screens/setting/TouchGuideScreen.h"
 #endif
 #ifdef DEVICE_CYD
-#include "screens/setting/CYDTouchCalScreen.h"
+#include "screens/setting/CydTouchCalScreen.h"
 #endif
 #ifdef DEVICE_HAS_SOUND
 #include "screens/setting/SpeakerTestScreen.h"
@@ -250,7 +248,9 @@ void SettingScreen::onItemSelected(uint8_t index) {
 
     case SETT_MASCOT: {
       // Built straight from the Mascot registry, so a new mascot needs no edit here.
-      InputSelectAction::Option opts[8];
+      // Zero-init is required: the popup reads sublabel / hasRssi of every
+      // option, and stack garbage there dereferences a wild pointer (crash).
+      InputSelectAction::Option opts[8] = {};
       uint8_t n = Mascot::count();
       if (n > 8) n = 8;
       for (uint8_t i = 0; i < n; i++) {
@@ -303,7 +303,7 @@ void SettingScreen::onItemSelected(uint8_t index) {
 
 #ifdef DEVICE_CYD
     case SETT_TOUCH_CAL: {
-      Screen.push(new CYDTouchCalScreen(true));
+      Screen.push(new CydTouchCalScreen(true));
       break;
     }
 #endif
@@ -316,16 +316,6 @@ void SettingScreen::onItemSelected(uint8_t index) {
         Config.save(Uni.Storage);
       }
       _refresh();
-      break;
-    }
-
-    case SETT_PIN_SETTING: {
-      Screen.push(new PinSettingsScreen());
-      break;
-    }
-
-    case SETT_HIDE_MODULE: {
-      Screen.push(new ShowHideModulesScreen());
       break;
     }
 

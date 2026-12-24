@@ -1,9 +1,9 @@
-#include "SsdpScannerScreen.h"
+#include "screens/wifi/network/SsdpScannerScreen.h"
 #include <WiFi.h>
 #include "core/ScreenManager.h"
 #include "ui/actions/ShowStatusAction.h"
 #include "ui/views/ProgressView.h"
-#include "utils/network/ScanCancelUtil.h"
+#include "utils/wifi/network/ScanCancelUtil.h"
 
 void SsdpScannerScreen::onInit()
 {

@@ -5,7 +5,7 @@
 #pragma once
 
 #include "core/IDisplay.h"
-#include "../lib/AXP2101.h"
+#include "lib/AXP2101.h"
 
 class DisplayImpl : public IDisplay
 {

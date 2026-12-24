@@ -75,6 +75,12 @@ public:
     // Remove the temporary GPIO wake configuration.
     gpio_wakeup_disable((gpio_num_t)ENCODER_BK);
     esp_sleep_disable_wakeup_source(ESP_SLEEP_WAKEUP_GPIO);
+
+    // gpio_wakeup_enable() left the pin on a LOW_LEVEL interrupt and
+    // gpio_wakeup_disable() does not undo it. Restore the CHANGE edge the
+    // nav button ISR (core/DebouncedButton.h) was attached with, or the
+    // level interrupt storms on the next Back press.
+    gpio_set_intr_type((gpio_num_t)ENCODER_BK, GPIO_INTR_ANYEDGE);
   }
 
   void deepSleep() override

@@ -2,17 +2,17 @@
 // Created by L Shaf on 2026-02-23.
 //
 
-#include "NetworkMenuScreen.h"
+#include "screens/wifi/network/NetworkMenuScreen.h"
 #include "core/ScreenManager.h"
 #include "core/AchievementManager.h"
 #include "screens/wifi/WifiMenuScreen.h"
 #include "screens/wifi/network/NetworkInformationScreen.h"
 #include "screens/wifi/network/NetworkMonitoringDetectionMenuScreen.h"
 #include "screens/wifi/network/NetworkAttacksPranksMenuScreen.h"
-#include "screens/wifi/network/NetworkServicesScreen.h"
-#include "screens/wifi/network/NetworkInternetScreen.h"
-#include "screens/wifi/network/toolbox/NetworkToolboxScreen.h"
-#include "screens/wifi/network/remote/RemoteAccessScreen.h"
+#include "screens/wifi/network/NetworkServicesMenuScreen.h"
+#include "screens/wifi/network/NetworkInternetMenuScreen.h"
+#include "screens/wifi/network/toolbox/NetworkToolboxMenuScreen.h"
+#include "screens/wifi/network/remote/RemoteAccessMenuScreen.h"
 #include "ui/actions/ConfirmAction.h"
 #include "ui/actions/ShowStatusAction.h"
 #include <WiFi.h>
@@ -57,10 +57,10 @@ void NetworkMenuScreen::onItemSelected(uint8_t index) {
     switch (index) {
       case 0: Screen.push(new NetworkMonitoringDetectionMenuScreen()); break;
       case 1: Screen.push(new NetworkAttacksPranksMenuScreen()); break;
-      case 2: Screen.push(new RemoteAccessScreen());    break;
-      case 3: Screen.push(new NetworkServicesScreen()); break;
-      case 4: Screen.push(new NetworkInternetScreen()); break;
-      case 5: Screen.push(new NetworkToolboxScreen());  break;
+      case 2: Screen.push(new RemoteAccessMenuScreen());    break;
+      case 3: Screen.push(new NetworkServicesMenuScreen()); break;
+      case 4: Screen.push(new NetworkInternetMenuScreen()); break;
+      case 5: Screen.push(new NetworkToolboxMenuScreen());  break;
       case 6: Screen.push(new NetworkInformationScreen()); break;
     }
   }
@@ -79,7 +79,7 @@ void NetworkMenuScreen::_showWifiList() {
   render();
   ShowStatusAction::show("Scanning...", 0);
 
-  _scannedCount = WifiUtility::scan(_scanned, WifiUtility::MAX_WIFI);
+  _scannedCount = WifiUtil::scan(_scanned, WifiUtil::MAX_WIFI);
 
   int ns = Achievement.inc("wifi_first_scan");
   if (ns == 1) Achievement.unlock("wifi_first_scan");
@@ -102,9 +102,9 @@ void NetworkMenuScreen::_showWifiList() {
 void NetworkMenuScreen::_connectToSelected(uint8_t index) {
   if (index >= _scannedCount) return;
 
-  auto result = WifiUtility::connectWithPrompt(_scanned[index].bssid, _scanned[index].ssid);
+  auto result = WifiUtil::connectWithPrompt(_scanned[index].bssid, _scanned[index].ssid);
 
-  if (result == WifiUtility::CONNECT_OK) {
+  if (result == WifiUtil::CONNECT_OK) {
     render();
     ShowStatusAction::show("Connected", 1500);
     int nc = Achievement.inc("wifi_first_connect");
@@ -112,7 +112,7 @@ void NetworkMenuScreen::_connectToSelected(uint8_t index) {
     if (nc == 5)  Achievement.unlock("wifi_connect_5");
     if (nc == 20) Achievement.unlock("wifi_connect_20");
     _showMenu();
-  } else if (result == WifiUtility::CONNECT_CANCELLED) {
+  } else if (result == WifiUtil::CONNECT_CANCELLED) {
     render();
   } else {
     render();

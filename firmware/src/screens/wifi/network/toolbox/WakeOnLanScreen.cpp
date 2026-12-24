@@ -1,4 +1,4 @@
-#include "WakeOnLanScreen.h"
+#include "screens/wifi/network/toolbox/WakeOnLanScreen.h"
 
 #include <WiFi.h>
 #include "ui/actions/InputNumberAction.h"

@@ -1,4 +1,4 @@
-#include "WebAuthnScreen.h"
+#include "screens/hid/WebAuthnScreen.h"
 
 #ifdef DEVICE_HAS_WEBAUTHN
 

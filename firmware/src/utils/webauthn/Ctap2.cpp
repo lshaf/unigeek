@@ -1,15 +1,15 @@
-#include "Ctap2.h"
+#include "utils/webauthn/Ctap2.h"
 
 #include <Arduino.h>
 
 #ifdef DEVICE_HAS_WEBAUTHN
 
-#include "Cbor.h"
-#include "WebAuthnConfig.h"
-#include "WebAuthnCrypto.h"
-#include "CredentialStore.h"
-#include "U2f.h"
-#include "WebAuthnLog.h"
+#include "utils/webauthn/Cbor.h"
+#include "utils/webauthn/WebAuthnConfig.h"
+#include "utils/webauthn/WebAuthnCrypto.h"
+#include "utils/webauthn/CredentialStore.h"
+#include "utils/webauthn/U2f.h"
+#include "utils/webauthn/WebAuthnLog.h"
 
 #include <string.h>
 

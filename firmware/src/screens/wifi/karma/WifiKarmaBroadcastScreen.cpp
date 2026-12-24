@@ -1,4 +1,4 @@
-#include "WifiKarmaBroadcastScreen.h"
+#include "screens/wifi/karma/WifiKarmaBroadcastScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "ui/actions/ShowStatusAction.h"
@@ -686,7 +686,7 @@ void WifiKarmaBroadcastScreen::_optEvilAp()
 
   if (cnt == 0) { ShowStatusAction::show("No SSIDs found", 900); return; }
 
-  InputSelectAction::Option o[MAX_SSID];
+  InputSelectAction::Option o[MAX_SSID] = {};
   for (int i = 0; i < cnt && i < MAX_SSID; i++) { o[n].label = names[i]; o[n].value = names[i]; n++; }
   const char* r = InputSelectAction::popup("Evil AP: pick SSID", o, n);
   if (r) _startEvilAp(r);

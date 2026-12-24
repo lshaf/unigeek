@@ -1,4 +1,4 @@
-#include "WifiKarmaEapolScreen.h"
+#include "screens/wifi/karma/WifiKarmaEapolScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "core/AchievementManager.h"
@@ -6,8 +6,8 @@
 #include "ui/actions/ShowStatusAction.h"
 #include "ui/actions/InputNumberAction.h"
 #include "ui/actions/InputSelectAction.h"
-#include "utils/StorageUtil.h"
-#include "utils/network/KarmaEspNow.h"
+#include "utils/storage/StorageUtil.h"
+#include "utils/wifi/KarmaESPNow.h"
 
 #include <WiFi.h>
 #include <esp_now.h>

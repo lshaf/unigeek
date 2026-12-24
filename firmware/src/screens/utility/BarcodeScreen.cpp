@@ -1,4 +1,4 @@
-#include "BarcodeScreen.h"
+#include "screens/utility/BarcodeScreen.h"
 #include "core/ScreenManager.h"
 #include "core/AchievementManager.h"
 #include "screens/utility/UtilityMenuScreen.h"

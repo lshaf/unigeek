@@ -1,9 +1,9 @@
-#include "WifiEvilTwinScreen.h"
+#include "screens/wifi/WifiEvilTwinScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "core/AchievementManager.h"
 #include "screens/wifi/WifiMenuScreen.h"
-#include "utils/network/WifiAttackUtil.h"
+#include "utils/wifi/WifiAttackUtil.h"
 #include "ui/actions/ShowStatusAction.h"
 
 #include <WiFi.h>

@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-#include "M5PM1.h"
+#include "lib/M5PM1.h"
 #include <string.h>
 #include <stdio.h>
 

@@ -3,7 +3,7 @@
 //
 
 #pragma once
-#include "core/SpeakerI2S.h"
+#include "core/SpeakerI2s.h"
 
-// NS4168 is a direct I2S amp — SpeakerI2S handles everything via SPK_BCLK/WCLK/DOUT pins
-using SpeakerEmbedCC1101 = SpeakerI2S;
+// NS4168 is a direct I2S amp — SpeakerI2s handles everything via SPK_BCLK/WCLK/DOUT pins
+using SpeakerEmbedCC1101 = SpeakerI2s;

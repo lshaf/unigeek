@@ -1,9 +1,9 @@
-#include "WifiKarmaMenuScreen.h"
+#include "screens/wifi/karma/WifiKarmaMenuScreen.h"
 #include "core/ScreenManager.h"
-#include "WifiKarmaCaptiveScreen.h"
-#include "WifiKarmaEapolScreen.h"
-#include "WifiKarmaBroadcastScreen.h"
-#include "WifiKarmaSupportScreen.h"
+#include "screens/wifi/karma/WifiKarmaCaptiveScreen.h"
+#include "screens/wifi/karma/WifiKarmaEapolScreen.h"
+#include "screens/wifi/karma/WifiKarmaBroadcastScreen.h"
+#include "screens/wifi/karma/WifiKarmaSupportScreen.h"
 
 void WifiKarmaMenuScreen::onInit() {
   setItems(_items);

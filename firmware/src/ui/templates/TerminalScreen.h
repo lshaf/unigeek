@@ -44,6 +44,11 @@ public:
 protected:
   explicit TerminalScreen(LineEnding defaultLineEnding) : _lineEnding(defaultLineEnding) {}
 
+  // Frameless once the terminal view is open (STATE_RUNNING): every terminal
+  // shares this -- the Header and left StatusBar are dropped so the scrollback
+  // and input line get the full screen. The setup list keeps its chrome.
+  bool isFullScreen() override { return _running(); }
+
   // ── Subclass interface ────────────────────────────────────────────────────
   virtual const char* _setupTitle() const    = 0;  // e.g. "UART Terminal"
   virtual const char* _terminalTitle() const = 0;  // e.g. "UART Terminal"
@@ -66,6 +71,9 @@ protected:
   virtual bool _offersLogMode() const    { return true; }
   virtual bool _offersLineEnding() const { return true; }
   virtual bool _offersDisplay() const    { return true; }
+  // Offer the Wrap toggle (no-wrap + horizontal scroll). Shown only where the
+  // board has Left/Right to pan (is4Way); forced to wrap elsewhere.
+  virtual bool _offersWrap() const       { return true; }
   virtual const char* _startLabel() const         { return "Start"; }
   virtual const char* _startFailedMessage() const { return "Failed to start"; }
 
@@ -94,7 +102,7 @@ protected:
 
 private:
   enum State : uint8_t { STATE_CONFIG, STATE_RUNNING };
-  enum Row : uint8_t { ROW_TRANSPORT, ROW_LOG_MODE, ROW_LOG_TARGET, ROW_LINE_ENDING, ROW_DISPLAY, ROW_START,
+  enum Row : uint8_t { ROW_TRANSPORT, ROW_LOG_MODE, ROW_LOG_TARGET, ROW_LINE_ENDING, ROW_DISPLAY, ROW_WRAP, ROW_START,
                        ROW_SAVED };
 
   static constexpr uint8_t  MAX_ITEMS          = 12;
@@ -146,6 +154,7 @@ private:
   void _configNetwork();
   void _configLineEnding();
   void _configDisplay();
+  void _configWrap();
 
   void _startSession();
   void _stopSession();

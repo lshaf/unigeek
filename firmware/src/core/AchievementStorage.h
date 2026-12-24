@@ -2,7 +2,7 @@
 #include <Arduino.h>
 #include <map>
 #include <vector>
-#include "IStorage.h"
+#include "core/IStorage.h"
 
 // Compact binary storage for unlocked/achieved state.
 //

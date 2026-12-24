@@ -1,10 +1,11 @@
-#include "NetworkHostMonitorScreen.h"
+#include "screens/wifi/network/NetworkHostMonitorScreen.h"
 
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "core/ConfigManager.h"
 #include "ui/actions/ShowStatusAction.h"
-#include "screens/wifi/network/NetworkHostActions.h"
+#include "ui/wifi/network/NetworkHostActions.h"
+#include "services/VendorResolver.h"
 
 #include <WiFi.h>
 #include <lwip/etharp.h>
@@ -51,14 +52,6 @@ void fmtIp(uint32_t ip, char* out, size_t n) {
   snprintf(out, n, "%u.%u.%u.%u",
            (unsigned)(ip & 0xFF), (unsigned)((ip >> 8) & 0xFF),
            (unsigned)((ip >> 16) & 0xFF), (unsigned)((ip >> 24) & 0xFF));
-}
-
-const char* ageText(uint32_t lastSeen, uint32_t now) {
-  static char buf[8];
-  const uint32_t s = (now - lastSeen) / 1000U;
-  if (s < 60) snprintf(buf, sizeof(buf), "%lus", (unsigned long)s);
-  else snprintf(buf, sizeof(buf), "%lum", (unsigned long)(s / 60U));
-  return buf;
 }
 
 // Match the scrollbar used by ScrollListView and Traffic Analyzer (3px track and theme thumb).
@@ -108,6 +101,7 @@ void NetworkHostMonitorScreen::onBack() {
 }
 
 void NetworkHostMonitorScreen::onUpdate() {
+  _pumpVendors();
   if (_state == STATE_PAUSED && Uni.Nav && Uni.Nav->isPressed() &&
       Uni.Nav->currentDirection() == INavigation::DIR_PRESS &&
       Uni.Nav->heldDuration() >= 700 && !_holdHandled && _count) {
@@ -227,6 +221,51 @@ void NetworkHostMonitorScreen::onRender() {
   _drawList();
 }
 
+// Resolve host vendors one at a time (shared resolver, one pending slot) and
+// show them in place of "last seen". Randomized MACs are labelled locally.
+void NetworkHostMonitorScreen::_pumpVendors() {
+  for (uint8_t i = 0; i < _count && _venCount < MAX_HOSTS; ++i) {
+    if (!_hosts[i].hasMac || _hosts[i].gateway) continue;  // gateway always shows "Gateway"
+    bool known = false;
+    for (uint8_t j = 0; j < _venCount; ++j)
+      if (memcmp(_ven[j].mac, _hosts[i].mac, 6) == 0) { known = true; break; }
+    if (known) continue;
+    Ven& v = _ven[_venCount++];
+    memcpy(v.mac, _hosts[i].mac, 6);
+    if (_hosts[i].mac[0] & 0x02) {   // locally-administered (randomized)
+      strncpy(v.name, "Random MAC", sizeof(v.name) - 1);
+      v.done = true;
+    } else {
+      v.name[0] = '\0';
+      v.done = false;
+    }
+  }
+
+  auto& resolver = VendorResolver::instance();
+  if (_venPending >= 0) {
+    VendorResolver::Result result;
+    const int i = _venPending;
+    if (!resolver.poll(_ven[i].mac, result)) return;
+    _venPending = -1;
+    _ven[i].done = true;
+    const char* name = (result.found && result.name[0]) ? result.name : "Unknown";
+    strncpy(_ven[i].name, name, sizeof(_ven[i].name) - 1);
+    _ven[i].name[sizeof(_ven[i].name) - 1] = '\0';
+    _drawList();
+  }
+  for (uint8_t i = 0; i < _venCount; ++i) {
+    if (_ven[i].done) continue;
+    if (resolver.request(_ven[i].mac)) _venPending = i;
+    return;
+  }
+}
+
+const char* NetworkHostMonitorScreen::_vendorFor(const uint8_t mac[6]) const {
+  for (uint8_t i = 0; i < _venCount; ++i)
+    if (_ven[i].done && memcmp(_ven[i].mac, mac, 6) == 0) return _ven[i].name;
+  return "";
+}
+
 void NetworkHostMonitorScreen::_drawList() {
   auto& lcd = Uni.Lcd;
   const int x = bodyX(), y = bodyY(), w = bodyW(), h = bodyH();
@@ -257,7 +296,6 @@ void NetworkHostMonitorScreen::_drawList() {
 
     const bool hasScrollbar = _count > visible;
     const int rightEdge = x + w - (hasScrollbar ? 7 : 3);
-    const uint32_t now = millis();
 
     for (int i = 0; i < visible && i + _scroll < _count; ++i) {
       const uint8_t idx = i + _scroll;
@@ -269,9 +307,12 @@ void NetworkHostMonitorScreen::_drawList() {
       const uint16_t bg = selected ? Config.getThemeColor() : TFT_BLACK;
       if (selected) lcd.fillRoundRect(x, yy - 2, rightEdge - x, rowH, 3, bg);
 
-      char ip[16], right[8];
+      char ip[16], right[18];
       fmtIp(host.ip, ip, sizeof(ip));
-      snprintf(right, sizeof(right), "%s", host.gateway ? "gw" : ageText(host.lastSeen, now));
+      // Vendor in place of "last seen"; the gateway always reads "Gateway". While a
+      // vendor is still resolving the cell is blank; a failed lookup is "Unknown".
+      const char* ven = host.gateway ? "Gateway" : (host.hasMac ? _vendorFor(host.mac) : "Unknown");
+      snprintf(right, sizeof(right), "%s", ven);
 
       lcd.setTextColor(TFT_WHITE, bg);
       lcd.drawString(ip, x + 3, yy);
@@ -321,6 +362,10 @@ void NetworkHostMonitorScreen::_openOptions() {
   t.ip     = h.ip;
   t.hasMac = h.hasMac;
   if (h.hasMac) memcpy(t.mac, h.mac, 6);
+  // How long this host has been seen since the monitor opened (see IpScanner
+  // Details "Active for"). Meaningful here because firstSeen is stable, unlike
+  // the poller-driven lastSeen.
+  t.activeForMs = (long)(millis() - h.firstSeen);
   // Monitor Hosts runs an active (STA) discovery, so there is no capture to
   // pause before launching a child action.
   if (!NetworkHostActions::openOptions(t)) _drawList();

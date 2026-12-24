@@ -7,7 +7,7 @@
 #include "ui/views/BrowseFileView.h"
 #include "ui/views/ScrollListView.h"
 #include "ui/views/LogView.h"
-#include "utils/nfc/NFCUtility.h"
+#include "utils/nfc/NfcUtil.h"
 
 class MFRC522Screen : public ListScreen
 {
@@ -40,7 +40,7 @@ private:
   TwoWire* _activeBus = nullptr;  // which I2C bus is in use (ExI2C or InI2C)
 
   MFRC522_I2C::Uid _currentCard = {};
-  std::array<std::pair<NFCUtility::MIFARE_Key, NFCUtility::MIFARE_Key>, 40> _mf1AuthKeys;
+  std::array<std::pair<NfcUtil::MIFARE_Key, NfcUtil::MIFARE_Key>, 40> _mf1AuthKeys;
   std::unordered_map<uint8_t, std::pair<size_t, size_t>> _mf1CardDetails = {
     { MFRC522_I2C::PICC_TYPE_MIFARE_MINI, { 5, 20 } },
     { MFRC522_I2C::PICC_TYPE_MIFARE_1K,   { 16, 64 } },

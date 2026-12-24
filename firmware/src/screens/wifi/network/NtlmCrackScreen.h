@@ -6,7 +6,7 @@
 #include <freertos/semphr.h>
 #include "ui/templates/ListScreen.h"
 #include "ui/views/BrowseFileView.h"
-#include "utils/network/NtlmCrack.h"
+#include "utils/wifi/network/NtlmCrack.h"
 
 // ── NetNTLMv2 offline cracker ──────────────────────────────────────────────────
 // Dictionary-cracks the NTLMv2 hashes Responder captured to

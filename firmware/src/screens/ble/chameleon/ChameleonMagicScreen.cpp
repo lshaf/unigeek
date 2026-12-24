@@ -1,4 +1,4 @@
-#include "ChameleonMagicScreen.h"
+#include "screens/ble/chameleon/ChameleonMagicScreen.h"
 #include "core/AchievementManager.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"

@@ -1,4 +1,4 @@
-#include "ChameleonMfcMfkey32Screen.h"
+#include "screens/ble/chameleon/ChameleonMfcMfkey32Screen.h"
 #include "core/AchievementManager.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"

@@ -2,7 +2,7 @@
 
 #include "ui/templates/BaseScreen.h"
 #include "ui/views/LogView.h"
-#include "utils/network/ResponderUtil.h"
+#include "utils/wifi/network/ResponderUtil.h"
 
 // Responder screen — LLMNR/NBT-NS poisoning + SMB NTLMv2 hash capture.
 // Lives under WiFi → Network (requires an active STA connection). Hashes are

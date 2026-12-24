@@ -1,4 +1,4 @@
-#include "NetworkMitmScreen.h"
+#include "screens/wifi/network/NetworkMitmScreen.h"
 
 #include "core/AchievementManager.h"
 #include "core/Device.h"
@@ -49,7 +49,7 @@ static uint32_t s_gatewayIp = 0;      // which target, if any, is the gateway ->
 // prepare phase (resolving targets, poisoning). Cleared once packets flow, so
 // they scroll away on their own. One small ring, text only.
 static constexpr uint8_t STATUS_LINES = 8;
-static char    s_status[STATUS_LINES][40];
+static char    s_status[STATUS_LINES][48];  // fits "Tn <ip> <mac> (gateway)"
 static uint8_t s_statusCount = 0;
 static bool    s_prepDone = false;    // targets resolved and poisoning started
 static void statusLog(const char* line) {
@@ -322,7 +322,7 @@ void NetworkMitmScreen::onItemSelected(uint8_t index) {
       _showFilters();
       break;
     case R_SAVE:
-      if (!_saveToFile && (!Uni.StorageSD || !Uni.StorageSD->isAvailable())) {
+      if (!_saveToFile && (!Uni.StorageSd || !Uni.StorageSd->isAvailable())) {
         ShowStatusAction::show("SD card not available", 1500); render(); return;
       }
       _saveToFile = !_saveToFile;
@@ -466,14 +466,14 @@ void NetworkMitmScreen::_start() {
   // A chosen file name overrides the auto SSID-based one.
   const char* nameBase = _fileName.length() ? _fileName.c_str() : WiFi.SSID().c_str();
   if (_snifferEnabled) {
-    if (!Uni.StorageSD || !Uni.StorageSD->isAvailable()) {
+    if (!Uni.StorageSd || !Uni.StorageSd->isAvailable()) {
       _snifferEnabled = false;
-    } else if (Uni.StorageSD->freeBytes() < kMinFree) {
+    } else if (Uni.StorageSd->freeBytes() < kMinFree) {
       _snifferEnabled = false;
     } else {
       const uint32_t linktype = relayMode ? PcapWriter::LINKTYPE_ETHERNET
                                           : PcapWriter::LINKTYPE_IEEE802_11;
-      if (_pcap.begin(Uni.StorageSD, SAVE_DIR, nameBase, linktype, MitmRelay::SNAP_LEN)) {
+      if (_pcap.begin(Uni.StorageSd, SAVE_DIR, nameBase, linktype, MitmRelay::SNAP_LEN)) {
         _pcapUp = true;
         snprintf(buf, sizeof(buf), "PCAP: %s", _pcap.filename().c_str());
       } else {
@@ -586,8 +586,11 @@ void NetworkMitmScreen::_stop(const char* reason) {
   _state      = STATE_MENU;
 
   char buf[64];
-  snprintf(buf, sizeof(buf), "%s - %lu frames",
-           reason ? reason : "Stopped", (unsigned long)_pcap.frames());
+  if (_cut)  // NetCut does not capture, so a frame count is meaningless here
+    snprintf(buf, sizeof(buf), "%s", reason ? reason : "Stopped");
+  else
+    snprintf(buf, sizeof(buf), "%s - %lu frames",
+             reason ? reason : "Stopped", (unsigned long)_pcap.frames());
   ShowStatusAction::show(buf, 2000);
 }
 
@@ -606,11 +609,11 @@ void NetworkMitmScreen::_pollPrepare() {
     const bool isGw = _arp.gatewayKnown() && _targets[i] == _arp.gatewayIp();
     if (isGw && _arp.gatewayKnown()) {
       char mac[18]; _fmtMac(_arp.gatewayMac(), mac, sizeof(mac));
-      char l[40]; snprintf(l, sizeof(l), "T%u %s (gateway)", i + 1, mac);
+      char l[48]; snprintf(l, sizeof(l), "T%u %s %s (gateway)", i + 1, _targetText[i], mac);
       statusLog(l); _prepLogged[i] = true;
     } else if (t) {
       char mac[18]; _fmtMac(t->mac, mac, sizeof(mac));
-      char l[40]; snprintf(l, sizeof(l), "T%u %s", i + 1, mac);
+      char l[48]; snprintf(l, sizeof(l), "T%u %s %s", i + 1, _targetText[i], mac);
       statusLog(l); _prepLogged[i] = true;
     }
   }
@@ -801,7 +804,7 @@ void NetworkMitmScreen::_fmtMac(const uint8_t* mac, char* out, size_t n) {
 }
 
 bool NetworkMitmScreen::_checkFreeSpace() {
-  return Uni.StorageSD && Uni.StorageSD->freeBytes() >= kMinFree;
+  return Uni.StorageSd && Uni.StorageSd->freeBytes() >= kMinFree;
 }
 
 void NetworkMitmScreen::onRender() {

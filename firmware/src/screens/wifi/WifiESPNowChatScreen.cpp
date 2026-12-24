@@ -1,4 +1,4 @@
-#include "WifiESPNowChatScreen.h"
+#include "screens/wifi/WifiESPNowChatScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "core/ConfigManager.h"

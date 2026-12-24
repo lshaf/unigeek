@@ -1,5 +1,5 @@
-#include "TerminalScreen.h"
-#include "screens/wifi/network/remote/SavedHostRows.h"
+#include "ui/templates/TerminalScreen.h"
+#include "ui/wifi/network/remote/SavedHostRows.h"
 #include "core/Device.h"
 #include "core/INavigation.h"
 #include "core/ScreenManager.h"
@@ -8,7 +8,7 @@
 #include "ui/actions/InputTextAction.h"
 #include "ui/actions/ShowStatusAction.h"
 #include "utils/keyboard/TerminalKeyboardUtil.h"
-#include "utils/network/WifiUtility.h"
+#include "utils/wifi/WifiUtil.h"
 #include <time.h>
 
 namespace {
@@ -47,8 +47,13 @@ const char* TerminalScreen::title() {
 }
 
 void TerminalScreen::onInit() {
-  _outputView.setWrapMode(_characterWrap() ? TextScrollView::WRAP_CHARACTER
-                                           : TextScrollView::WRAP_WORD);
+  // Column-preserving no-wrap (horizontal scroll) needs Left/Right to pan, so it
+  // only applies on 4-way / keyboard boards (is4Way); elsewhere the terminal wraps.
+  const bool noWrap = Config.get(APP_CONFIG_TERMINAL_WRAP, APP_CONFIG_TERMINAL_WRAP_DEFAULT).toInt() != 0;
+  const bool pan    = noWrap && Uni.Nav && Uni.Nav->is4Way();
+  _outputView.setWrapMode(pan ? TextScrollView::WRAP_NONE
+                              : (_characterWrap() ? TextScrollView::WRAP_CHARACTER
+                                                  : TextScrollView::WRAP_WORD));
   if (_apName.length() == 0) _apName = _defaultApName();
   _refreshItems();
 }
@@ -133,6 +138,7 @@ void TerminalScreen::onItemSelected(uint8_t index) {
     case ROW_LOG_TARGET:  _configLogTarget();      break;
     case ROW_LINE_ENDING: _configLineEnding();     break;
     case ROW_DISPLAY:     _configDisplay();        break;
+    case ROW_WRAP:        _configWrap();           break;
     case ROW_START:       _startSession();         break;
     case ROW_SAVED: {
       SavedHostRows* saved = _savedHosts();
@@ -194,6 +200,11 @@ void TerminalScreen::_refreshItems() {
     _items[n] = {"Display", _displayLabel};
     _rows[n++] = ROW_DISPLAY;
   }
+  if (_offersWrap() && Uni.Nav && Uni.Nav->is4Way()) {
+    const bool nw = Config.get(APP_CONFIG_TERMINAL_WRAP, APP_CONFIG_TERMINAL_WRAP_DEFAULT).toInt() != 0;
+    _items[n] = {"Wrap", nw ? "No-wrap" : "Wrap"};
+    _rows[n++] = ROW_WRAP;
+  }
   uint8_t sel = _selectedIndex;
   if (SavedHostRows* saved = _savedHosts()) {
     SavedHostRows::Kind kinds[MAX_ITEMS] = {};
@@ -252,16 +263,16 @@ void TerminalScreen::_configApName() {
 }
 
 void TerminalScreen::_configNetwork() {
-  WifiUtility::ScannedWifi nets[WifiUtility::MAX_WIFI];
+  WifiUtil::ScannedWifi nets[WifiUtil::MAX_WIFI];
   ShowStatusAction::show("Scanning...", 0);
-  int n = WifiUtility::scan(nets, WifiUtility::MAX_WIFI);
+  int n = WifiUtil::scan(nets, WifiUtil::MAX_WIFI);
   if (n == 0) {
     ShowStatusAction::show("No networks found", 1500);
     render();
     return;
   }
 
-  InputSelectAction::Option opts[WifiUtility::MAX_WIFI];
+  InputSelectAction::Option opts[WifiUtil::MAX_WIFI];
   for (int i = 0; i < n; i++) {
     opts[i] = {nets[i].ssid, nets[i].ssid, nets[i].bssid, nets[i].rssi, true};
   }
@@ -276,11 +287,11 @@ void TerminalScreen::_configNetwork() {
     if (strcmp(nets[i].ssid, sel) == 0) { bssid = nets[i].bssid; break; }
   }
 
-  auto res = WifiUtility::connectWithPrompt(bssid, sel);
-  if (res == WifiUtility::CONNECT_OK) {
+  auto res = WifiUtil::connectWithPrompt(bssid, sel);
+  if (res == WifiUtil::CONNECT_OK) {
     _networkSsid = sel;
     ShowStatusAction::show(("Connected to " + String(sel)).c_str(), 1500);
-  } else if (res == WifiUtility::CONNECT_FAILED) {
+  } else if (res == WifiUtil::CONNECT_FAILED) {
     ShowStatusAction::show("Failed", 1500);
   }
   _refreshItems();
@@ -309,6 +320,17 @@ void TerminalScreen::_configDisplay() {
   };
   const char* v = InputSelectAction::popup("Display", modes, 2, _hex ? "hex" : "text");
   if (v) _hex = strcmp(v, "hex") == 0;
+  _refreshItems();
+}
+
+void TerminalScreen::_configWrap() {
+  const bool next = Config.get(APP_CONFIG_TERMINAL_WRAP, APP_CONFIG_TERMINAL_WRAP_DEFAULT).toInt() == 0;
+  Config.set(APP_CONFIG_TERMINAL_WRAP, next ? "1" : "0");
+  Config.save(Uni.Storage);
+  const bool pan = next && Uni.Nav && Uni.Nav->is4Way();
+  _outputView.setWrapMode(pan ? TextScrollView::WRAP_NONE
+                              : (_characterWrap() ? TextScrollView::WRAP_CHARACTER
+                                                  : TextScrollView::WRAP_WORD));
   _refreshItems();
 }
 

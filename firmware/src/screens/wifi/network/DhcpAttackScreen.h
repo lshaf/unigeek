@@ -18,9 +18,9 @@
 
 #include "ui/templates/ListScreen.h"
 #include "ui/views/LogView.h"
-#include "utils/network/DhcpStarvation.h"
-#include "utils/network/RogueDhcpServer.h"
-#include "utils/network/WifiAttackUtil.h"
+#include "utils/wifi/network/DhcpStarvation.h"
+#include "utils/wifi/network/RogueDhcpServer.h"
+#include "utils/wifi/WifiAttackUtil.h"
 
 class DhcpAttackScreen : public ListScreen {
 public:

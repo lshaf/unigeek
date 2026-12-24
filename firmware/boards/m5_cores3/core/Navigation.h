@@ -16,7 +16,7 @@
 #pragma once
 
 #include "core/INavigation.h"
-#include "../lib/TouchFT6336U.h"
+#include "lib/TouchFT6336U.h"
 
 class NavigationImpl : public INavigation
 {

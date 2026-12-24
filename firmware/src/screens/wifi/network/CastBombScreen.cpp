@@ -1,4 +1,4 @@
-#include "CastBombScreen.h"
+#include "screens/wifi/network/CastBombScreen.h"
 #include <WiFi.h>
 #include "core/ScreenManager.h"
 #include "core/AchievementManager.h"

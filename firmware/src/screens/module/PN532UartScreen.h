@@ -4,8 +4,8 @@
 #include "ui/templates/ListScreen.h"
 #include "ui/views/BrowseFileView.h"
 #include "ui/views/ScrollListView.h"
-#include "utils/nfc/NFCUtility.h"
-#include "utils/nfc/pn532/PN532HSU.h"
+#include "utils/nfc/NfcUtil.h"
+#include "utils/nfc/pn532/PN532Hsu.h"
 #include "utils/nfc/pn532/PN532.h"
 
 class PN532UartScreen : public ListScreen
@@ -41,7 +41,7 @@ private:
 
   State_e _state = STATE_MAIN_MENU;
 
-  PN532HSU* _hsu = nullptr;
+  PN532Hsu* _hsu = nullptr;
   PN532*    _pn  = nullptr;
   bool      _ready = false;
   bool      _isKiller = false;
@@ -53,7 +53,7 @@ private:
   // Last 14A target (for Mifare flow)
   PN532::Target14A _card{};
   bool _hasCard = false;
-  std::array<std::pair<NFCUtility::MIFARE_Key, NFCUtility::MIFARE_Key>, 40> _mfKeys;
+  std::array<std::pair<NfcUtil::MIFARE_Key, NfcUtil::MIFARE_Key>, 40> _mfKeys;
 
   // Mifare card sizing: sectors, blocks
   std::pair<size_t, size_t> _mfDims(uint8_t sak) const;

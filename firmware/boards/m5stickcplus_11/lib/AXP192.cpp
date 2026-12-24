@@ -1,4 +1,4 @@
-#include "AXP192.h"
+#include "lib/AXP192.h"
 
 AXP192::AXP192() {}
 

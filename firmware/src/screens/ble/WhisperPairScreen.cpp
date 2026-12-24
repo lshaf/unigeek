@@ -1,8 +1,8 @@
-#include "WhisperPairScreen.h"
+#include "screens/ble/WhisperPairScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "core/AchievementManager.h"
-#include "screens/ble/BLEMenuScreen.h"
+#include "screens/ble/BleMenuScreen.h"
 #include "ui/actions/ShowStatusAction.h"
 #include <mbedtls/aes.h>
 #include <mbedtls/ctr_drbg.h>

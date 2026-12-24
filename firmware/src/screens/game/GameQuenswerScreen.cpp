@@ -1,4 +1,4 @@
-#include "GameQuenswerScreen.h"
+#include "screens/game/GameQuenswerScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "core/ConfigManager.h"

@@ -2,7 +2,7 @@
 // RmtRf — see RmtRf.h. Legacy RMT driver (IDF 4.4).
 //
 
-#include "RmtRf.h"
+#include "utils/rf/RmtRf.h"
 
 // ── RX ────────────────────────────────────────────────────────────────────
 

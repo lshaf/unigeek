@@ -13,7 +13,7 @@
 // On boards where dcPin < 0 (no shared pin), enter()/leave() are no-ops —
 // zero overhead on non-CoreS3 boards.
 //
-// Intentionally header-only so StorageSD.h can use it without extra TUs.
+// Intentionally header-only so StorageSd.h can use it without extra TUs.
 //
 
 #pragma once

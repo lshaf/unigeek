@@ -1,4 +1,4 @@
-#include "WebAuthnCrypto.h"
+#include "utils/webauthn/WebAuthnCrypto.h"
 
 #include <Arduino.h>
 
@@ -7,7 +7,7 @@
 #include <string.h>
 #include <esp_system.h>
 
-#include "CredentialStore.h"
+#include "utils/webauthn/CredentialStore.h"
 
 #include <mbedtls/sha256.h>
 #include <mbedtls/md.h>

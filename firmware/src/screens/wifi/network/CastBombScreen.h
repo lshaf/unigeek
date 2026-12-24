@@ -1,6 +1,6 @@
 #pragma once
 #include "ui/templates/ListScreen.h"
-#include "utils/network/CastBombUtil.h"
+#include "utils/wifi/network/CastBombUtil.h"
 
 class CastBombScreen : public ListScreen
 {

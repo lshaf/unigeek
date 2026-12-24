@@ -1,6 +1,6 @@
 #pragma once
 
-#include "HIDKeyboardUtil.h"
+#include "utils/keyboard/HidKeyboardUtil.h"
 #include <Arduino.h>
 #include <functional>
 #include <vector>
@@ -12,7 +12,7 @@ public:
   // ok=false means the line errored (parse / unknown command / failed expr).
   using LineCallback = std::function<bool(const String& line, bool ok)>;
 
-  explicit DuckScriptUtil(HIDKeyboardUtil* keyboard) : _keyboard(keyboard) {}
+  explicit DuckScriptUtil(HidKeyboardUtil* keyboard) : _keyboard(keyboard) {}
 
   // DuckyScript 1.0 style — one line at a time, no control flow / variables.
   bool runCommand(const String& line);
@@ -25,7 +25,7 @@ public:
   static bool _isIdentChar(char c);
 
 private:
-  HIDKeyboardUtil* _keyboard;
+  HidKeyboardUtil* _keyboard;
 
   std::vector<String> _lines;
 

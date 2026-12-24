@@ -2,7 +2,7 @@
 
 #include "ui/templates/ListScreen.h"
 #include "ui/views/BrowseFileView.h"
-#include "screens/wifi/network/remote/SavedHostRows.h"
+#include "ui/wifi/network/remote/SavedHostRows.h"
 
 class SftpClientScreen : public ListScreen
 {

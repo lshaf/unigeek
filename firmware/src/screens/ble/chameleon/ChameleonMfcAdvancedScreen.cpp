@@ -1,7 +1,7 @@
+#include "screens/ble/chameleon/ChameleonMfcAdvancedScreen.h"
 #include "ui/actions/ConfirmAction.h"
 #include <new>
-#include "ChameleonMfcAdvancedScreen.h"
-#include "screens/utility/NfcMemoryViewScreen.h"
+#include "screens/utility/nfc/NfcMemoryViewScreen.h"
 #include "core/ScreenManager.h"
 #include "ui/actions/InputNumberAction.h"
 #include "ui/actions/InputSelectAction.h"

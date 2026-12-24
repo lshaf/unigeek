@@ -1,6 +1,6 @@
 #pragma once
 #include "screens/wifi/network/toolbox/ToolScreen.h"
-#include "utils/network/ExposureAudit.h"
+#include "utils/wifi/network/ExposureAudit.h"
 
 // Port Scan > (open port) > Options > Audit. Runs the exposure checks for the
 // one selected port and lists the findings, worst first. No settings and no

@@ -5,8 +5,8 @@
 #pragma once
 
 #include "core/INavigation.h"
+#include "core/DebouncedButton.h"
 #include "pins_arduino.h"
-#include <RotaryEncoder.h>
 
 class NavigationImpl : public INavigation
 {
@@ -15,24 +15,22 @@ public:
   void update() override;
 
 private:
-  static constexpr unsigned long BTN_DEBOUNCE_MS = 150;
-  // TWO03 latch reports 2 ext counts per physical detent (latches at states 0
-  // and 3), so one click = DETENT_COUNTS. Carrying the remainder instead of
-  // resetting means a half-detent dropped to contact bounce is recovered on the
-  // next edge rather than costing the whole click ("rotate twice" symptom).
-  static constexpr int           DETENT_COUNTS   = 1;
+  // Quadrature decoder. The T-Embed encoder produces 2 state changes per
+  // detent. Invalid transitions (bounce) return 0 and are ignored. A detent
+  // is emitted only after STEPS_PER_DETENT consistent steps, so a single
+  // contact wobble cannot reverse the direction.
+  static constexpr int STEPS_PER_DETENT = 2;
+  static constexpr unsigned long ACCUM_DECAY_MS = 200;
 
-  RotaryEncoder* _encoder     = nullptr;
-  int            _lastPos     = 0;
-  int            _posDiff     = 0;
+  // Shared with the edge ISR. Volatile; touched only inside a critical section.
+  volatile uint8_t  _abState = 0;
+  volatile int8_t   _accum   = 0;
+  volatile uint32_t _lastStepMs = 0;
+  portMUX_TYPE      _mux = portMUX_INITIALIZER_UNLOCKED;
 
-  // Encoder button (GPIO 0)
-  bool          _selRaw       = false;
-  bool          _selStable    = false;
-  unsigned long _selChangedAt = 0;
+  // Asymmetric debounce: a short tap registers, bounce never doubles it.
+  DebouncedButton _sel;   // encoder push (GPIO 0)
+  DebouncedButton _bk;    // back button  (GPIO 6)
 
-  // Back button (GPIO 6)
-  bool          _bkRaw        = false;
-  bool          _bkStable     = false;
-  unsigned long _bkChangedAt  = 0;
+  friend void IRAM_ATTR checkPosition();
 };

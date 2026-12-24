@@ -1,5 +1,5 @@
-#include "HfDumpParser.h"
-#include "NdefParser.h"
+#include "utils/nfc/HfDumpParser.h"
+#include "utils/nfc/NdefParser.h"
 #include <string.h>
 
 HfDumpParser::Type HfDumpParser::typeForSize(size_t size) {

@@ -1,4 +1,4 @@
-#include "DarksideAttack.h"
+#include "utils/nfc/DarksideAttack.h"
 
 extern "C" {
 #include "utils/crypto/crapto1.h"

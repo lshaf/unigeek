@@ -23,8 +23,8 @@ private:
 
   // STATE_MENU: setup (Mode, Filters, Channels, Min Signal, Start), as in
   // Packet Sniffer; STATE_FILTER / STATE_CHANNEL: its checkbox lists.
-  enum State { STATE_MENU, STATE_FILTER, STATE_CHANNEL, STATE_SCAN, STATE_CLIENTS,
-               STATE_STATION_DETAILS };
+  enum State { STATE_MENU, STATE_FILTER, STATE_CHANNEL, STATE_AP_FILTER, STATE_SCAN,
+               STATE_CLIENTS, STATE_STATION_DETAILS };
   State _state = STATE_SCAN;
 
   struct WifiEntry {
@@ -56,6 +56,9 @@ private:
   uint8_t             _vendorCount = 0;
   int                 _vendorPending = -1;
   void _updateClientVendors();
+  // Clients/Stations mode, AP filter active only: resolve each station's vendor
+  // (async) and show it as the row's right-hand sublabel in place of "CHx".
+  void _pumpStationVendors();
   int                 _lastClientCount   = -1;
   uint32_t            _lastClientRefresh = 0;
 
@@ -67,7 +70,9 @@ private:
 
   // ── Setup ──────────────────────────────────────────────────────────────────
   // Rows of the setup menu; Filters exists in Access Points mode only.
-  enum MenuRow : uint8_t { ROW_MODE, ROW_FILTERS, ROW_CHANNELS, ROW_MIN_SIGNAL, ROW_START };
+  // ROW_AP_FILTER is Clients/Stations-mode only (mirrors ROW_FILTERS in AP mode).
+  enum MenuRow : uint8_t { ROW_MODE, ROW_FILTERS, ROW_AP_FILTER, ROW_CHANNELS,
+                           ROW_MIN_SIGNAL, ROW_START };
   // AP filters. Security bits: any checked one passes (none = all). WPS is an
   // extra condition on top.
   enum FilterBit : uint8_t {
@@ -87,6 +92,14 @@ private:
   char     _signalSub[10] = {};
   ListItem _selectItems[14];
   char     _selectLabels[14][20];
+  // Clients/Stations mode: restrict the scan to stations of one AP ("All" by
+  // default). The picker reuses _entries/_scanItems for its one-shot AP scan.
+  uint8_t _apFilterBssid[6]   = {};
+  uint8_t _apFilterChannel    = 0;
+  char    _apFilterSsid[33]   = {};
+  char    _apFilterSub[20]    = {};
+  bool    _apFilterSet        = false;
+  void _showApFilter();
   void _showMenu(bool preserveSelection = false);
   void _showFilter(bool preserveSelection = false);
   void _showChannels(bool preserveSelection = false);
@@ -97,7 +110,7 @@ private:
   void _openOptions(int index);
   bool _stationMode = false;
   static constexpr int MAX_STATIONS = 20;
-  struct StationEntry { uint8_t mac[6]; uint8_t bssid[6]; int8_t rssi; uint8_t channel; bool hasAp; char macText[18]; char sublabel[12]; };
+  struct StationEntry { uint8_t mac[6]; uint8_t bssid[6]; int8_t rssi; uint8_t channel; bool hasAp; char macText[18]; char sublabel[16]; };
   StationEntry _stations[MAX_STATIONS] = {};
   int _stationCount = 0;
   void _doScan();

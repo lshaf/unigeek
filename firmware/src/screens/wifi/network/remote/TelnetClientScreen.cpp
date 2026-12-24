@@ -1,4 +1,4 @@
-#include "TelnetClientScreen.h"
+#include "screens/wifi/network/remote/TelnetClientScreen.h"
 
 #include <WiFi.h>
 #include "ui/actions/InputNumberAction.h"

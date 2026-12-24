@@ -4,7 +4,7 @@
 #include "ui/views/TextScrollView.h"
 #include "ui/views/TerminalCommandLine.h"
 #include "ui/views/BrowseFileView.h"
-#include "screens/wifi/network/remote/SavedHostRows.h"
+#include "ui/wifi/network/remote/SavedHostRows.h"
 
 class SshClientScreen : public ListScreen
 {
@@ -56,6 +56,11 @@ private:
   static constexpr uint32_t SSH_TASK_STACK_SIZE = 16384;
 
   State _state = STATE_CONFIG;
+
+  // Frameless while the live shell is on screen (STATE_OUTPUT): drop the Header
+  // and left StatusBar so the terminal gets the full screen, like the other
+  // terminals. The config / connect / host-key states keep their chrome.
+  bool isFullScreen() override { return _state == STATE_OUTPUT; }
 
   String _host;
   String _username;

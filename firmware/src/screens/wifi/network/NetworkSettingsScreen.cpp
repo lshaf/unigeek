@@ -1,4 +1,4 @@
-#include "NetworkSettingsScreen.h"
+#include "screens/wifi/network/NetworkSettingsScreen.h"
 
 #include <WiFi.h>
 #include "core/ScreenManager.h"
@@ -24,11 +24,11 @@ void NetworkSettingsScreen::onInit() {
   _ssid = WiFi.SSID();
   // Saved settings for this network; without an address saved, the ones the
   // network gave by DHCP as a starting point for Static.
-  WifiUtility::readIpConfig(_ssid.c_str(), _config);
+  WifiUtil::readIpConfig(_ssid.c_str(), _config);
   if (_config.ip == kUnset) {
     _config.ip      = WiFi.localIP();
     _config.gateway = WiFi.gatewayIP();
-    _config.prefix  = WifiUtility::maskToPrefix(WiFi.subnetMask());
+    _config.prefix  = WifiUtil::maskToPrefix(WiFi.subnetMask());
     if (_config.prefix < 1 || _config.prefix > 30) _config.prefix = 24;
     _config.dns1 = WiFi.dnsIP(0);
     _config.dns2 = WiFi.dnsIP(1);
@@ -47,7 +47,7 @@ void NetworkSettingsScreen::_rebuild(uint8_t selected) {
   if (_config.isStatic) {
     _values[1] = addressLabel(_config.ip);
     _values[2] = addressLabel(_config.gateway);
-    _values[3] = "/" + String(_config.prefix) + " (" + WifiUtility::prefixToMask(_config.prefix).toString() + ")";
+    _values[3] = "/" + String(_config.prefix) + " (" + WifiUtil::prefixToMask(_config.prefix).toString() + ")";
     _values[4] = addressLabel(_config.dns1);
     _values[5] = addressLabel(_config.dns2);
     add("IP Address", &_values[1], ROW_IP);
@@ -110,13 +110,13 @@ void NetworkSettingsScreen::_save() {
   if (_config.isStatic) {
     if (_config.ip == kUnset)      { ShowStatusAction::show("IP Address not set", 1200); render(); return; }
     if (_config.gateway == kUnset) { ShowStatusAction::show("Gateway not set", 1200); render(); return; }
-    if (!sameSubnet(_config.ip, _config.gateway, WifiUtility::prefixToMask(_config.prefix))) {
+    if (!sameSubnet(_config.ip, _config.gateway, WifiUtil::prefixToMask(_config.prefix))) {
       ShowStatusAction::show("Gateway outside subnet", 1500);
       render();
       return;
     }
   }
-  if (!WifiUtility::saveIpConfig(_ssid.c_str(), _config)) {
+  if (!WifiUtil::saveIpConfig(_ssid.c_str(), _config)) {
     ShowStatusAction::show("Could not save", 1500);
     render();
     return;
@@ -124,11 +124,11 @@ void NetworkSettingsScreen::_save() {
 
   // Reconnect so the settings apply now (connect() applies them first).
   const String bssid = WiFi.BSSIDstr();
-  const String password = WifiUtility::readPassword(bssid.c_str(), _ssid.c_str());
+  const String password = WifiUtil::readPassword(bssid.c_str(), _ssid.c_str());
   ShowStatusAction::show(("Reconnecting to " + _ssid + "...").c_str(), 0);
   WiFi.disconnect(false);
   delay(200);
-  const bool ok = WifiUtility::connect(_ssid.c_str(), password.c_str());
+  const bool ok = WifiUtil::connect(_ssid.c_str(), password.c_str());
   if (ok) {
     ShowStatusAction::show("Saved", 1200);
     Screen.goBack();  // back to Information, which reloads the details

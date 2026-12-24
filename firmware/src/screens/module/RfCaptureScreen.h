@@ -1,6 +1,6 @@
 //
 // RfCaptureScreen — shared base for radio capture/replay/jam screens
-// (SubGHzScreen via CC1101, M5RF433Screen via single-pin OOK).
+// (SubGhzScreen via CC1101, M5RF433Screen via single-pin OOK).
 //
 // Derived classes plug in the radio backend via the _radio* virtuals and
 // supply their own menu (item count + dispatch). The base owns:

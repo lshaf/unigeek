@@ -1,11 +1,11 @@
-#include "WifiKarmaCaptiveScreen.h"
+#include "screens/wifi/karma/WifiKarmaCaptiveScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "core/AchievementManager.h"
 #include "screens/wifi/WifiMenuScreen.h"
 #include "ui/actions/ShowStatusAction.h"
 #include "ui/actions/InputNumberAction.h"
-#include "utils/StorageUtil.h"
+#include "utils/storage/StorageUtil.h"
 
 #include <WiFi.h>
 #include <esp_system.h>

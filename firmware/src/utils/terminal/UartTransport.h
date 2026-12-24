@@ -1,6 +1,6 @@
 #pragma once
 
-#include "TerminalTransport.h"
+#include "utils/terminal/TerminalTransport.h"
 #include <HardwareSerial.h>
 
 // Terminal transport over a hardware UART (UART2) on user-selected GPIOs.

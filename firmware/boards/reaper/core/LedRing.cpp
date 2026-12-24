@@ -3,9 +3,9 @@
 //
 
 #define FASTLED_INTERNAL   // silence the version banner pragma at compile time
+#include "core/LedRing.h"
 #include <FastLED.h>
 
-#include "LedRing.h"
 #include "core/ConfigManager.h"
 
 static CRGB         s_leds[LED_COUNT];

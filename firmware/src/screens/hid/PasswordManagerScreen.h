@@ -1,12 +1,12 @@
 #pragma once
 
 #include "ui/templates/ListScreen.h"
-#include "utils/keyboard/HIDKeyboardUtil.h"
+#include "utils/keyboard/HidKeyboardUtil.h"
 
 class PasswordManagerScreen : public ListScreen {
 public:
   // keyboard is borrowed — owned and begin()/end()-managed by the parent KeyboardScreen.
-  PasswordManagerScreen(HIDKeyboardUtil* keyboard, int mode);
+  PasswordManagerScreen(HidKeyboardUtil* keyboard, int mode);
 
   const char* title()                  override;
 
@@ -43,7 +43,7 @@ private:
     uint8_t source;    // SRC_LEGACY / SRC_WEBAUTHN
   };
 
-  HIDKeyboardUtil* _keyboard;   // non-owning
+  HidKeyboardUtil* _keyboard;   // non-owning
   int              _mode;
   State            _state     = STATE_LOCKED;
   bool             _firstRun  = false;

@@ -3,7 +3,7 @@
 #include "ui/templates/ListScreen.h"
 #include "ui/views/BrowseFileView.h"
 #include "ui/views/LogView.h"
-#include "utils/network/CaptivePortalServer.h"
+#include "utils/wifi/CaptivePortalServer.h"
 
 class WifiEvilTwinScreen : public ListScreen
 {

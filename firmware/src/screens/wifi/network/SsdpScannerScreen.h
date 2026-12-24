@@ -1,6 +1,6 @@
 #pragma once
 #include "ui/templates/ListScreen.h"
-#include "utils/network/SsdpScanUtil.h"
+#include "utils/wifi/network/SsdpScanUtil.h"
 
 class SsdpScannerScreen : public ListScreen
 {

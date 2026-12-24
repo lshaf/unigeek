@@ -1,5 +1,5 @@
-#include "RandomLinePickerScreen.h"
-#include "RandomLineViewerScreen.h"
+#include "screens/utility/RandomLinePickerScreen.h"
+#include "screens/utility/RandomLineViewerScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "ui/actions/ShowStatusAction.h"

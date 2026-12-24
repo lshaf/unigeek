@@ -1,5 +1,5 @@
+#include "screens/utility/FileViewerScreen.h"
 #include "ui/views/ScrollbarRenderer.h"
-#include "FileViewerScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "core/AchievementManager.h"

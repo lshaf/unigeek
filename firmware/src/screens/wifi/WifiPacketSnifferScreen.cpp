@@ -1,4 +1,4 @@
-#include "WifiPacketSnifferScreen.h"
+#include "screens/wifi/WifiPacketSnifferScreen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "ui/actions/ShowStatusAction.h"

@@ -1,4 +1,4 @@
-#include "MFRC522Screen.h"
+#include "screens/module/MFRC522Screen.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
 #include "core/PinConfigManager.h"
@@ -412,7 +412,7 @@ void MFRC522Screen::_callAuthenticate() {
 
   // Initial scan only tries the FFFFFFFFFFFF default. For deeper checks the
   // user runs Dictionary Attack from the MIFARE Classic menu.
-  NFCUtility::MIFARE_Key defaultKey(0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF);
+  NfcUtil::MIFARE_Key defaultKey(0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF);
   MFRC522_I2C::MIFARE_Key currentKey = {0xFF,0xFF,0xFF,0xFF,0xFF,0xFF};
 
   bool _keyFoundFired = false;
@@ -762,7 +762,7 @@ void MFRC522Screen::_callDictAttackWithFile(uint8_t fileIndex) {
           _module->PCD_Authenticate(keyType, blockIndex, &mfKey, &_currentCard));
 
         if (response == MFRC522_I2C::STATUS_OK) {
-          slot = NFCUtility::MIFARE_Key(
+          slot = NfcUtil::MIFARE_Key(
             keys[k][0], keys[k][1], keys[k][2],
             keys[k][3], keys[k][4], keys[k][5]);
           recovered++;
@@ -912,8 +912,8 @@ void MFRC522Screen::_callStaticNested() {
         uint8_t kb[6];
         uint64_t k = result.key;
         for (int i = 5; i >= 0; i--) { kb[i] = (uint8_t)(k & 0xFF); k >>= 8; }
-        if (isA) _mf1AuthKeys[s].first  = NFCUtility::MIFARE_Key(kb[0], kb[1], kb[2], kb[3], kb[4], kb[5]);
-        else     _mf1AuthKeys[s].second = NFCUtility::MIFARE_Key(kb[0], kb[1], kb[2], kb[3], kb[4], kb[5]);
+        if (isA) _mf1AuthKeys[s].first  = NfcUtil::MIFARE_Key(kb[0], kb[1], kb[2], kb[3], kb[4], kb[5]);
+        else     _mf1AuthKeys[s].second = NfcUtil::MIFARE_Key(kb[0], kb[1], kb[2], kb[3], kb[4], kb[5]);
         recovered++;
         char ok[48];
         snprintf(ok, sizeof(ok), "S%d %c: KEY %02X%02X%02X%02X%02X%02X",
@@ -1051,8 +1051,8 @@ void MFRC522Screen::_callNestedAttack() {
         uint8_t kb[6];
         uint64_t k = result.key;
         for (int i = 5; i >= 0; i--) { kb[i] = (uint8_t)(k & 0xFF); k >>= 8; }
-        if (isA) _mf1AuthKeys[s].first  = NFCUtility::MIFARE_Key(kb[0], kb[1], kb[2], kb[3], kb[4], kb[5]);
-        else     _mf1AuthKeys[s].second = NFCUtility::MIFARE_Key(kb[0], kb[1], kb[2], kb[3], kb[4], kb[5]);
+        if (isA) _mf1AuthKeys[s].first  = NfcUtil::MIFARE_Key(kb[0], kb[1], kb[2], kb[3], kb[4], kb[5]);
+        else     _mf1AuthKeys[s].second = NfcUtil::MIFARE_Key(kb[0], kb[1], kb[2], kb[3], kb[4], kb[5]);
         recovered++;
         char ok[48];
         snprintf(ok, sizeof(ok), "S%d %c: KEY %02X%02X%02X%02X%02X%02X",
@@ -1144,7 +1144,7 @@ void MFRC522Screen::_callDarksideAttack() {
     uint8_t kb[6];
     uint64_t k = result.key;
     for (int i = 5; i >= 0; i--) { kb[i] = (uint8_t)(k & 0xFF); k >>= 8; }
-    _mf1AuthKeys[0].first = NFCUtility::MIFARE_Key(kb[0], kb[1], kb[2], kb[3], kb[4], kb[5]);
+    _mf1AuthKeys[0].first = NfcUtil::MIFARE_Key(kb[0], kb[1], kb[2], kb[3], kb[4], kb[5]);
 
     int n = Achievement.inc("nfc_darkside");
     if (n == 1) Achievement.unlock("nfc_darkside");

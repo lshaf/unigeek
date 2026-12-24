@@ -31,9 +31,12 @@ public:
   }
 
   // Body area helpers — public so views (e.g. BrowseFileView) can query them.
-  uint16_t bodyX() { return StatusBar::WIDTH; }
-  uint16_t bodyY() { return title() ? Header::HEIGHT : 0; }
-  uint16_t bodyW() { return Uni.Lcd.width() - StatusBar::WIDTH - 4; }
+  // In full-screen mode the left StatusBar and top Header are not drawn, so the
+  // body reclaims that space (origin 0,0). Otherwise the StatusBar gutter is
+  // always reserved and the Header only when there's a title.
+  uint16_t bodyX() { return isFullScreen() ? 0 : StatusBar::WIDTH; }
+  uint16_t bodyY() { return (isFullScreen() || !title()) ? 0 : Header::HEIGHT; }
+  uint16_t bodyW() { return Uni.Lcd.width() - bodyX() - 4; }
   uint16_t bodyH() { return Uni.Lcd.height() - bodyY() - 4; }
 
 protected:

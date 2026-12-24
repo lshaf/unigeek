@@ -1,4 +1,4 @@
-#include "UsbCdcTransport.h"
+#include "utils/terminal/UsbCdcTransport.h"
 
 #ifdef DEVICE_HAS_USB_HID
 

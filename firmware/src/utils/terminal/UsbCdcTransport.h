@@ -4,7 +4,7 @@
 
 #ifdef DEVICE_HAS_USB_HID
 
-#include "TerminalTransport.h"
+#include "utils/terminal/TerminalTransport.h"
 
 // Terminal transport over a native USB CDC ACM port (TinyUSB). The host sees
 // a serial port (/dev/ttyACM*, COMx); its baud rate setting is informational.

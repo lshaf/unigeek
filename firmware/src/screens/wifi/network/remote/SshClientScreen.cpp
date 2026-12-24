@@ -1,5 +1,5 @@
+#include "screens/wifi/network/remote/SshClientScreen.h"
 #include "ui/actions/ConfirmAction.h"
-#include "SshClientScreen.h"
 
 #include "core/Device.h"
 #include "core/INavigation.h"

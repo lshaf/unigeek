@@ -1,6 +1,6 @@
+#include "screens/module/ST25R3916Screen.h"
 #include "ui/views/ScrollbarRenderer.h"
 #include "ui/components/TagPrompt.h"
-#include "ST25R3916Screen.h"
 
 #include "core/Device.h"
 #include "core/ScreenManager.h"
@@ -10,6 +10,7 @@
 #include "ui/actions/InputTextAction.h"
 #include "ui/actions/InputNumberAction.h"
 #include "core/ConfigManager.h"
+#include "core/PinConfigManager.h"
 #include "ui/views/ProgressView.h"
 #include "ui/views/DictionaryKeyProgressView.h"
 #include "ui/views/DictionaryDiscoverySummary.h"
@@ -24,10 +25,10 @@
 #include "utils/nfc/MagicCard.h"
 #include "utils/nfc/MfcKeyStore.h"
 #include "utils/IdentityFile.h"
-#include "screens/utility/NfcMemoryViewScreen.h"
+#include "screens/utility/nfc/NfcMemoryViewScreen.h"
 #include <mbedtls/md.h>
 
-#include "utils/nfc/NFCUtility.h"
+#include "utils/nfc/NfcUtil.h"
 #include "utils/nfc/ST25R3916Backend.h"
 #include "utils/nfc/ST25R3916Experimental.h"
 
@@ -77,8 +78,20 @@ bool sameTag(const ST25R3916Backend::ScanResult& a,
 }
 
 static bool st25Begin(ST25R3916Backend& dev, ST25R3916Screen::Interface interface) {
-  if (interface == ST25R3916Screen::Interface::I2C)
-    return dev.beginI2C(Uni.ExI2C, kSt25I2cAddr);
+  if (interface == ST25R3916Screen::Interface::I2C) {
+    // Boards with a single I2C bus (T-Embed QWIIC/Grove) leave ExI2C null and
+    // put that bus on InI2C. The module is on that bus; don't report it missing.
+    TwoWire* bus = Uni.ExI2C ? Uni.ExI2C : Uni.InI2C;
+    // On a board with a separate external bus, honor the Settings > Pin
+    // ext_sda/ext_scl (same as PN532 I2C and MFRC522). The single-bus fallback
+    // (InI2C) has fixed pins shared with on-board devices, so leave it as is.
+    if (bus == Uni.ExI2C) {
+      int sda = PinConfig.getInt(PIN_CONFIG_EXT_SDA, PIN_CONFIG_EXT_SDA_DEFAULT);
+      int scl = PinConfig.getInt(PIN_CONFIG_EXT_SCL, PIN_CONFIG_EXT_SCL_DEFAULT);
+      bus->begin(sda, scl);
+    }
+    return dev.beginI2C(bus, kSt25I2cAddr);
+  }
 #if defined(DEVICE_HAS_ST25R3916)
   return dev.beginSPI(Uni.Spi, ST25R3916_CS_PIN, ST25R3916_IRQ_PIN, ST25R3916_SPI_HZ);
 #else
@@ -110,6 +123,14 @@ static St25WaitResult st25WaitForTag(ST25R3916Backend& dev,
     const uint32_t slice = remaining < 200U ? remaining : 200U;
     if (slice && dev.scan(techMask, tag, slice, keepActive))
       return St25WaitResult::FOUND;
+    // A combined mask (TECH_ALL, A|B) fails on the T-Embed's shared I2C bus,
+    // where a single technology succeeds. Try each bit on its own.
+    if (slice && techMask & (techMask - 1)) {
+      for (uint16_t bit = 1; bit <= techMask; bit <<= 1) {
+        if (!(techMask & bit)) continue;
+        if (dev.scan(bit, tag, slice, keepActive)) return St25WaitResult::FOUND;
+      }
+    }
     delay(50);
   }
   dev.deactivate();
@@ -1413,7 +1434,7 @@ void ST25R3916Screen::_readMfcTag() {
   _mfcAtqa[0] = tag.atqa[0];
   _mfcAtqa[1] = tag.atqa[1];
 
-  const auto defaults = NFCUtility::getDefaultKeys();
+  const auto defaults = NfcUtil::getDefaultKeys();
   bool blockSeen[256] = {};
   uint8_t sectorKnownKey[40][6] = {};
   bool sectorKnownKeyB[40] = {};
@@ -2107,7 +2128,7 @@ bool ST25R3916Screen::_writeMfcDumpToTag() {
     ShowStatusAction::show("Tag size mismatch"); _showMfcTagMenu(); return false;
   }
 
-  const auto defaults = NFCUtility::getDefaultKeys();
+  const auto defaults = NfcUtil::getDefaultKeys();
   uint8_t keysA[40][6] = {}, keysB[40][6] = {};
   bool foundA[40] = {}, foundB[40] = {};
 
@@ -2272,7 +2293,7 @@ void ST25R3916Screen::_eraseMfcTag() {
     return;
   }
 
-  const auto defaults = NFCUtility::getDefaultKeys();
+  const auto defaults = NfcUtil::getDefaultKeys();
   uint8_t keysA[40][6] = {}, keysB[40][6] = {};
   bool foundA[40] = {}, foundB[40] = {};
 
@@ -2911,7 +2932,7 @@ bool ST25R3916Screen::_formatMfc1kNdef() {
            isMifareClassic(current.sak) && sameTag(tag, current);
   };
 
-  const auto defaults = NFCUtility::getDefaultKeys();
+  const auto defaults = NfcUtil::getDefaultKeys();
   uint8_t sectorKey[3][2][6] = {};
   bool sectorKeyValid[3][2] = {};
   uint8_t rollingKey[2][6] = {};
@@ -4829,6 +4850,11 @@ void ST25R3916Screen::_runDetectMagic() {
   _magicUiPhase = MAGIC_SCANNING;
   ProgressView::init();
   ProgressView::progress("Scanning...", 0);
+  // st25WaitForTag left the tag activated; _detectMagicType runs its own
+  // discovery, which RFAL rejects while still activated, so it would find
+  // nothing and report "Magic not detected". Deactivate first for a clean
+  // re-discovery — the same thing the MFC info path does before this call.
+  dev.deactivate();
   const MagicCardType mt = _detectMagicType(dev, [](uint8_t p) { ProgressView::progress("Scanning...", p); });
   ProgressView::finish();
   _magicResult = mt == MagicCardType::GEN1A ? "Gen1A" :
@@ -4977,7 +5003,7 @@ void ST25R3916Screen::_editMfcMemory() {
 
   const uint8_t sector = block < 128 ? (uint8_t)(block / 4) : (uint8_t)(32 + (block - 128) / 16);
   const uint8_t trailer = (uint8_t)(sectorFirstBlock(sector) + sectorBlockCount(sector) - 1U);
-  const auto defaults = NFCUtility::getDefaultKeys();
+  const auto defaults = NfcUtil::getDefaultKeys();
 
   auto reactivate = [&]() -> bool {
     dev.deactivate();
@@ -5307,37 +5333,62 @@ void ST25R3916Screen::_readEmv() {
   if (!st25Begin(dev, _interface)) { ShowStatusAction::show("ST25R3916 not detected", 1600); return; }
   _state = STATE_SCANNING; render();
   ST25R3916Backend::ScanResult tag;
-  auto wait = st25WaitForTag(dev, ST25R3916Backend::TECH_A | ST25R3916Backend::TECH_B,
-                             tag, 8000, true);
+  // A|B in one mask crashes the shared-bus path. Try each technology.
+  auto wait = st25WaitForTag(dev, ST25R3916Backend::TECH_A, tag, 4000, true);
+  if (wait != St25WaitResult::FOUND)
+    wait = st25WaitForTag(dev, ST25R3916Backend::TECH_B, tag, 4000, true);
   if (wait != St25WaitResult::FOUND) {
     ShowStatusAction::show(wait == St25WaitResult::CANCELLED ? "Cancelled" : "Tag not detected", 1200);
     _showMenu(); return;
   }
   if (!tag.isoDep) { ShowStatusAction::show("Not an EMV card", 1400); dev.deactivate(); _showMenu(); return; }
 
-  auto xfer = [&](const uint8_t* tx, size_t n, uint8_t* rx, size_t& rn) -> bool {
+  // These used to live on the stack. On the T-Embed that overflowed and reset.
+  // Keep every large EMV buffer in one heap block so the stack stays shallow
+  // through the RFAL ISO-DEP calls below.
+  struct EmvScratch {
+    uint8_t rx[256];
+    uint8_t gpo[160];
+    EmvReader::Application apps[EmvReader::kMaxApps];
+    EmvReader::SelectedApplication sel;
+    EmvReader::GpoResult gpoRes;
+    EmvReader::CardInfo info;
+  };
+  auto* s = new (std::nothrow) EmvScratch();
+  if (!s) {
+    ShowStatusAction::show("Out of memory", 1400); dev.deactivate(); _showMenu(); return;
+  }
+  uint8_t* rx = s->rx;
+  auto* apps = s->apps;
+
+  auto xfer = [&](const uint8_t* tx, size_t n, size_t& rn) -> bool {
     rn = 0; return dev.isoDepTransceive(tx, n, rx, 256, rn, 800) && rn >= 2;
   };
 
-  uint8_t apdu[22], rx[256]; size_t rn = 0;
+  uint8_t apdu[22]; size_t rn = 0;
   const size_t ppseLen = EmvReader::buildSelectPpse(apdu);
-  if (!xfer(apdu, ppseLen, rx, rn)) { ShowStatusAction::show("PPSE failed", 1400); dev.deactivate(); _showMenu(); return; }
+  if (!xfer(apdu, ppseLen, rn)) {
+    delete s;
+    ShowStatusAction::show("PPSE failed", 1400); dev.deactivate(); _showMenu(); return;
+  }
 
-  EmvReader::Application apps[EmvReader::kMaxApps];
   const uint8_t appCount = EmvReader::parsePpse(rx, rn, apps, EmvReader::kMaxApps);
-  if (!appCount) { ShowStatusAction::show("No EMV app", 1400); dev.deactivate(); _showMenu(); return; }
+  if (!appCount) {
+    delete s;
+    ShowStatusAction::show("No EMV app", 1400); dev.deactivate(); _showMenu(); return;
+  }
 
   String pan, expiry, appName, brand, aidHex;
-  EmvReader::CardInfo info;
+  EmvReader::CardInfo& info = s->info;
   for (uint8_t i = 0; i < appCount && !pan.length(); ++i) {
     const size_t selLen = EmvReader::buildSelectAid(apps[i], apdu);
-    if (!selLen || !xfer(apdu, selLen, rx, rn)) continue;
-    EmvReader::SelectedApplication sel;
+    if (!selLen || !xfer(apdu, selLen, rn)) continue;
+    EmvReader::SelectedApplication& sel = (s->sel = EmvReader::SelectedApplication{});
     EmvReader::parseSelectAid(rx, rn, sel);
-    uint8_t gpo[160];
+    uint8_t (&gpo)[160] = s->gpo;
     const size_t gpoLen = EmvReader::buildGpo(sel, gpo, sizeof(gpo));
-    if (!gpoLen || !xfer(gpo, gpoLen, rx, rn)) continue;
-    EmvReader::GpoResult gpoRes;
+    if (!gpoLen || !xfer(gpo, gpoLen, rn)) continue;
+    EmvReader::GpoResult& gpoRes = (s->gpoRes = EmvReader::GpoResult{});
     if (!EmvReader::parseGpo(rx, rn, gpoRes)) continue;
     EmvReader::findCardInfo(rx, rn - 2, info);
     for (uint8_t a = 0; a + 3 < gpoRes.aflLen && !info.pan.length(); a += 4) {
@@ -5347,7 +5398,7 @@ void ST25R3916Screen::_readEmv() {
       for (uint8_t rec = first; rec <= last && rec <= first + 8; ++rec) {
         uint8_t rr[5];
         if (!EmvReader::buildReadRecord(rec, sfi, rr)) break;
-        if (!xfer(rr, 5, rx, rn) || rn < 2 || rx[rn - 2] != 0x90) continue;
+        if (!xfer(rr, 5, rn) || rn < 2 || rx[rn - 2] != 0x90) continue;
         EmvReader::findCardInfo(rx, rn - 2, info);
       }
     }
@@ -5363,11 +5414,12 @@ void ST25R3916Screen::_readEmv() {
         else if (aid[4] == 0x65) brand = "JCB";
       }
       uint8_t gd[5] = {0x80, 0xCA, 0x9F, 0x36, 0x00};
-      if (xfer(gd, 5, rx, rn)) EmvReader::findCardInfo(rx, rn - 2, info);
+      if (xfer(gd, 5, rn)) EmvReader::findCardInfo(rx, rn - 2, info);
       gd[3] = 0x17;
-      if (xfer(gd, 5, rx, rn)) EmvReader::findCardInfo(rx, rn - 2, info);
+      if (xfer(gd, 5, rn)) EmvReader::findCardInfo(rx, rn - 2, info);
     }
   }
+  delete s;
   dev.deactivate();
   if (!pan.length()) { ShowStatusAction::show("No EMV data", 1400); _showMenu(); return; }
 

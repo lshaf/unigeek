@@ -1,4 +1,4 @@
-// Square-wave beeps matching SpeakerI2S scale {60,62,64,65,67,69,71}.
+// Square-wave beeps matching SpeakerI2s scale {60,62,64,65,67,69,71}.
 // 150 ms, 8-bit unsigned mono 16000 Hz, amplitude ±50/128.
 #pragma once
 #include <stdint.h>

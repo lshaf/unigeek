@@ -1,11 +1,11 @@
+#include "screens/ble/chameleon/ChameleonSlotEditScreen.h"
 #include "ui/actions/ConfirmAction.h"
-#include "ChameleonMfcWriteScreen.h"
-#include "ChameleonMfuWriteScreen.h"
-#include "ChameleonSlotContentScreen.h"
-#include "ChameleonSlotEditScreen.h"
-#include "ChameleonSlotViewScreen.h"
-#include "ChameleonSlotsScreen.h"
-#include "ChameleonT5577WriteScreen.h"
+#include "screens/ble/chameleon/ChameleonMfcWriteScreen.h"
+#include "screens/ble/chameleon/ChameleonMfuWriteScreen.h"
+#include "screens/ble/chameleon/ChameleonSlotContentScreen.h"
+#include "screens/ble/chameleon/ChameleonSlotViewScreen.h"
+#include "screens/ble/chameleon/ChameleonSlotsScreen.h"
+#include "screens/ble/chameleon/ChameleonT5577WriteScreen.h"
 #include "core/AchievementManager.h"
 #include "core/Device.h"
 #include "core/ScreenManager.h"
@@ -14,7 +14,7 @@
 #include "ui/actions/ShowStatusAction.h"
 #include "ui/views/ProgressView.h"
 #include "utils/ble/ChameleonClient.h"
-#include "utils/rfid/LFCodec.h"
+#include "utils/rfid/LfCodec.h"
 
 void ChameleonSlotEditScreen::_load() {
   auto& c = ChameleonClient::get();
@@ -124,8 +124,8 @@ void ChameleonSlotEditScreen::_editType(bool lf) {
   InputSelectAction::Option lfOpts[8] = {};
   char lfValues[8][8] = {};
   uint8_t lfCount = 0;
-  for (size_t i = 0; i < LFCodec::formatCount() && lfCount < 7; ++i) {
-    const LFCodec::FormatInfo* info = LFCodec::formatAt(i);
+  for (size_t i = 0; i < LfCodec::formatCount() && lfCount < 7; ++i) {
+    const LfCodec::FormatInfo* info = LfCodec::formatAt(i);
     if (!info) continue;
     snprintf(lfValues[lfCount], sizeof(lfValues[lfCount]), "%u", info->chameleonType);
     lfOpts[lfCount] = {info->name, lfValues[lfCount]};
@@ -504,7 +504,7 @@ bool ChameleonSlotEditScreen::_writeHfFromBin(const char* path) {
 bool ChameleonSlotEditScreen::_writeLfFromBin(const char* path) {
   if (!path || !Uni.Storage) return false;
 
-  const LFCodec::FormatInfo* info = LFCodec::fromFilename(path);
+  const LfCodec::FormatInfo* info = LfCodec::fromFilename(path);
   if (!info) return false;
   const uint16_t tagType = info->chameleonType;
   const uint8_t expected = info->dataSize;
@@ -588,19 +588,19 @@ bool ChameleonSlotEditScreen::_saveLfSlotToFile() {
   uint8_t data[16] = {};
   uint8_t len = 0;
   bool ok = false;
-  const LFCodec::FormatInfo* info = LFCodec::fromChameleonType(_lfType);
+  const LfCodec::FormatInfo* info = LfCodec::fromChameleonType(_lfType);
   String typeName = info ? info->filePrefix : "LF";
   if (info) {
     switch (info->protocol) {
-      case LFCodec::Protocol::EM410X:     len = 5; ok = c.getEM410XSlot(data); break;
-      case LFCodec::Protocol::HIDProx:    ok = c.getHIDProxSlot(data, &len); break;
-      case LFCodec::Protocol::IoProx:     ok = c.getIoProxSlot(data, &len); break;
-      case LFCodec::Protocol::Viking:     ok = c.getVikingSlot(data, &len); break;
-      case LFCodec::Protocol::PACStanley: ok = c.getPACSlot(data, &len); break;
-      case LFCodec::Protocol::Jablotron:  ok = c.getJablotronSlot(data, &len); break;
+      case LfCodec::Protocol::EM410X:     len = 5; ok = c.getEM410XSlot(data); break;
+      case LfCodec::Protocol::HIDProx:    ok = c.getHIDProxSlot(data, &len); break;
+      case LfCodec::Protocol::IoProx:     ok = c.getIoProxSlot(data, &len); break;
+      case LfCodec::Protocol::Viking:     ok = c.getVikingSlot(data, &len); break;
+      case LfCodec::Protocol::PACStanley: ok = c.getPACSlot(data, &len); break;
+      case LfCodec::Protocol::Jablotron:  ok = c.getJablotronSlot(data, &len); break;
       default: break;
     }
-    ok = ok && LFCodec::validate(info->protocol, len);
+    ok = ok && LfCodec::validate(info->protocol, len);
   }
 
   if (restoreSlot) c.setActiveSlot(previousSlot);
@@ -912,7 +912,7 @@ void ChameleonSlotEditScreen::_writeTag() {
     return;
   }
 
-  if (LFCodec::isSupportedT5577(_lfType)) {
+  if (LfCodec::isSupportedT5577(_lfType)) {
     Screen.push(new ChameleonT5577WriteScreen(_slot, _lfType));
     return;
   }
