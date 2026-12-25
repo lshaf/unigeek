@@ -820,7 +820,10 @@ void WifiPacketSnifferScreen::_promiscCb(void* buf, wifi_promiscuous_pkt_type_t 
     const uint16_t len = pkt->rx_ctrl.sig_len;
     if (type == WIFI_PKT_MGMT && len >= 24) {
       const uint8_t subtype = (frame[0] >> 4) & 0x0f;
-      if ((subtype == 4 || subtype == 0 || subtype == 2 || subtype == 11) &&
+      // AP-filtered: clients come from data only. Channel-wide (no AP selected):
+      // keep learning station senders from management (probe/assoc/auth).
+      if (self->_bssidCount == 0 &&
+          (subtype == 4 || subtype == 0 || subtype == 2 || subtype == 11) &&
           self->_isClientCandidate(p.src, p.bssid))
         self->_observeClient(p.src, p.channel, p.rssi);
     } else if (type == WIFI_PKT_DATA && len >= 24) {

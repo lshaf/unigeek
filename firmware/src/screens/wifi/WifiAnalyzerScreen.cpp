@@ -121,13 +121,15 @@ static void _clientSnifferCb(void* buf, wifi_promiscuous_pkt_type_t type)
   if (_isGroupAddr(sta)) return;
   if (memcmp(sta, _targetBssid, 6) == 0) return;  // the AP itself, not a client
 
-  _addClient(sta);
+  // Admit only from data frames: exchanging data with the AP proves association.
+  // Management (probe/assoc/auth) is a join attempt, not a confirmed client.
+  if (type == WIFI_PKT_DATA) _addClient(sta);
 }
 
 // Passive station discovery, matching Fox Hunt's 13-channel dwell and
 // station-originated frame filter. The callback is stopped before copying data.
 struct AnalyzerStationSample { uint8_t mac[6]; uint8_t bssid[6]; int8_t rssi; uint8_t channel; bool hasAp; };
-static AnalyzerStationSample _anStations[20];
+static AnalyzerStationSample _anStations[32];
 static volatile uint8_t _anCount = 0;
 static volatile uint8_t _anChannel = 1;
 // BSSID -> SSID cache collected from Beacon/Probe Response during the same sweep.
@@ -199,7 +201,7 @@ static void _anStationCb(void* buf, wifi_promiscuous_pkt_type_t type) {
   int i = 0;
   for (; i < _anCount; ++i)
     if (memcmp(_anStations[i].mac, mac, 6) == 0) break;
-  if (i == 20) return;
+  if (i == 32) return;
   if (i == _anCount) {
     memcpy(_anStations[i].mac, mac, 6);
     _anStations[i].hasAp = false;
@@ -505,13 +507,22 @@ void WifiAnalyzerScreen::_scanStations()
   esp_wifi_set_promiscuous(false);
   esp_wifi_set_promiscuous_rx_cb(&_anStationCb);
   esp_wifi_set_promiscuous(true);
-  // Two complete sweeps; retain discoveries between passes.
-  for (uint8_t pass = 0; pass < 2; ++pass) {
-    for (uint8_t ch = 1; ch <= 13; ++ch) {
-    if (_channelMask && !(_channelMask & (1u << (ch - 1)))) continue;  // Channels filter
-    _anChannel = ch;
-    esp_wifi_set_channel(ch, WIFI_SECOND_CHAN_NONE);
-      delay(500);
+  // With an AP filter set, the clients live on that AP's channel: camp there for
+  // the whole budget. A 13-channel hop spends only ~1 s/channel and misses most
+  // of a single AP's clients. Without a filter, sweep all channels as before.
+  if (_apFilterSet && _apFilterChannel >= 1 && _apFilterChannel <= 13) {
+    _anChannel = _apFilterChannel;
+    esp_wifi_set_channel(_apFilterChannel, WIFI_SECOND_CHAN_NONE);
+    for (uint8_t slice = 0; slice < 26; ++slice) delay(500);   // ~13 s on the AP channel
+  } else {
+    // Two complete sweeps; retain discoveries between passes.
+    for (uint8_t pass = 0; pass < 2; ++pass) {
+      for (uint8_t ch = 1; ch <= 13; ++ch) {
+        if (_channelMask && !(_channelMask & (1u << (ch - 1)))) continue;  // Channels filter
+        _anChannel = ch;
+        esp_wifi_set_channel(ch, WIFI_SECOND_CHAN_NONE);
+        delay(500);
+      }
     }
   }
   esp_wifi_set_promiscuous(false);

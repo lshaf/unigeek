@@ -191,7 +191,9 @@ void WifiTrafficAnalyzerScreen::_captureCb(void* buf, wifi_promiscuous_pkt_type_
     int ci = -1;
     for (uint8_t i = 0; i < self->_clientCount; ++i)
       if (!memcmp(self->_clients[i].mac, client, 6)) { ci = i; break; }
-    if (ci < 0 && self->_clientCount < MAX_CLIENTS) {
+    // Admit a new client only on data (proof of association); management
+    // (assoc/auth attempts) merely updates an existing row.
+    if (ci < 0 && isData && self->_clientCount < MAX_CLIENTS) {
       ci = self->_clientCount++;
       memcpy(self->_clients[ci].mac, client, 6);
       self->_clients[ci].packets = 0;  // a slot may be reused after aging

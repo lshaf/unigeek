@@ -892,7 +892,11 @@ void WifiPacketMonitorScreen::_promiscuousCb(void* buf, wifi_promiscuous_pkt_typ
     // evidence that its destination is a station; only learn station senders
     // for probe requests and station-originated association/authentication.
     const uint8_t subtype = (frame[0] >> 4) & 0x0F;
-    if ((subtype == 4 || subtype == 0 || subtype == 2 || subtype == 11) &&
+    // Learn a client from management only when scanning a whole channel (no AP
+    // selected). With an AP filter, a client must prove itself with data, so
+    // probe/assoc/auth senders (scanners, failed joins) do not fill the list.
+    if (self->_bssidCount == 0 &&
+        (subtype == 4 || subtype == 0 || subtype == 2 || subtype == 11) &&
         self->_isClientCandidate(src, bssid))
       self->_observeClient(src, pkt->rx_ctrl.channel, pkt->rx_ctrl.rssi);
   } else if (pktType == WIFI_PKT_DATA) {
