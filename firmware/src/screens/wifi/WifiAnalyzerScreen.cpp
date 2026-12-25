@@ -502,6 +502,7 @@ void WifiAnalyzerScreen::_scanStations()
   _anCount = 0;
   _anApNameCount = 0;
   WiFi.mode(WIFI_STA);
+  WiFi.disconnect();   // drop any STA association/auto-reconnect so the sweep owns the radio
   esp_wifi_set_promiscuous(false);
   esp_wifi_set_promiscuous_rx_cb(&_anStationCb);
   esp_wifi_set_promiscuous(true);
@@ -779,6 +780,7 @@ void WifiAnalyzerScreen::_showClients(int index)
   if (ch < 1) ch = 1;
 
   WiFi.mode(WIFI_MODE_STA);
+  WiFi.disconnect();   // drop any STA association/auto-reconnect so the radio holds the AP channel
   esp_wifi_set_promiscuous(true);
   esp_wifi_set_promiscuous_rx_cb(&_clientSnifferCb);
   esp_wifi_set_channel((uint8_t)ch, WIFI_SECOND_CHAN_NONE);

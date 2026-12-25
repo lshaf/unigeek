@@ -261,6 +261,7 @@ void WifiTrafficAnalyzerScreen::onInit()
     _pktCounter.store(0, std::memory_order_relaxed);
     _lastPaintedView = 255;
     WiFi.mode(WIFI_MODE_STA);
+    WiFi.disconnect();   // drop any STA association/auto-reconnect so the radio holds the AP channel
     _active = this;
     esp_wifi_set_promiscuous_rx_cb(&_captureCb);
     esp_wifi_set_promiscuous(true);
@@ -297,6 +298,7 @@ void WifiTrafficAnalyzerScreen::onInit()
   if (n == 1) Achievement.unlock("wifi_packet_monitor_first");
 
   WiFi.mode(WIFI_MODE_STA);
+  WiFi.disconnect();   // drop any STA association/auto-reconnect so the sweep owns the radio
   _active = this;
   esp_wifi_set_promiscuous_rx_cb(&_captureCb);
   esp_wifi_set_promiscuous(true);
@@ -1039,6 +1041,7 @@ void WifiTrafficAnalyzerScreen::_openSelectedDetails()
 void WifiTrafficAnalyzerScreen::onRestore()
 {
   WiFi.mode(WIFI_STA);
+  WiFi.disconnect();   // drop any STA association/auto-reconnect so the radio holds the view's channel
   _active = this;
   esp_wifi_set_promiscuous(false);
   esp_wifi_set_promiscuous_rx_cb(&_captureCb);
