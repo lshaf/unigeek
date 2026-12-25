@@ -121,9 +121,7 @@ static void _clientSnifferCb(void* buf, wifi_promiscuous_pkt_type_t type)
   if (_isGroupAddr(sta)) return;
   if (memcmp(sta, _targetBssid, 6) == 0) return;  // the AP itself, not a client
 
-  // Admit only from data frames: exchanging data with the AP proves association.
-  // Management (probe/assoc/auth) is a join attempt, not a confirmed client.
-  if (type == WIFI_PKT_DATA) _addClient(sta);
+  _addClient(sta);
 }
 
 // Passive station discovery, matching Fox Hunt's 13-channel dwell and
