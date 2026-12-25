@@ -8,6 +8,7 @@
 #include "ui/wifi/WifiTargetActions.h"
 #include "ui/actions/ShowStatusAction.h"
 #include "services/VendorResolver.h"
+#include "utils/wifi/ClientRule.h"
 
 // Security classification from complete Beacon/Probe Response information elements.
 // 0 unknown, 1 open, 2 WEP, 3 WPA, 4 WPA2, 5 WPA3, 6 WPA2/WPA3.
@@ -169,22 +170,18 @@ void WifiTrafficAnalyzerScreen::_captureCb(void* buf, wifi_promiscuous_pkt_type_
     return;
   }
   _pktCounter.fetch_add(1, std::memory_order_relaxed);
-  // Client view: register the selected AP's stations the same way the Scanner's
-  // client view does -- from data AND management frames (association/auth/action),
-  // in either direction -- so an associated but idle station shows up (with 0 data
-  // packets) instead of being invisible. Beacons/probe responses are AP
-  // announcements; probe requests carry a broadcast BSSID (already dropped above),
-  // so only frames tied to this AP reach here.
+  // Client view: a station counts only with proof of association (uplink data or
+  // a successful (re)assoc response, see ClientRule). Probes, join attempts and
+  // downlink traffic are not clients. A quiet associated station can still stay
+  // invisible until it transmits; the Deauth/CSA scans force it to reappear.
   if (self->_view == CLIENTS || self->_view == CLIENT_PAUSED) {
     if (memcmp(bssid, self->_selectedBssid, 6)) return;
     if (type == WIFI_PKT_MGMT && (subtype == 8 || subtype == 5)) return;
-    const bool toDS = (f[1] & 1) != 0, fromDS = (f[1] & 2) != 0;
+    // Only proof of association counts (uplink data or a successful (re)assoc
+    // response), shared with the other client-listing tools.
     const uint8_t* client = nullptr;
-    if (toDS && !fromDS)       client = f + 10;   // STA -> AP (transmitter)
-    else if (!toDS && fromDS)  client = f + 4;    // AP -> STA (receiver)
-    else if (!toDS && !fromDS) client = f + 10;   // mgmt / IBSS: source address
-    // WDS (toDS && fromDS) uses a 4-address header and is left unattributed.
-    if (!client || (client[0] & 1) || !memcmp(client, self->_selectedBssid, 6)) return;
+    if (!ClientRule::associatedStation(f, static_cast<uint16_t>(len),
+                                       self->_selectedBssid, &client)) return;
     const bool isData = (type == WIFI_PKT_DATA);
     const uint32_t nowMs = millis();
     portENTER_CRITICAL(&self->_apMux);
@@ -316,7 +313,7 @@ void WifiTrafficAnalyzerScreen::onUpdate()
   // Client Monitor: drop clients not seen for a while so the list stays current
   // (only on the live list, never while paused on a selection).
   if (_entryMode == ENTRY_AP_CLIENTS && _view == CLIENTS) {
-    constexpr uint32_t kClientTimeoutMs = 90000;  // 90 s
+    constexpr uint32_t kClientTimeoutMs = 120000;  // 120 s, same as the Analyzer list
     const uint32_t now = millis();
     portENTER_CRITICAL(&_apMux);
     for (int i = (int)_clientCount - 1; i >= 0; --i)

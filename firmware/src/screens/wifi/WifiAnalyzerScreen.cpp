@@ -8,6 +8,7 @@
 #include "ui/wifi/WifiTargetActions.h"
 #include "ui/actions/ShowStatusAction.h"
 #include "services/VendorResolver.h"
+#include "utils/wifi/ClientRule.h"
 
 #include <WiFi.h>
 #include <esp_wifi.h>
@@ -26,6 +27,8 @@ static constexpr uint8_t kMaxClients = 32;  // must match MAX_CLIENTS in the hea
 
 static portMUX_TYPE _cliMux = portMUX_INITIALIZER_UNLOCKED;
 static uint8_t      _cliMacs[kMaxClients][6];
+static uint32_t     _cliSeen[kMaxClients];           // millis() of the last proof of association
+static constexpr uint32_t kClientTtlMs = 120000;     // drop clients silent this long
 static volatile uint8_t _cliCount = 0;
 static uint8_t      _targetBssid[6];
 static volatile int _apRssi = 0;   // 0 = no frame from the AP seen yet
@@ -39,14 +42,33 @@ static inline bool _isGroupAddr(const uint8_t* m) { return (m[0] & 0x01) != 0; }
 
 static void _addClient(const uint8_t* mac)
 {
+  const uint32_t now = millis();
   portENTER_CRITICAL(&_cliMux);
   bool found = false;
   for (uint8_t i = 0; i < _cliCount; i++) {
-    if (memcmp(_cliMacs[i], mac, 6) == 0) { found = true; break; }
+    if (memcmp(_cliMacs[i], mac, 6) == 0) { _cliSeen[i] = now; found = true; break; }
   }
   if (!found && _cliCount < kMaxClients) {
     memcpy(_cliMacs[_cliCount], mac, 6);
+    _cliSeen[_cliCount] = now;
     _cliCount++;
+  }
+  portEXIT_CRITICAL(&_cliMux);
+}
+
+// Drops clients not heard for kClientTtlMs so the count reflects current clients.
+static void _pruneClients()
+{
+  const uint32_t now = millis();
+  portENTER_CRITICAL(&_cliMux);
+  for (int i = (int)_cliCount - 1; i >= 0; --i) {
+    if (now - _cliSeen[i] > kClientTtlMs) {
+      for (uint8_t j = (uint8_t)i; j + 1 < _cliCount; ++j) {
+        memcpy(_cliMacs[j], _cliMacs[j + 1], 6);
+        _cliSeen[j] = _cliSeen[j + 1];
+      }
+      --_cliCount;
+    }
   }
   portEXIT_CRITICAL(&_cliMux);
 }
@@ -82,14 +104,8 @@ static void _clientSnifferCb(void* buf, wifi_promiscuous_pkt_type_t type)
   const auto* pkt = (const wifi_promiscuous_pkt_t*)buf;
   if (pkt->rx_ctrl.sig_len < 24) return;  // need a full 3-address MAC header
 
-  const uint8_t* pl    = pkt->payload;
-  const uint8_t  flags = pl[1];
-  const bool     toDS   = flags & 0x01;
-  const bool     fromDS = flags & 0x02;
-
-  const uint8_t* a1 = pl + 4;    // addr1
+  const uint8_t* pl = pkt->payload;
   const uint8_t* a2 = pl + 10;   // addr2
-  const uint8_t* a3 = pl + 16;   // addr3
 
   // Live RSSI: only frames the AP itself transmitted (addr2 == BSSID) measure
   // the AP's signal — a client's uplink frame would report the client's level.
@@ -108,18 +124,10 @@ static void _clientSnifferCb(void* buf, wifi_promiscuous_pkt_type_t type)
     }
   }
 
-  // Resolve which address is the BSSID and which is the station from the
-  // toDS/fromDS flags. WDS (both set) uses a 4-address header — skip it.
-  const uint8_t* bssid;
-  const uint8_t* sta;
-  if (toDS && !fromDS)        { bssid = a1; sta = a2; }  // STA -> AP
-  else if (!toDS && fromDS)   { bssid = a2; sta = a1; }  // AP  -> STA
-  else if (!toDS && !fromDS)  { bssid = a3; sta = a2; }  // mgmt / IBSS
-  else                        return;
-
-  if (memcmp(bssid, _targetBssid, 6) != 0) return;
-  if (_isGroupAddr(sta)) return;
-  if (memcmp(sta, _targetBssid, 6) == 0) return;  // the AP itself, not a client
+  // Only proof of association counts (uplink data or a successful (re)assoc
+  // response). Probes, join attempts and downlink traffic do not.
+  const uint8_t* sta = nullptr;
+  if (!ClientRule::associatedStation(pl, pkt->rx_ctrl.sig_len, _targetBssid, &sta)) return;
 
   _addClient(sta);
 }
@@ -130,6 +138,9 @@ struct AnalyzerStationSample { uint8_t mac[6]; uint8_t bssid[6]; int8_t rssi; ui
 static AnalyzerStationSample _anStations[32];
 static volatile uint8_t _anCount = 0;
 static volatile uint8_t _anChannel = 1;
+// AP-filtered scan: count only proof of association with _anTarget (ClientRule).
+static volatile bool    _anAssocOnly = false;
+static uint8_t          _anTarget[6] = {};
 // BSSID -> SSID cache collected from Beacon/Probe Response during the same sweep.
 struct AnalyzerApName { uint8_t bssid[6]; char ssid[33]; };
 static AnalyzerApName _anApNames[40];
@@ -191,7 +202,13 @@ static void _anStationCb(void* buf, wifi_promiscuous_pkt_type_t type) {
   const uint16_t len = pkt->rx_ctrl.sig_len;
   if (type == WIFI_PKT_MGMT) _anObserveAp(p, len);
   const uint8_t* ap = nullptr;
-  const uint8_t* mac = _anStationAddress(p, len, &ap);
+  const uint8_t* mac = nullptr;
+  if (_anAssocOnly) {
+    if (!ClientRule::associatedStation(p, len, _anTarget, &mac)) return;
+    ap = _anTarget;
+  } else {
+    mac = _anStationAddress(p, len, &ap);
+  }
   if (!mac || (mac[0] & 1)) return;
   bool nonzero = false;
   for (int j = 0; j < 6; ++j) nonzero |= mac[j] != 0;
@@ -500,6 +517,8 @@ void WifiAnalyzerScreen::_scanStations()
 {
   _stationCount = 0;
   _anCount = 0;
+  _anAssocOnly = _apFilterSet;
+  memcpy(_anTarget, _apFilterBssid, 6);
   _anApNameCount = 0;
   WiFi.mode(WIFI_STA);
   WiFi.disconnect();   // drop any STA association/auto-reconnect so the sweep owns the radio
@@ -800,6 +819,7 @@ void WifiAnalyzerScreen::_refreshClients(bool force)
 {
   // Details shows the live client count only, so read it under the lock
   // without copying the MAC store (String allocation stays outside the lock).
+  _pruneClients();
   uint8_t n;
   portENTER_CRITICAL(&_cliMux);
   n = _cliCount;

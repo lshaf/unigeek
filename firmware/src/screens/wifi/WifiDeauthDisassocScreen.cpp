@@ -4,6 +4,7 @@
 #include "core/AchievementManager.h"
 #include "screens/wifi/WifiMenuScreen.h"
 #include "utils/wifi/WifiAttackUtil.h"
+#include "utils/wifi/ClientRule.h"
 #include "ui/actions/ShowStatusAction.h"
 
 #include <WiFi.h>
@@ -326,17 +327,11 @@ void WifiDeauthDisassocScreen::_refreshSelectedClientMacStr()
 
 void WifiDeauthDisassocScreen::_clientCb(void* buf, wifi_promiscuous_pkt_type_t type) {
   auto* self = _clientScanner;
-  if (!self || !buf || type != WIFI_PKT_DATA) return;
+  if (!self || !buf || (type != WIFI_PKT_DATA && type != WIFI_PKT_MGMT)) return;
   const auto* pkt = static_cast<const wifi_promiscuous_pkt_t*>(buf);
-  if (pkt->rx_ctrl.sig_len < 24) return;
-  const uint8_t* f = pkt->payload;
-  if ((f[0] & 0x0c) != 0x08) return;
-  const bool toDs = (f[1] & 1) != 0;
-  const bool fromDs = (f[1] & 2) != 0;
-  if (toDs == fromDs) return;
-  const uint8_t* ap = toDs ? f + 4 : f + 10;
-  const uint8_t* station = toDs ? f + 10 : f + 4;
-  if (memcmp(ap, self->_target.bssid, 6) != 0 || (station[0] & 1)) return;
+  const uint8_t* station = nullptr;
+  if (!ClientRule::associatedStation(pkt->payload, pkt->rx_ctrl.sig_len,
+                                     self->_target.bssid, &station)) return;
   portENTER_CRITICAL(&self->_clientLock);
   for (uint8_t i = 0; i < self->_seenClientCount; ++i) {
     if (memcmp(self->_seenClients[i].mac, station, 6) == 0) {
