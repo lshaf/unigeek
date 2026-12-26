@@ -7,7 +7,7 @@
 #include "utils/terminal/TerminalTranscript.h"
 #include "utils/terminal/TerminalLog.h"
 
-// Shared screen for byte-stream terminals (UART Terminal, USB Serial Client / Host).
+// Shared screen for byte-stream terminals (UART Terminal, USB Serial Device / Host).
 //
 // Setup state: a list with the transport's own rows (Baud, pins, ...) followed
 // by the common rows Log Mode [+ Filename / AP Name / Network], Line Ending,

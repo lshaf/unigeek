@@ -1,16 +1,16 @@
-#include "screens/hid/UsbHostScreen.h"
+#include "screens/hid/UsbSerialHostScreen.h"
 
 #ifdef DEVICE_HAS_USB_HOST
 
 #include "core/Device.h"
 #include "core/ScreenManager.h"
-#include "screens/hid/UsbHostTerminalScreen.h"
+#include "screens/hid/UsbSerialHostTerminalScreen.h"
 
-UsbHostScreen::~UsbHostScreen() {
+UsbSerialHostScreen::~UsbSerialHostScreen() {
   if (_power == POWER_BOARD) Uni.Power.setUsbOutput(false);
 }
 
-void UsbHostScreen::onInit() {
+void UsbSerialHostScreen::onInit() {
   // Host stack first: the device then attaches to a port that is ready for it.
   auto& host = UsbHostUtil::instance();
   if (!host.begin()) {
@@ -25,7 +25,7 @@ void UsbHostScreen::onInit() {
   _lastPollMs   = millis();
 }
 
-void UsbHostScreen::onUpdate() {
+void UsbSerialHostScreen::onUpdate() {
   if (Uni.Nav->wasPressed()) {
     const auto dir = Uni.Nav->readDirection();
     if (dir == INavigation::DIR_BACK || (_state != ST_RUNNING && dir == INavigation::DIR_PRESS)) {
@@ -35,7 +35,7 @@ void UsbHostScreen::onUpdate() {
     UsbHostUtil::DeviceInfo info;
     if (_state == ST_RUNNING && dir == INavigation::DIR_PRESS &&
         UsbHostUtil::instance().device(info) && usb::chipSupported(info.chip)) {
-      Screen.push(new UsbHostTerminalScreen());
+      Screen.push(new UsbSerialHostTerminalScreen());
       return;
     }
   }
@@ -58,7 +58,7 @@ void UsbHostScreen::onUpdate() {
   if (dirty) render();
 }
 
-void UsbHostScreen::_pollPower() {
+void UsbSerialHostScreen::_pollPower() {
   _busMv = Uni.Power.getUsbMillivolts();
   if (_power == POWER_BOARD) {
     // The charger turns its output off by itself on overload or low battery.
@@ -71,7 +71,7 @@ void UsbHostScreen::_pollPower() {
   }
 }
 
-void UsbHostScreen::_renderMessage(const char* message, const char* detail) {
+void UsbSerialHostScreen::_renderMessage(const char* message, const char* detail) {
   auto& lcd = Uni.Lcd;
   const int cx = bodyX() + bodyW() / 2;
   const int cy = bodyY() + bodyH() / 2;
@@ -85,7 +85,7 @@ void UsbHostScreen::_renderMessage(const char* message, const char* detail) {
   lcd.drawString(detail, cx, cy + 4);
 }
 
-void UsbHostScreen::onRender() {
+void UsbSerialHostScreen::onRender() {
   if (_state == ST_USB_BUSY) { _renderMessage("USB busy", "Reboot required"); return; }
   if (_state == ST_FAILED)   { _renderMessage("USB host failed", "Reboot and try again"); return; }
 

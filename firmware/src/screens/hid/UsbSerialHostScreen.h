@@ -8,16 +8,16 @@
 #include "utils/usb/UsbHostUtil.h"
 
 // Serial Host: powers the USB port, detects the attached device and shows what
-// it is. A supported serial adapter opens in UsbHostTerminalScreen.
+// it is. A supported serial adapter opens in UsbSerialHostTerminalScreen.
 //
 // 5V is switched on only while this screen is open or underneath the terminal. If something already feeds
 // the port (powered hub, Y-cable), the board leaves its own 5V off.
-class UsbHostScreen : public BaseScreen {
+class UsbSerialHostScreen : public BaseScreen {
 public:
   const char* title()    override { return "Serial Host"; }
   bool inhibitPowerOff() override { return true; }  // the port is powering a device
 
-  ~UsbHostScreen() override;
+  ~UsbSerialHostScreen() override;
 
   void onInit()   override;
   void onUpdate() override;

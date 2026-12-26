@@ -111,7 +111,7 @@ void KeyboardScreen::onInit()
 {
 #ifdef DEVICE_HAS_USB_HID
   // USB HID needs the COMPOSITE profile. Any other USB feature opened earlier
-  // this boot (WebAuthn, Mass Storage, Serial Client / Host, Boot from IMG/ISO)
+  // this boot (WebAuthn, Mass Storage, Serial Device / Host, Boot from IMG/ISO)
   // owns USB until reboot, and the keyboard would silently never enumerate.
   if (_mode == MODE_USB) {
     const auto active = usb::activeUsbProfile();

@@ -11,9 +11,9 @@
 #endif
 #ifdef DEVICE_HAS_USB_HID
 #include "screens/hid/MassStorageScreen.h"
-#include "screens/hid/UsbSerialTerminalScreen.h"
+#include "screens/hid/UsbSerialDeviceScreen.h"
 #ifdef DEVICE_HAS_USB_HOST
-#include "screens/hid/UsbHostScreen.h"
+#include "screens/hid/UsbSerialHostScreen.h"
 #endif
 #if defined(DEVICE_SUPPORTS_BOOT_ISO) && !defined(BOARD_4MB)
 #include "screens/hid/BootIsoScreen.h"
@@ -41,7 +41,7 @@ void KeyboardMenuScreen::onInit()
   _addItem("WebAuthn", ACT_USB_WEBAUTHN);
   #endif
   _addItem("Mass Storage", ACT_USB_MASS_STORAGE);
-  _addItem("Serial Client", ACT_USB_SERIAL_CLIENT);
+  _addItem("Serial Device", ACT_USB_SERIAL_DEVICE);
   #ifdef DEVICE_HAS_USB_HOST
   _addItem("Serial Host", ACT_USB_SERIAL_HOST);
   #endif
@@ -73,12 +73,12 @@ void KeyboardMenuScreen::onItemSelected(uint8_t index)
     case ACT_USB_MASS_STORAGE:
       Screen.push(new MassStorageScreen());
       return;
-    case ACT_USB_SERIAL_CLIENT:
-      Screen.push(new UsbSerialTerminalScreen());
+    case ACT_USB_SERIAL_DEVICE:
+      Screen.push(new UsbSerialDeviceScreen());
       return;
   #ifdef DEVICE_HAS_USB_HOST
     case ACT_USB_SERIAL_HOST:
-      Screen.push(new UsbHostScreen());
+      Screen.push(new UsbSerialHostScreen());
       return;
   #endif
   #if defined(DEVICE_SUPPORTS_BOOT_ISO) && !defined(BOARD_4MB)

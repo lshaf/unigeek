@@ -29,7 +29,7 @@ enum class UsbProfile : uint8_t {
   WEBAUTHN     = 2,  // FIDO2 / WebAuthn passkey
   MASS_STORAGE = 3,  // USB Mass Storage (SD card exposed as a removable drive)
   MSC_HID      = 4,  // Boot from IMG/ISO: Mass Storage + keyboard, registered before USB.begin()
-  CDC_SERIAL   = 5,  // Serial Client: one CDC ACM port (not SERIAL: Arduino.h macro)
+  CDC_SERIAL   = 5,  // Serial Device: one CDC ACM port (not SERIAL: Arduino.h macro)
   HOST         = 6,  // USB host mode: accessories plug into the board (Serial Host)
 };
 

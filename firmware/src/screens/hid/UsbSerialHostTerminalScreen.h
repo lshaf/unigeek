@@ -7,12 +7,12 @@
 #include "ui/templates/TerminalScreen.h"
 #include "utils/usb/UsbHostUtil.h"
 
-// Serial Host terminal: talks to the USB serial adapter found by UsbHostScreen,
+// Serial Host terminal: talks to the USB serial adapter found by UsbSerialHostScreen,
 // which stays underneath and keeps the port powered. Setup, terminal view, log
 // modes and keys come from TerminalScreen.
-class UsbHostTerminalScreen : public TerminalScreen {
+class UsbSerialHostTerminalScreen : public TerminalScreen {
 public:
-  UsbHostTerminalScreen() : TerminalScreen(LINE_END_CR) {}
+  UsbSerialHostTerminalScreen() : TerminalScreen(LINE_END_CR) {}
 
   bool inhibitPowerOff() override { return true; }  // the port is powering a device
 
@@ -24,7 +24,7 @@ protected:
   const char* _defaultApName() const override      { return "UsbHostStream"; }
   const char* _startFailedMessage() const override;
 
-  // Console output keeps its columns aligned, as in Serial Client.
+  // Console output keeps its columns aligned, as in Serial Device.
   bool _characterWrap() const override { return true; }
 
   bool _crEndsLine() const override { return _receivedCrEndsLine; }

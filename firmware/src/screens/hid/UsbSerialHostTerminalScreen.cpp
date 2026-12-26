@@ -1,4 +1,4 @@
-#include "screens/hid/UsbHostTerminalScreen.h"
+#include "screens/hid/UsbSerialHostTerminalScreen.h"
 
 #ifdef DEVICE_HAS_USB_HOST
 
@@ -6,7 +6,7 @@
 #include "ui/actions/InputSelectAction.h"
 #include "utils/terminal/UsbHostTransport.h"
 
-const char* UsbHostTerminalScreen::_startFailedMessage() const {
+const char* UsbSerialHostTerminalScreen::_startFailedMessage() const {
   switch (UsbHostUtil::instance().openError()) {
     case UsbHostUtil::OPEN_NO_DEVICE: return "Device unplugged";
     case UsbHostUtil::OPEN_NO_MEMORY: return "Not enough memory";
@@ -15,7 +15,7 @@ const char* UsbHostTerminalScreen::_startFailedMessage() const {
   }
 }
 
-uint8_t UsbHostTerminalScreen::_transportItems(ListItem* out, uint8_t max) {
+uint8_t UsbSerialHostTerminalScreen::_transportItems(ListItem* out, uint8_t max) {
   if (max < 4) return 0;
   snprintf(_baudLabel, sizeof(_baudLabel), "%lu", (unsigned long)_config.baud);
   snprintf(_formatLabel, sizeof(_formatLabel), "%c%c%c", '0' + _config.dataBits, _config.parity, '0' + _config.stopBits);
@@ -26,7 +26,7 @@ uint8_t UsbHostTerminalScreen::_transportItems(ListItem* out, uint8_t max) {
   return 4;
 }
 
-void UsbHostTerminalScreen::_onTransportItem(uint8_t index) {
+void UsbSerialHostTerminalScreen::_onTransportItem(uint8_t index) {
   switch (index) {
     case 0: _configBaud();                     break;
     case 1: _configFormat();                   break;
@@ -37,7 +37,7 @@ void UsbHostTerminalScreen::_onTransportItem(uint8_t index) {
   _refreshItems();
 }
 
-void UsbHostTerminalScreen::_configBaud() {
+void UsbSerialHostTerminalScreen::_configBaud() {
   char current[12];
   snprintf(current, sizeof(current), "%lu", (unsigned long)_config.baud);
 
@@ -63,7 +63,7 @@ void UsbHostTerminalScreen::_configBaud() {
   if (!InputNumberAction::wasCancelled()) _config.baud = custom;
 }
 
-void UsbHostTerminalScreen::_configFormat() {
+void UsbSerialHostTerminalScreen::_configFormat() {
   static constexpr InputSelectAction::Option formats[] = {
     {"8N1", "8N1"}, {"8E1", "8E1"}, {"8O1", "8O1"},
     {"8N2", "8N2"}, {"7E1", "7E1"}, {"7O1", "7O1"},
@@ -75,7 +75,7 @@ void UsbHostTerminalScreen::_configFormat() {
   _config.stopBits = value[2] - '0';
 }
 
-TerminalTransport* UsbHostTerminalScreen::_createTransport() {
+TerminalTransport* UsbSerialHostTerminalScreen::_createTransport() {
   return new UsbHostTransport(_config);
 }
 
