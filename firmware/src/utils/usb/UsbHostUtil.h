@@ -25,6 +25,15 @@ class UsbHostUtil {
 public:
   enum FailReason : uint8_t { FAIL_NONE, FAIL_USB_BUSY, FAIL_INSTALL };
 
+  // Why the last openSerial() failed.
+  enum OpenError : uint8_t {
+    OPEN_OK,
+    OPEN_NO_DEVICE,
+    OPEN_NO_MEMORY,
+    OPEN_REFUSED,  // no usable port, or the interface couldn't be claimed
+    OPEN_SETUP,    // the chip rejected a setting (baud rate, format, ...)
+  };
+
   struct DeviceInfo {
     uint16_t        vid        = 0;
     uint16_t        pid        = 0;
@@ -58,6 +67,7 @@ public:
 
   // Open the attached serial adapter. Blocks until it is configured.
   bool   openSerial(const SerialConfig& config);
+  OpenError openError() const;
   void   closeSerial();
   bool   isSerialOpen() const { return _serialOpen; }  // false after an unplug
   size_t readSerial(uint8_t* buf, size_t max);         // non-blocking

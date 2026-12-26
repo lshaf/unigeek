@@ -6,6 +6,15 @@
 #include "ui/actions/InputSelectAction.h"
 #include "utils/terminal/UsbHostTransport.h"
 
+const char* UsbHostTerminalScreen::_startFailedMessage() const {
+  switch (UsbHostUtil::instance().openError()) {
+    case UsbHostUtil::OPEN_NO_DEVICE: return "Device unplugged";
+    case UsbHostUtil::OPEN_NO_MEMORY: return "Not enough memory";
+    case UsbHostUtil::OPEN_SETUP:     return "Device rejected setup";
+    default:                          return "Can't open device";
+  }
+}
+
 uint8_t UsbHostTerminalScreen::_transportItems(ListItem* out, uint8_t max) {
   if (max < 3) return 0;
   snprintf(_baudLabel, sizeof(_baudLabel), "%lu", (unsigned long)_config.baud);

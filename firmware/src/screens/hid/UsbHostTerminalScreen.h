@@ -22,7 +22,7 @@ protected:
   const char* _logDir() const override             { return "/unigeek/usb/host"; }
   const char* _logBaseName() const override        { return "usb_host_log"; }
   const char* _defaultApName() const override      { return "UsbHostStream"; }
-  const char* _startFailedMessage() const override { return "Can't open device"; }
+  const char* _startFailedMessage() const override;
 
   // Console output keeps its columns aligned, as in Serial Client.
   bool _characterWrap() const override { return true; }

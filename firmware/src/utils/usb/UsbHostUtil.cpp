@@ -61,6 +61,7 @@ StreamBufferHandle_t      g_tx   = nullptr;  // writer → client task
 SemaphoreHandle_t         g_done = nullptr;
 volatile uint8_t          g_command  = CMD_NONE;
 volatile bool             g_result   = false;
+volatile uint8_t          g_openError = 0;  // UsbHostUtil::OpenError
 volatile bool             g_rxPaused = false;  // reader too slow: no IN transfer pending
 UsbHostUtil::SerialConfig g_config;
 
@@ -128,12 +129,13 @@ bool pumpWhile(const bool& busy, uint32_t timeoutMs) {
   return !busy;
 }
 
+// Host-to-device request. The host library rejects a control transfer whose
+// length isn't exactly the setup packet plus wLength.
 bool control(uint8_t type, uint8_t request, uint16_t value, uint16_t index,
-             uint8_t* data = nullptr, uint16_t len = 0) {
+             const uint8_t* data = nullptr, uint16_t len = 0) {
   if (!g_device || g_gone || g_controlBusy || len > CONTROL_DATA_SIZE) return false;
 
-  const bool in    = type & 0x80;
-  uint8_t*   setup = g_control->data_buffer;
+  uint8_t* setup = g_control->data_buffer;
   setup[0] = type;
   setup[1] = request;
   setup[2] = value & 0xFF;
@@ -142,11 +144,9 @@ bool control(uint8_t type, uint8_t request, uint16_t value, uint16_t index,
   setup[5] = index >> 8;
   setup[6] = len & 0xFF;
   setup[7] = len >> 8;
-  if (!in && len) memcpy(setup + SETUP_SIZE, data, len);
+  if (len) memcpy(setup + SETUP_SIZE, data, len);
 
-  // The host library wants IN lengths rounded up to whole packets; 64 is a
-  // multiple of every control packet size.
-  g_control->num_bytes        = SETUP_SIZE + (in && len ? CONTROL_DATA_SIZE : len);
+  g_control->num_bytes        = SETUP_SIZE + len;
   g_control->device_handle    = g_device;
   g_control->bEndpointAddress = 0;
   g_control->callback         = onControlDone;
@@ -157,13 +157,8 @@ bool control(uint8_t type, uint8_t request, uint16_t value, uint16_t index,
     g_controlBusy = false;
     return false;
   }
-  if (!pumpWhile(g_controlBusy, CONTROL_TIMEOUT_MS)) return false;
-  if (g_control->status != USB_TRANSFER_STATUS_COMPLETED) return false;
-  if (in && len) {
-    if (g_control->actual_num_bytes < (int)(SETUP_SIZE + len)) return false;
-    memcpy(data, setup + SETUP_SIZE, len);
-  }
-  return true;
+  return pumpWhile(g_controlBusy, CONTROL_TIMEOUT_MS) &&
+         g_control->status == USB_TRANSFER_STATUS_COMPLETED;
 }
 
 void putUint32(uint8_t* out, uint32_t value) {
@@ -187,23 +182,19 @@ bool configureCdc(const UsbHostUtil::SerialConfig& config) {
 }
 
 bool configureCh34x(const UsbHostUtil::SerialConfig& config) {
-  uint8_t version[2] = {};
   uint16_t divisor = usb::ch34xDivisor(config.baud);
-  if (!divisor || !control(0xC0, 0x5F, 0, 0, version, sizeof(version))) return false;
-
-  const bool plain = config.dataBits == 8 && config.parity == 'N' && config.stopBits == 1;
-  if (version[0] < 0x30 && !plain) return false;  // old chips only do 8N1
-  if (version[0] > 0x27) divisor |= 0x80;         // send received bytes without waiting for a full packet
+  if (!divisor) return false;
+  divisor |= 0x80;  // send received bytes without waiting for a full packet
 
   uint8_t line = 0xC0 | (config.dataBits == 7 ? 0x02 : 0x03);  // receiver and transmitter on
   if (config.parity != 'N') line |= 0x08;
   if (config.parity == 'E') line |= 0x10;
   if (config.stopBits == 2) line |= 0x04;
 
-  if (!control(0x40, 0xA1, 0, 0)) return false;
-  if (!control(0x40, 0x9A, 0x1312, divisor)) return false;
-  if (version[0] >= 0x30 && !control(0x40, 0x9A, 0x2518, line)) return false;
-  return control(0x40, 0xA4, config.dtrRts ? 0xFF9F : 0xFFFF, 0);  // DTR and RTS are active low
+  return control(0x40, 0xA1, 0, 0) &&
+         control(0x40, 0x9A, 0x1312, divisor) &&
+         control(0x40, 0x9A, 0x2518, line) &&
+         control(0x40, 0xA4, config.dtrRts ? 0xFF9F : 0xFFFF, 0);  // DTR and RTS are active low
 }
 
 bool configureCp210x(const UsbHostUtil::SerialConfig& config) {
@@ -259,8 +250,12 @@ void stopPort() {
 }
 
 bool startPort(const UsbHostUtil::SerialConfig& config) {
-  if (!g_device || g_gone || g_claimed || !allocateBuffers()) return false;
-  if (g_controlBusy || g_inBusy || g_outBusy) return false;  // left over from a stuck device
+  g_openError = UsbHostUtil::OPEN_NO_DEVICE;
+  if (!g_device || g_gone) return false;
+  g_openError = UsbHostUtil::OPEN_NO_MEMORY;
+  if (!allocateBuffers()) return false;
+  g_openError = UsbHostUtil::OPEN_REFUSED;
+  if (g_claimed || g_controlBusy || g_inBusy || g_outBusy) return false;  // left over from a stuck device
 
   const usb_device_desc_t* desc = nullptr;
   const usb_config_desc_t* conf = nullptr;
@@ -272,7 +267,8 @@ bool startPort(const UsbHostUtil::SerialConfig& config) {
   if (!usb::chipSupported(g_chip) || !usb::findSerialPort(g_chip, raw, conf->wTotalLength, g_port)) return false;
   if (g_port.packetIn > IN_SIZE) return false;
   if (usb_host_interface_claim(g_client, g_device, g_port.dataInterface, 0) != ESP_OK) return false;
-  g_claimed = true;
+  g_claimed   = true;
+  g_openError = UsbHostUtil::OPEN_SETUP;
 
   bool ok = false;
   switch (g_chip) {
@@ -301,6 +297,7 @@ bool startPort(const UsbHostUtil::SerialConfig& config) {
   g_inFailed = g_outFailed = false;
   g_errors   = 0;
   g_running  = true;
+  g_openError = UsbHostUtil::OPEN_OK;
   submitIn();
   return true;
 }
@@ -451,6 +448,8 @@ bool UsbHostUtil::openSerial(const SerialConfig& config) {
   g_config = config;
   return _request(CMD_OPEN);
 }
+
+UsbHostUtil::OpenError UsbHostUtil::openError() const { return (OpenError)g_openError; }
 
 void UsbHostUtil::closeSerial() {
   _request(CMD_CLOSE);
