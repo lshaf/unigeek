@@ -36,20 +36,28 @@ void UsbHostTerminalScreen::_onTransportItem(uint8_t index) {
 }
 
 void UsbHostTerminalScreen::_configBaud() {
-  static constexpr InputSelectAction::Option bauds[] = {
-    {"9600",   "9600"},   {"19200",  "19200"},  {"38400",  "38400"},
-    {"57600",  "57600"},  {"115200", "115200"}, {"230400", "230400"},
-    {"460800", "460800"}, {"921600", "921600"}, {"Custom", "custom"},
-  };
   char current[12];
   snprintf(current, sizeof(current), "%lu", (unsigned long)_config.baud);
-  const char* value = InputSelectAction::popup("Baud Rate", bauds, 9, current);
+
+  InputSelectAction::Option bauds[] = {
+    {"Custom", "custom"},
+    {"9600",   "9600"},   {"19200",  "19200"},  {"38400",  "38400"},  {"57600",  "57600"},
+    {"115200", "115200"}, {"230400", "230400"}, {"460800", "460800"}, {"921600", "921600"},
+  };
+  constexpr uint8_t count = sizeof(bauds) / sizeof(bauds[0]);
+
+  // A rate that isn't listed is the custom one: show it there, selected.
+  bool listed = false;
+  for (uint8_t i = 1; i < count; ++i) listed |= strcmp(bauds[i].value, current) == 0;
+  if (!listed) bauds[0].sublabel = current;
+
+  const char* value = InputSelectAction::popup("Baud Rate", bauds, count, listed ? current : "custom");
   if (!value) return;
   if (strcmp(value, "custom") != 0) {
     _config.baud = strtoul(value, nullptr, 10);
     return;
   }
-  const int custom = InputNumberAction::popup("Baud Rate", 300, 2000000, _config.baud);
+  const int custom = InputNumberAction::popup("Custom Baud Rate", 300, 2000000, _config.baud);
   if (!InputNumberAction::wasCancelled()) _config.baud = custom;
 }
 

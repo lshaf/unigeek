@@ -48,12 +48,14 @@ private:
     if (defaultValue != nullptr) {
       for (int i = 0; i < _count; i++) {
         if (strcmp(_options[i].value, defaultValue) == 0) {
-          _selectedIdx  = i;
-          _scrollOffset = i;
+          _selectedIdx = i;
           break;
         }
       }
     }
+    // Scroll only as far as needed: the list starts at its first option when
+    // the selected one fits, and never leaves empty rows at the end.
+    _scrollToSelected();
   }
 
   const char* _labelAt(int idx) {
