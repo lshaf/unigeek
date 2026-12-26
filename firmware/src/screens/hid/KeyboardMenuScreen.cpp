@@ -41,7 +41,7 @@ void KeyboardMenuScreen::onInit()
   _addItem("WebAuthn", ACT_USB_WEBAUTHN);
   #endif
   _addItem("Mass Storage", ACT_USB_MASS_STORAGE);
-  _addItem("Serial Terminal", ACT_USB_SERIAL_TERMINAL);
+  _addItem("Serial Client", ACT_USB_SERIAL_CLIENT);
   #ifdef DEVICE_HAS_USB_HOST
   _addItem("Serial Host", ACT_USB_SERIAL_HOST);
   #endif
@@ -73,7 +73,7 @@ void KeyboardMenuScreen::onItemSelected(uint8_t index)
     case ACT_USB_MASS_STORAGE:
       Screen.push(new MassStorageScreen());
       return;
-    case ACT_USB_SERIAL_TERMINAL:
+    case ACT_USB_SERIAL_CLIENT:
       Screen.push(new UsbSerialTerminalScreen());
       return;
   #ifdef DEVICE_HAS_USB_HOST

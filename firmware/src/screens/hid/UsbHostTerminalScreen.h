@@ -24,6 +24,9 @@ protected:
   const char* _defaultApName() const override      { return "UsbHostStream"; }
   const char* _startFailedMessage() const override { return "Can't open device"; }
 
+  // Console output keeps its columns aligned, as in Serial Client.
+  bool _characterWrap() const override { return true; }
+
   uint8_t _transportItems(ListItem* out, uint8_t max) override;
   void _onTransportItem(uint8_t index) override;
   TerminalTransport* _createTransport() override;

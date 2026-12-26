@@ -6,18 +6,18 @@
 
 #include "ui/templates/TerminalScreen.h"
 
-// USB Serial Terminal: the device appears to the host as a USB serial port
+// Serial Client: the device appears to the host as a USB serial port
 // (CDC ACM) and this screen is the terminal on the other end — e.g. a login
 // shell from a getty on the host's /dev/ttyACM0. Setup, terminal view, log
 // modes and keys come from TerminalScreen; Enter sends CR by default, like a
-// hardware terminal.
+// hardware terminal. For the opposite role, see UsbHostScreen (Serial Host).
 class UsbSerialTerminalScreen : public TerminalScreen {
 public:
   UsbSerialTerminalScreen() : TerminalScreen(LINE_END_CR) {}
 
 protected:
-  const char* _setupTitle() const override    { return "Serial Terminal"; }
-  const char* _terminalTitle() const override { return "Serial Terminal"; }
+  const char* _setupTitle() const override    { return "Serial Client"; }
+  const char* _terminalTitle() const override { return "Serial Client"; }
   const char* _logDir() const override        { return "/unigeek/usb/serial"; }
   const char* _logBaseName() const override   { return "usb_serial_log"; }
   const char* _defaultApName() const override { return "UsbSerialStream"; }
