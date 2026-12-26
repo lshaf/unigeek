@@ -100,6 +100,7 @@ static const uint8_t SCL = GROVE_SCL;
 #define DEVICE_HAS_SOUND                 // NS4168 I2S speaker
 #define DEVICE_HAS_VOLUME_CONTROL        // I2S amp supports setVolume()
 #define DEVICE_HAS_USB_HID               // ESP32-S3 native USB OTG
+#define DEVICE_HAS_USB_HOST              // USB host mode; BQ25896 boost supplies 5V on USB-C
 #define DEVICE_SUPPORTS_BOOT_ISO          // Validated USB MSC + HID ISO boot
 #define DEVICE_HAS_HID_VIRTUAL_KEYBOARD
 #define DEVICE_HAS_WEBAUTHN              // FIDO2 / WebAuthn USB security key (CTAP2 + U2F)

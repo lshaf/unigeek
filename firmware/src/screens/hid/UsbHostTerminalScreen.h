@@ -1,0 +1,40 @@
+#pragma once
+
+#include <Arduino.h>  // pulls pins_arduino.h so DEVICE_HAS_USB_HOST is defined
+
+#ifdef DEVICE_HAS_USB_HOST
+
+#include "ui/templates/TerminalScreen.h"
+#include "utils/usb/UsbHostUtil.h"
+
+// Serial Host terminal: talks to the USB serial adapter found by UsbHostScreen,
+// which stays underneath and keeps the port powered. Setup, terminal view, log
+// modes and keys come from TerminalScreen.
+class UsbHostTerminalScreen : public TerminalScreen {
+public:
+  UsbHostTerminalScreen() : TerminalScreen(LINE_END_CR) {}
+
+  bool inhibitPowerOff() override { return true; }  // the port is powering a device
+
+protected:
+  const char* _setupTitle() const override         { return "Serial Host"; }
+  const char* _terminalTitle() const override      { return "Serial Host"; }
+  const char* _logDir() const override             { return "/unigeek/usb/host"; }
+  const char* _logBaseName() const override        { return "usb_host_log"; }
+  const char* _defaultApName() const override      { return "UsbHostStream"; }
+  const char* _startFailedMessage() const override { return "Can't open device"; }
+
+  uint8_t _transportItems(ListItem* out, uint8_t max) override;
+  void _onTransportItem(uint8_t index) override;
+  TerminalTransport* _createTransport() override;
+
+private:
+  UsbHostUtil::SerialConfig _config;
+  char _baudLabel[12]  = {};
+  char _formatLabel[4] = {};
+
+  void _configBaud();
+  void _configFormat();
+};
+
+#endif  // DEVICE_HAS_USB_HOST

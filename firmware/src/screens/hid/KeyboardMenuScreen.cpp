@@ -12,6 +12,9 @@
 #ifdef DEVICE_HAS_USB_HID
 #include "screens/hid/MassStorageScreen.h"
 #include "screens/hid/UsbSerialTerminalScreen.h"
+#ifdef DEVICE_HAS_USB_HOST
+#include "screens/hid/UsbHostScreen.h"
+#endif
 #if defined(DEVICE_SUPPORTS_BOOT_ISO) && !defined(BOARD_4MB)
 #include "screens/hid/BootIsoScreen.h"
 #endif
@@ -39,6 +42,9 @@ void KeyboardMenuScreen::onInit()
   #endif
   _addItem("Mass Storage", ACT_USB_MASS_STORAGE);
   _addItem("Serial Terminal", ACT_USB_SERIAL_TERMINAL);
+  #ifdef DEVICE_HAS_USB_HOST
+  _addItem("Serial Host", ACT_USB_SERIAL_HOST);
+  #endif
   #if defined(DEVICE_SUPPORTS_BOOT_ISO) && !defined(BOARD_4MB)
   _addItem("Boot from IMG", ACT_BOOT_IMG);
   _addItem("Boot from ISO", ACT_BOOT_ISO);
@@ -70,6 +76,11 @@ void KeyboardMenuScreen::onItemSelected(uint8_t index)
     case ACT_USB_SERIAL_TERMINAL:
       Screen.push(new UsbSerialTerminalScreen());
       return;
+  #ifdef DEVICE_HAS_USB_HOST
+    case ACT_USB_SERIAL_HOST:
+      Screen.push(new UsbHostScreen());
+      return;
+  #endif
   #if defined(DEVICE_SUPPORTS_BOOT_ISO) && !defined(BOARD_4MB)
     case ACT_BOOT_IMG:
       Screen.push(new BootIsoScreen(true));

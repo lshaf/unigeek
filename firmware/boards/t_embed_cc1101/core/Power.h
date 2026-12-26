@@ -17,6 +17,11 @@
 // ─── BQ25896 Charger ─────────────────────────────────────
 #define BQ25896_ADDR        0x6B
 #define BQ25896_REG_STATUS  0x0B
+#define BQ25896_REG_ADC     0x02   // bit6: CONV_RATE (continuous conversion)
+#define BQ25896_REG_CONFIG  0x03   // bit5: OTG_CONFIG (5V boost to VBUS), bit4: CHG_CONFIG
+#define BQ25896_REG_TIMER   0x07   // bits5-4: I2C watchdog
+#define BQ25896_REG_BOOST   0x0A   // bits7-4: boost voltage, bits2-0: current limit
+#define BQ25896_REG_VBUS    0x11   // bits6-0: VBUS voltage, 2.6V + 100mV/step
 
 class PowerImpl : public IPower
 {
@@ -50,6 +55,56 @@ public:
     uint8_t status = _readReg8(BQ25896_ADDR, BQ25896_REG_STATUS);
     uint8_t chrg = (status >> 3) & 0x03;
     return (chrg == 0x01 || chrg == 0x02);
+  }
+
+  // 5V out on USB-C. The OTG pin is tied high on this board, so the boost is
+  // controlled by OTG_CONFIG alone. The I2C watchdog has to be off meanwhile:
+  // it would clear OTG_CONFIG after 40 s.
+  bool setUsbOutput(bool enable) override
+  {
+    if (enable == _usbOutput) return true;
+
+    if (!enable) {
+      _writeReg(BQ25896_ADDR, BQ25896_REG_CONFIG, _savedConfig);
+      _writeReg(BQ25896_ADDR, BQ25896_REG_BOOST,  _savedBoost);
+      _writeReg(BQ25896_ADDR, BQ25896_REG_ADC,    _savedAdc);
+      _writeReg(BQ25896_ADDR, BQ25896_REG_TIMER,  _savedTimer);
+      _usbOutput = false;
+      return true;
+    }
+
+    if (isUsbPowered()) return false;  // never drive a port that is already fed
+
+    _savedConfig = _readReg8(BQ25896_ADDR, BQ25896_REG_CONFIG);
+    _savedBoost  = _readReg8(BQ25896_ADDR, BQ25896_REG_BOOST);
+    _savedAdc    = _readReg8(BQ25896_ADDR, BQ25896_REG_ADC);
+    _savedTimer  = _readReg8(BQ25896_ADDR, BQ25896_REG_TIMER);
+    if (_savedConfig == 0 || _savedTimer == 0) return false;  // charger didn't answer
+
+    _usbOutput = true;
+    _writeReg(BQ25896_ADDR, BQ25896_REG_TIMER,  _savedTimer & ~0x30);
+    _writeReg(BQ25896_ADDR, BQ25896_REG_BOOST,  0x70);                  // 4.998V, 0.5A limit
+    _writeReg(BQ25896_ADDR, BQ25896_REG_ADC,    _savedAdc | 0x40);
+    _writeReg(BQ25896_ADDR, BQ25896_REG_CONFIG, (_savedConfig & ~0x10) | 0x20);
+
+    delay(50);  // the boost starts 30 ms after being enabled
+    if (isUsbOutputActive()) return true;
+    setUsbOutput(false);
+    return false;
+  }
+
+  bool isUsbOutputActive() override { return _usbStatus() == VBUS_STAT_OTG; }
+
+  bool isUsbPowered() override
+  {
+    const uint8_t status = _usbStatus();
+    return status != 0 && status != VBUS_STAT_OTG;
+  }
+
+  uint16_t getUsbMillivolts() override
+  {
+    const uint8_t steps = _readReg8(BQ25896_ADDR, BQ25896_REG_VBUS) & 0x7F;
+    return steps ? 2600 + steps * 100 : 0;  // 0 steps: no VBUS or no reading yet
   }
 
   void lightSleep() override
@@ -115,6 +170,17 @@ public:
   }
 
 private:
+  static constexpr uint8_t VBUS_STAT_OTG = 0x07;
+
+  bool    _usbOutput   = false;
+  uint8_t _savedConfig = 0;
+  uint8_t _savedBoost  = 0;
+  uint8_t _savedAdc    = 0;
+  uint8_t _savedTimer  = 0;
+
+  // REG0B VBUS_STAT: 0 = nothing on VBUS, 7 = boost running, else an input source.
+  uint8_t _usbStatus() { return _readReg8(BQ25896_ADDR, BQ25896_REG_STATUS) >> 5; }
+
   uint16_t _readReg16(uint8_t addr, uint8_t reg)
   {
     Wire.beginTransmission(addr);

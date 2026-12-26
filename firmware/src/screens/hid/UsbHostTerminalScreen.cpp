@@ -1,0 +1,63 @@
+#include "screens/hid/UsbHostTerminalScreen.h"
+
+#ifdef DEVICE_HAS_USB_HOST
+
+#include "ui/actions/InputNumberAction.h"
+#include "ui/actions/InputSelectAction.h"
+#include "utils/terminal/UsbHostTransport.h"
+
+uint8_t UsbHostTerminalScreen::_transportItems(ListItem* out, uint8_t max) {
+  if (max < 3) return 0;
+  snprintf(_baudLabel, sizeof(_baudLabel), "%lu", (unsigned long)_config.baud);
+  snprintf(_formatLabel, sizeof(_formatLabel), "%c%c%c", '0' + _config.dataBits, _config.parity, '0' + _config.stopBits);
+  out[0] = {"Baud Rate", _baudLabel};
+  out[1] = {"Format",    _formatLabel};
+  out[2] = {"DTR/RTS",   _config.dtrRts ? "On" : "Off"};
+  return 3;
+}
+
+void UsbHostTerminalScreen::_onTransportItem(uint8_t index) {
+  switch (index) {
+    case 0: _configBaud();                     break;
+    case 1: _configFormat();                   break;
+    case 2: _config.dtrRts = !_config.dtrRts;  break;
+    default:                                   break;
+  }
+  _refreshItems();
+}
+
+void UsbHostTerminalScreen::_configBaud() {
+  static constexpr InputSelectAction::Option bauds[] = {
+    {"9600",   "9600"},   {"19200",  "19200"},  {"38400",  "38400"},
+    {"57600",  "57600"},  {"115200", "115200"}, {"230400", "230400"},
+    {"460800", "460800"}, {"921600", "921600"}, {"Custom", "custom"},
+  };
+  char current[12];
+  snprintf(current, sizeof(current), "%lu", (unsigned long)_config.baud);
+  const char* value = InputSelectAction::popup("Baud Rate", bauds, 9, current);
+  if (!value) return;
+  if (strcmp(value, "custom") != 0) {
+    _config.baud = strtoul(value, nullptr, 10);
+    return;
+  }
+  const int custom = InputNumberAction::popup("Baud Rate", 300, 2000000, _config.baud);
+  if (!InputNumberAction::wasCancelled()) _config.baud = custom;
+}
+
+void UsbHostTerminalScreen::_configFormat() {
+  static constexpr InputSelectAction::Option formats[] = {
+    {"8N1", "8N1"}, {"8E1", "8E1"}, {"8O1", "8O1"},
+    {"8N2", "8N2"}, {"7E1", "7E1"}, {"7O1", "7O1"},
+  };
+  const char* value = InputSelectAction::popup("Format", formats, 6, _formatLabel);
+  if (!value) return;
+  _config.dataBits = value[0] - '0';
+  _config.parity   = value[1];
+  _config.stopBits = value[2] - '0';
+}
+
+TerminalTransport* UsbHostTerminalScreen::_createTransport() {
+  return new UsbHostTransport(_config);
+}
+
+#endif  // DEVICE_HAS_USB_HOST

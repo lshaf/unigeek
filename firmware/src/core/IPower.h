@@ -15,4 +15,11 @@ public:
   virtual void    deepSleep()                   {}
   virtual void    powerOff()                    = 0;
   virtual void    setExtOutput(bool /*enable*/) {}  // Grove 5V: true=output, false=input
+
+  // 5V on the USB port, for USB host mode. Boards that can't supply it keep
+  // the defaults and need external power.
+  virtual bool     setUsbOutput(bool /*enable*/) { return false; }  // false = not possible
+  virtual bool     isUsbOutputActive()           { return false; }  // supplying 5V right now
+  virtual bool     isUsbPowered()                { return false; }  // something else feeds the port
+  virtual uint16_t getUsbMillivolts()            { return 0; }      // 0 = unknown
 };
