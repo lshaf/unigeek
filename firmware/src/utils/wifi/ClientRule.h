@@ -2,13 +2,16 @@
 // Single rule for "this station is an associated client of this AP".
 // Shared by every client-listing tool so their counts are comparable.
 //
-// A frame proves association only when it is:
-//   - uplink DATA (station -> AP): toDS=1, fromDS=0, addr1 = BSSID, addr2 = station; or
+// A frame proves association when it is:
+//   - uplink DATA (station -> AP): toDS=1, fromDS=0, addr1 = BSSID, addr2 = station;
+//   - downlink DATA (AP -> station): toDS=0, fromDS=1, addr2 = BSSID, addr1 = station.
+//     An AP only sends unicast data to stations it has associated. This counts
+//     only when the BSSID is known, i.e. the caller already filters by AP and
+//     channel; an unfiltered sweep would admit stations of other networks; or
 //   - a successful (re)association response (AP -> station): subtype 1/3,
 //     status code 0 at payload[26..27], addr2 = BSSID, addr1 = station.
-// Probe, auth and association *requests* and downlink DATA (AP -> station) only
-// show that a device exists or that the AP is sending to it. They do not prove
-// association, so they are not counted here.
+// Probe, auth and association *requests* only show that a device exists or is
+// trying to join, so they are not counted here.
 
 #include <cstdint>
 #include <cstring>
@@ -29,8 +32,15 @@ inline bool associatedStation(const uint8_t* f, uint16_t len,
   const bool fromDs = (f[1] & 0x02) != 0;
 
   if (ftype == 2) {                                   // DATA
-    if (!toDs || fromDs) return false;                // uplink only
-    if (memcmp(f + 4, bssid, 6) != 0) return false;   // addr1 = BSSID
+    if (toDs == fromDs) return false;                 // WDS or non-infrastructure frame
+    if (!toDs) {                                      // downlink: AP -> station
+      if (memcmp(f + 10, bssid, 6) != 0) return false;     // addr2 = BSSID
+      const uint8_t* sta = f + 4;                     // addr1 = station
+      if (isGroupAddr(sta) || memcmp(sta, bssid, 6) == 0) return false;
+      *station = sta;
+      return true;
+    }
+    if (memcmp(f + 4, bssid, 6) != 0) return false;   // uplink: addr1 = BSSID
     const uint8_t* sta = f + 10;                      // addr2 = station
     if (isGroupAddr(sta) || memcmp(sta, bssid, 6) == 0) return false;
     *station = sta;

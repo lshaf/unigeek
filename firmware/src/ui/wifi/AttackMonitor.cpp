@@ -89,11 +89,14 @@ void AttackMonitor::_cb(void* buf, wifi_promiscuous_pkt_type_t type)
   if (_self->_selN > 0 && !_self->_isSelected(sta)) return;
 
   // Admit a NEW station only on strong proof it is really a client of this AP:
-  // uplink data (client -> AP) or a successful (re)assoc response. Management
+  // data to or from this AP (client -> AP or AP -> client), or a successful (re)assoc response. Management
   // alone -- probe responses to scanners, failed/attempted auth-assoc -- may
   // update an existing row but must NOT create one, or during the attack the
   // list fills with stations that only scanned or tried (and failed) to join.
   bool clientEvidence = (ftype == 2) && macEq(a1, _apS);          // client -> AP data
+  // AP -> client data (fromDS only): the AP only sends unicast data to its stations.
+  if (!clientEvidence && ftype == 2 && (f[1] & 0x02) && !(f[1] & 0x01) && macEq(a2, _apS))
+    clientEvidence = true;
   if (!clientEvidence && ftype == 0 && (sub == 1 || sub == 3) && len >= 28) {
     const uint16_t st = (uint16_t)f[26] | ((uint16_t)f[27] << 8);
     clientEvidence = (st == 0);                                   // assoc success
