@@ -89,45 +89,63 @@ void UsbHostScreen::onRender() {
   if (_state == ST_USB_BUSY) { _renderMessage("USB busy", "Reboot required"); return; }
   if (_state == ST_FAILED)   { _renderMessage("USB host failed", "Reboot and try again"); return; }
 
-  static constexpr int PAD   = 4;
-  static constexpr int ROW_H = 14;
+  static constexpr int PAD    = 4;
+  static constexpr int ROW_H  = 14;
+  static constexpr int CHAR_W = 6;  // text size 1
 
+  // One row-high sprite, pushed once per row: a sprite of the whole body would
+  // take most of the largest free block on boards without PSRAM.
   Sprite sp(&Uni.Lcd);
-  sp.createSprite(bodyW(), bodyH());
-  sp.fillSprite(TFT_BLACK);
+  sp.createSprite(bodyW(), ROW_H);
   sp.setTextSize(1);
 
-  int y = PAD;
-  auto row = [&](const char* label, const char* value, uint16_t color = TFT_WHITE) {
-    sp.setTextDatum(TL_DATUM);
-    sp.setTextColor(TFT_LIGHTGREY, TFT_BLACK);
-    sp.drawString(label, PAD, y);
-    sp.setTextDatum(TR_DATUM);
-    sp.setTextColor(color, TFT_BLACK);
-    sp.drawString(value, bodyW() - PAD, y);
+  int y = 0;
+  auto push = [&]() {
+    sp.pushSprite(bodyX(), bodyY() + y);
     y += ROW_H;
   };
-
-  char text[32];
-  const char* source = _power == POWER_BOARD ? "On" : _power == POWER_EXTERNAL ? "External" : "Off";
-  if (_power != POWER_NONE && _busMv > 0) {
-    snprintf(text, sizeof(text), "%s, %u.%u V", source, _busMv / 1000, (_busMv % 1000) / 100);
-  } else {
-    snprintf(text, sizeof(text), "%s", source);
-  }
-  row("USB power", text, _power == POWER_NONE ? TFT_RED : TFT_GREEN);
+  auto row = [&](const char* label, const char* value, uint16_t color = TFT_WHITE) {
+    sp.fillSprite(TFT_BLACK);
+    sp.setTextDatum(TL_DATUM);
+    sp.setTextColor(TFT_LIGHTGREY, TFT_BLACK);
+    sp.drawString(label, PAD, PAD);
+    // Product names can be long: cut them before they reach the label.
+    char fitted[40];
+    const int room = (bodyW() - 2 * PAD) / CHAR_W - (int)strlen(label) - 2;
+    snprintf(fitted, min((int)sizeof(fitted), room + 1), "%s", value);
+    sp.setTextDatum(TR_DATUM);
+    sp.setTextColor(color, TFT_BLACK);
+    sp.drawString(fitted, bodyW() - PAD, PAD);
+    push();
+  };
 
   UsbHostUtil::DeviceInfo info;
-  if (!UsbHostUtil::instance().device(info)) {
+  const bool attached = UsbHostUtil::instance().device(info);
+
+  char text[32];
+  if (!Uni.Power.hasUsbOutput()) {
+    // No way to measure it here: a device that answers has power.
+    row("USB power", attached ? "External" : "External 5V needed", attached ? TFT_GREEN : TFT_YELLOW);
+  } else {
+    const char* source = _power == POWER_BOARD ? "On" : _power == POWER_EXTERNAL ? "External" : "Off";
+    if (_power != POWER_NONE && _busMv > 0) {
+      snprintf(text, sizeof(text), "%s, %u.%u V", source, _busMv / 1000, (_busMv % 1000) / 100);
+    } else {
+      snprintf(text, sizeof(text), "%s", source);
+    }
+    row("USB power", text, _power == POWER_NONE ? TFT_RED : TFT_GREEN);
+  }
+
+  if (!attached) {
     row("Device", "Waiting", TFT_YELLOW);
   } else {
     row("Device", info.product[0] ? info.product : "Unnamed");
     snprintf(text, sizeof(text), "%04X:%04X", info.vid, info.pid);
     row("VID:PID", text);
+    const bool supported = usb::chipSupported(info.chip);
     if (info.isHub) {
       row("Serial", "Hub not supported", TFT_RED);
     } else {
-      const bool supported = usb::chipSupported(info.chip);
       snprintf(text, sizeof(text), "%s%s", usb::chipName(info.chip),
                supported || info.chip == usb::CHIP_NONE ? "" : ", not supported");
       row("Serial", text, supported ? TFT_GREEN : TFT_RED);
@@ -137,14 +155,20 @@ void UsbHostScreen::onRender() {
     row("Speed", info.lowSpeed ? "Low" : "Full");
     snprintf(text, sizeof(text), "%u mA", info.maxPowerMa);
     row("Max current", text);
-    if (usb::chipSupported(info.chip)) {
-      sp.setTextDatum(BC_DATUM);
-      sp.setTextColor(TFT_DARKGREY, TFT_BLACK);
-      sp.drawString("[Press] Open terminal", bodyW() / 2, bodyH() - 1);
-    }
   }
+  const int rowsEnd = y;
 
-  sp.pushSprite(bodyX(), bodyY());
+  // The hint sits at the bottom; clear what an earlier device left in between.
+  const int hintY = bodyH() - (ROW_H - 2);
+  if (hintY > rowsEnd) Uni.Lcd.fillRect(bodyX(), bodyY() + rowsEnd, bodyW(), hintY - rowsEnd, TFT_BLACK);
+  sp.fillSprite(TFT_BLACK);
+  if (attached && usb::chipSupported(info.chip)) {
+    sp.setTextDatum(TC_DATUM);
+    sp.setTextColor(TFT_DARKGREY, TFT_BLACK);
+    sp.drawString("[Press] Open terminal", bodyW() / 2, 2);
+  }
+  y = max(hintY, rowsEnd);
+  push();
   sp.deleteSprite();
 }
 

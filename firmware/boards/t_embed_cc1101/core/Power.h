@@ -57,6 +57,8 @@ public:
     return (chrg == 0x01 || chrg == 0x02);
   }
 
+  bool hasUsbOutput() override { return true; }
+
   // 5V out on USB-C. The OTG pin is tied high on this board, so the boost is
   // controlled by OTG_CONFIG alone. The I2C watchdog has to be off meanwhile:
   // it would clear OTG_CONFIG after 40 s.

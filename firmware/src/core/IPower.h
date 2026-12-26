@@ -18,6 +18,7 @@ public:
 
   // 5V on the USB port, for USB host mode. Boards that can't supply it keep
   // the defaults and need external power.
+  virtual bool     hasUsbOutput()                { return false; }
   virtual bool     setUsbOutput(bool /*enable*/) { return false; }  // false = not possible
   virtual bool     isUsbOutputActive()           { return false; }  // supplying 5V right now
   virtual bool     isUsbPowered()                { return false; }  // something else feeds the port
