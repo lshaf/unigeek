@@ -378,6 +378,7 @@ void TerminalScreen::_startSession() {
   _outputView.setContent("");
   _transcript.clear();
   _transcript.setHexMode(_hex);
+  _transcript.setCrEndsLine(_crEndsLine());
   _transcript.setLineSink(&_logLineSink, this);
   _transport->status(_status, sizeof(_status));
 

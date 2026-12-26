@@ -28,6 +28,11 @@ public:
   void setHexMode(bool hex);
   bool hexMode() const { return _hex; }
 
+  // For devices that end their lines with CR alone: a received CR commits the
+  // line instead of rewriting it. An LF right after it, and a CR on an empty
+  // line (such devices often send two), add nothing.
+  void setCrEndsLine(bool enable) { _crEndsLine = enable; }
+
   // Feed received bytes.
   void feed(const uint8_t* data, size_t len);
 
@@ -52,6 +57,8 @@ private:
   AnsiState _ansiState  = ANSI_DATA;
   bool      _hex        = false;
   int       _hexCount   = 0;
+  bool      _crEndsLine = false;
+  bool      _afterCr    = false;  // the last byte was a CR that ended a line
 
   LineSink _sink        = nullptr;
   void*    _sinkContext = nullptr;

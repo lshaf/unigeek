@@ -84,6 +84,9 @@ protected:
   // shell output aligned.
   virtual bool _characterWrap() const { return false; }
 
+  // Received CR alone ends the line instead of rewriting it.
+  virtual bool _crEndsLine() const { return false; }
+
   // Optional hooks (achievements, extra start-up lines, ...).
   virtual void _onSessionStarted() {}
   virtual void _onDataReceived() {}

@@ -7,6 +7,7 @@ void TerminalTranscript::clear() {
   _ansiParams = "";
   _ansiState  = ANSI_DATA;
   _hexCount   = 0;
+  _afterCr    = false;
 }
 
 void TerminalTranscript::setHexMode(bool hex) {
@@ -86,6 +87,16 @@ void TerminalTranscript::_feedText(uint8_t c) {
         return;
       }
       break;
+  }
+
+  if (_crEndsLine) {
+    const bool afterCr = _afterCr;
+    _afterCr = c == '\r';
+    if (c == '\r') {
+      if (_partial.length() > 0) _commitPartial();
+      return;
+    }
+    if (c == '\n' && afterCr) return;
   }
 
   // CR returns to column zero. If followed by LF, LF commits the resulting

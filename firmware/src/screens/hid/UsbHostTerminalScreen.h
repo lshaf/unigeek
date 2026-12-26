@@ -27,12 +27,15 @@ protected:
   // Console output keeps its columns aligned, as in Serial Client.
   bool _characterWrap() const override { return true; }
 
+  bool _crEndsLine() const override { return _receivedCrEndsLine; }
+
   uint8_t _transportItems(ListItem* out, uint8_t max) override;
   void _onTransportItem(uint8_t index) override;
   TerminalTransport* _createTransport() override;
 
 private:
   UsbHostUtil::SerialConfig _config;
+  bool _receivedCrEndsLine = false;
   char _baudLabel[12]  = {};
   char _formatLabel[4] = {};
 

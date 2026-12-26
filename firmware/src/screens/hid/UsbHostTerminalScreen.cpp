@@ -16,13 +16,14 @@ const char* UsbHostTerminalScreen::_startFailedMessage() const {
 }
 
 uint8_t UsbHostTerminalScreen::_transportItems(ListItem* out, uint8_t max) {
-  if (max < 3) return 0;
+  if (max < 4) return 0;
   snprintf(_baudLabel, sizeof(_baudLabel), "%lu", (unsigned long)_config.baud);
   snprintf(_formatLabel, sizeof(_formatLabel), "%c%c%c", '0' + _config.dataBits, _config.parity, '0' + _config.stopBits);
   out[0] = {"Baud Rate", _baudLabel};
   out[1] = {"Format",    _formatLabel};
   out[2] = {"DTR/RTS",   _config.dtrRts ? "On" : "Off"};
-  return 3;
+  out[3] = {"Received CR", _receivedCrEndsLine ? "New line" : "Rewrite line"};
+  return 4;
 }
 
 void UsbHostTerminalScreen::_onTransportItem(uint8_t index) {
@@ -30,6 +31,7 @@ void UsbHostTerminalScreen::_onTransportItem(uint8_t index) {
     case 0: _configBaud();                     break;
     case 1: _configFormat();                   break;
     case 2: _config.dtrRts = !_config.dtrRts;  break;
+    case 3: _receivedCrEndsLine = !_receivedCrEndsLine; break;
     default:                                   break;
   }
   _refreshItems();
